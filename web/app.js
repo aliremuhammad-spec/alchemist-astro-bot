@@ -89,7 +89,8 @@
       pl_m1: "شهري", pl_per_m: "بالشهر", pl_m1_note: "بيتجدد تلقائياً كل شهر، وفيك توقفه وقت ما بدك",
       pl_m6: "6 أشهر", pl_y1: "سنة كاملة", pl_best: "الأوفر", pl_save: "وفّر {n}%", pl_eq: "يعني {n} نجمة بالشهر",
       pl_once: "دفعة وحدة بدون تجديد تلقائي", pl_extend: "بتنضاف لآخر اشتراكك الحالي",
-      pl_stop_note: "إذا اشتريت باقة 6 أشهر أو سنة، منوقّف التجديد الشهري التلقائي حتى ما تندفع مرتين.", prem_paid: "تم الاشتراك، أهلاً بك بالمميز ✨",
+      pl_stop_note: "إذا اشتريت باقة 6 أشهر أو سنة، منوقّف التجديد الشهري التلقائي حتى ما تندفع مرتين.",
+      pl_refund: "باقات 6 أشهر والسنة قابلة للاسترداد خلال 21 يوم من الشراء عبر /paysupport، وبعدها ما بترجع إلا إذا الخدمة ما اشتغلت. الشهري فيك توقف تجديده وقت ما بدك، والشهر المدفوع ما بيرجع إلا عند عطل.", prem_paid: "تم الاشتراك، أهلاً بك بالمميز ✨",
       prem_perks: [["الخرائط الفرعية D2 لـ D60", "الهورا، الدريكانا، النافامشا، الداشامشا وكل الشودشافارغا"],
         ["توافق مفصّل بلا إعلانات", "غربي وفيدي (الأشتاكوتا 36 نقطة) مع 30 تقرير توافق PDF بالشهر (5 بالشهر المجاني للمؤسسين)"],
         ["ملفات غير محدودة", "احفظ خرائط العائلة والأصدقاء بدون حد"],
@@ -208,7 +209,8 @@
       pl_m1: "Monthly", pl_per_m: "a month", pl_m1_note: "Renews automatically every month; cancel any time",
       pl_m6: "6 months", pl_y1: "1 year", pl_best: "Best value", pl_save: "Save {n}%", pl_eq: "{n} Stars a month",
       pl_once: "one payment, no auto-renewal", pl_extend: "added after your current subscription ends",
-      pl_stop_note: "If you buy 6 months or a year, we stop your monthly auto-renewal so you aren't charged twice.", prem_paid: "You're Premium now ✨",
+      pl_stop_note: "If you buy 6 months or a year, we stop your monthly auto-renewal so you aren't charged twice.",
+      pl_refund: "6-month and 1-year plans are refundable within 21 days of purchase via /paysupport; after that, only if the service didn't work. You can stop the monthly renewal any time; a paid month is refunded only if something didn't work.", prem_paid: "You're Premium now ✨",
       prem_perks: [["Divisional charts D2–D60", "Hora, Drekkana, Navamsha, Dashamsha and the full Shodashavarga"],
         ["Detailed compatibility, no ads", "Western and Vedic (36-point Ashtakoota) with 30 compatibility PDF reports a month (5 in the founders' free month)"],
         ["Unlimited profiles", "Save family and friends without a limit"],
@@ -1096,6 +1098,7 @@
           <small class="muted">${T("pl_eq").replace("{n}", p.per_month)} · ${T(info.active ? "pl_extend" : "pl_once")}</small></button>`).join("")}
       </div>
       ${info.recurring ? `<p class="small muted">${T("pl_stop_note")}</p>` : ""}
+      <p class="small muted">${T("pl_refund")}</p>
       <div class="card manual mt16"><p class="small">${T("prem_manual")}</p><button class="btn ghost block" id="other-pay">${T("pm_btn")}</button></div>
       <button class="card invite-cta" data-invite>${T("prem_or_invite")}</button>`;
     $("#other-pay").onclick = () => { haptic(); payMethods(info.resellers || []); };

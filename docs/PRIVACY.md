@@ -1,6 +1,6 @@
 # سياسة الخصوصية · الخيميائي للفلك
 
-**آخر تحديث: 27 تشرين الثاني 2026**
+**آخر تحديث: 29 تشرين الثاني 2026**
 
 هالسياسة بتشرح شو البيانات اللي بيجمعها بوت **الخيميائي للفلك** (@TheAlchemistAstroBot) وتطبيقه المصغّر داخل تلغرام، وليش، ولمين بتوصل، وكيف بتقدر تمسحها. المشغّل: «الخيميائي» (The Alchemist)، والتواصل معنا بيكون من خلال البوت نفسه.
 
@@ -62,7 +62,15 @@
 
 المحتوى الفلكي للتأمل والترفيه، ومو بديل عن أي استشارة طبية أو نفسية أو قانونية أو مالية.
 
-## 9. التعديلات
+## 9. الدفع والاسترداد
+
+- الدفع كله بنجوم تلغرام، والبوت ما بيشوف أي بيانات بطاقة.
+- **باقات 6 أشهر والسنة:** دفعة وحدة بدون تجديد تلقائي، وقابلة للاسترداد خلال **21 يوم** من الشراء عبر /paysupport. بعد الـ21 يوم ما بترجع، إلا إذا الخدمة ما اشتغلت متل ما هي موصوفة.
+- **الاشتراك الشهري:** فيك توقف تجديده بأي وقت من إعدادات تلغرام ← نجومي، وبيضل شغّال لآخر الشهر المدفوع. الشهر المدفوع ما بيرجع لتغيير الرأي، بس إذا الخدمة ما اشتغلت.
+- **التقارير الإضافية:** ما بترجع بعد ما توصلك، إلا إذا ما وصلت أو كانت فيها مشكلة.
+- إذا استرديت دفعة، بينلغى المميز أو التقرير اللي اشتريته فيها.
+
+## 10. التعديلات
 
 إذا عدّلنا هالسياسة بنحدّث التاريخ فوق، وإذا كان التعديل جوهري بنبلغك عبر البوت. الكود المصدري للبوت مفتوح تحت رخصة AGPL-3.0.
 
@@ -70,7 +78,7 @@
 
 # Privacy Policy · The Alchemist Astro
 
-**Last updated: 27 November 2026**
+**Last updated: 29 November 2026**
 
 This policy explains what data **The Alchemist Astro** bot (@TheAlchemistAstroBot) and its Telegram Mini App collect, why, who receives it, and how to delete it. Operator: “The Alchemist”; you can reach us through the bot itself.
 
@@ -132,6 +140,14 @@ The service is not directed at anyone under 16. If you are under 16, please don'
 
 Astrological content is for reflection and entertainment and is not a substitute for medical, psychological, legal or financial advice.
 
-## 9. Changes
+## 9. Payments and refunds
+
+- All payments are in Telegram Stars; the bot never sees card details.
+- **6-month and 1-year plans:** one payment, no auto-renewal, refundable within **21 days** of purchase via /paysupport. After 21 days they are not refundable unless the service didn't work as described.
+- **Monthly subscription:** you can stop the renewal any time in Telegram Settings → My Stars, and it stays active until the end of the paid month. A paid month isn't refunded for a change of mind, only if the service didn't work.
+- **Extra reports:** not refundable once delivered, unless they weren't delivered or had a problem.
+- If a payment is refunded, the Premium or report it bought is cancelled.
+
+## 10. Changes
 
 If we change this policy we update the date above, and we notify you through the bot about significant changes. The bot's source code is open under AGPL-3.0.

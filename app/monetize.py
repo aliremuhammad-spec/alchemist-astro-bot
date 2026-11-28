@@ -34,6 +34,23 @@ async def premium_price() -> int:
 PLANS = {"m6": {"days": 180, "months": 6, "stars": 1600}, "y1": {"days": 365, "months": 12, "stars": 2400}}
 
 
+REFUND_DAYS = 21    # = Telegram's hold before earned Stars can be withdrawn
+
+
+def refund_policy(payment) -> tuple[bool, str]:
+    """(refundable for a change of mind?, Arabic note for the admin).
+    Prepaid plans: within REFUND_DAYS of purchase. Monthly renewals and delivered reports: only if the
+    service failed (Telegram's terms require a refund when a purchase isn't delivered as advertised)."""
+    payload = payment["payload"] or ""
+    delta = datetime.now(timezone.utc) - payment["created_at"]
+    age = delta.days
+    if payload.startswith("plan:"):
+        if delta.total_seconds() < REFUND_DAYS * 86400:     # strictly inside the hold, never after Stars unlock
+            return True, f"ضمن مهلة الاسترداد ({age} من {REFUND_DAYS} يوم)"
+        return False, f"انتهت مهلة الاسترداد (صرلها {age} يوم). استرد بس إذا في عطل حقيقي"
+    return False, "بدون استرداد لتغيير الرأي، بس إذا الخدمة أو التقرير ما وصل أو ما اشتغل"
+
+
 async def plan_price(plan: str) -> int:
     v = await db.kv_get(f"plan_{plan}_stars", "")
     return int(v) if v.isdigit() else PLANS[plan]["stars"]
@@ -255,10 +272,12 @@ async def premium_invoice(request: Request, body: dict | None = None, user: dict
         link = await bot.create_invoice_link(
             title=f"الخيميائي المميز · {ar_len}" if lang == "ar" else f"Alchemist Premium · {en_len}",
             description=(f"المميز لمدة {ar_len} بدفعة وحدة وبدون تجديد تلقائي: الخرائط الفرعية D2–D60، التوافق بلا إعلانات، "
-                         "تقارير شهرية، وكل المزايا المميزة القادمة. بتنضاف لاشتراكك الحالي إذا عندك."
+                         "تقارير شهرية، وكل المزايا المميزة القادمة. بتنضاف لاشتراكك الحالي إذا عندك. "
+                         f"قابلة للاسترداد خلال {REFUND_DAYS} يوم من الشراء عبر /paysupport."
                          if lang == "ar" else
                          f"Premium for {en_len}, one payment, no auto-renewal: divisional charts D2–D60, ad-free synastry, "
-                         "monthly reports and all upcoming premium features. Added on top of any current subscription."),
+                         "monthly reports and all upcoming premium features. Added on top of any current subscription. "
+                         f"Refundable within {REFUND_DAYS} days of purchase via /paysupport."),
             payload=f"plan:{plan}:{user['id']}",
             currency="XTR",
             prices=[LabeledPrice(label=f"Premium {en_len}", amount=await plan_price(plan))],

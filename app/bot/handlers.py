@@ -405,16 +405,25 @@ async def cmd_setprice(m: Message, command: CommandObject):
 
 @router.message(Command("refund"), F.chat.type == ChatType.PRIVATE)
 async def cmd_refund(m: Message, command: CommandObject, bot: Bot):
-    """/refund <user_id> — refunds that user's latest Stars payment and ends the premium it bought."""
-    if not is_admin(m.from_user.id) or not (command.args or "").strip().isdigit():
-        await m.answer("الاستخدام: /refund user_id") if is_admin(m.from_user.id) else None
+    """/refund <user_id> [force] — refunds that user's latest Stars payment and ends the premium it bought.
+    Outside the refund policy it needs "force" (a real fault)."""
+    args = (command.args or "").split()
+    if not is_admin(m.from_user.id) or not args or not args[0].isdigit():
+        await m.answer("الاستخدام: /refund user_id\n(وزيد force إذا الدفعة برا مهلة الاسترداد وفي عطل حقيقي)") \
+            if is_admin(m.from_user.id) else None
         return
-    uid = int(command.args.strip())
-    pid = await db.pool().fetchval(
-        "SELECT id FROM payments WHERE user_id=$1 AND NOT refunded ORDER BY created_at DESC LIMIT 1", uid)
-    if not pid:
+    uid = int(args[0])
+    row = await db.pool().fetchrow(
+        "SELECT * FROM payments WHERE user_id=$1 AND NOT refunded ORDER BY created_at DESC LIMIT 1", uid)
+    if not row:
         await m.answer("ما في دفعة قابلة للاسترداد")
         return
+    from ..monetize import refund_policy
+    ok, note = refund_policy(row)
+    if not ok and "force" not in args[1:]:
+        await m.answer(f"⚠️ {note}.\nإذا في عطل حقيقي وبدك تسترد: <code>/refund {uid} force</code>")
+        return
+    pid = row["id"]
     try:
         await m.answer(await do_refund(bot, pid))
     except Exception as e:
@@ -497,9 +506,12 @@ async def send_paysupport(bot: Bot, u, text: str) -> None:
         "SELECT max(ends_at) FROM subscriptions WHERE user_id=$1 AND ends_at > now()", u.id)
     who = f"@{u.username}" if u.username else escape(u.first_name or "")
     msg = (f"🧾 <b>طلب دعم دفع</b>\nمن: {who} (<code>{u.id}</code>)\n"
+           f"↩️ = ضمن مهلة الاسترداد · ⚠️ = بس إذا في عطل\n"
            f"المميز فعّال لـ: {prem.strftime('%Y-%m-%d') if prem else 'لا'}\n\n<b>الدفعات:</b>\n{lst}\n\n"
            f"<b>الرسالة:</b>\n{escape(text)}\n\nللرد: <code>/reply {u.id} </code>نص الرد")
-    kb = [[InlineKeyboardButton(text=f"↩️ استرداد {r['stars']}⭐ · {_what('ar', r['payload'])} · {r['created_at']:%m-%d}",
+    from ..monetize import refund_policy
+    kb = [[InlineKeyboardButton(text=f"{'↩️' if refund_policy(r)[0] else '⚠️'} استرداد {r['stars']}⭐ · "
+                                     f"{_what('ar', r['payload'])} · {r['created_at']:%m-%d}",
                                 callback_data=f"rf:{r['id']}")] for r in rows if not r["refunded"]][:4]
     for admin in settings.admin_ids:
         try:
@@ -537,7 +549,11 @@ async def cb_refund_ask(c: CallbackQuery):
     if not is_admin(c.from_user.id):
         return await c.answer()
     pid = c.data.split(":", 1)[1]
-    await c.message.answer(f"متأكد بدك تسترد الدفعة #{pid}؟ الاسترداد نهائي، والمميز أو التقرير اللي اشتراه بينلغى.",
+    from ..monetize import refund_policy
+    row = await db.pool().fetchrow("SELECT * FROM payments WHERE id=$1", int(pid))
+    ok, note = refund_policy(row) if row else (True, "")
+    await c.message.answer(f"{'' if ok else '⚠️ '}<b>{note}</b>\n\n"
+                           f"متأكد بدك تسترد الدفعة #{pid}؟ الاسترداد نهائي، والمميز أو التقرير اللي اشتراه بينلغى.",
                            reply_markup=InlineKeyboardMarkup(inline_keyboard=[[
                                InlineKeyboardButton(text="↩️ إي، استرد", callback_data=f"rfok:{pid}"),
                                InlineKeyboardButton(text="لا", callback_data="rfno")]]))

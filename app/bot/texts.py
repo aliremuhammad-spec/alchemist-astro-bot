@@ -80,7 +80,9 @@ T = {
         "ps_intro": (
             "🧾 <b>دعم الدفعات</b>\n{list}\n\n"
             "اكتب مشكلتك برسالة وحدة (مثلاً: دفعت وما تفعّل الاشتراك، أو بدك استرداد ولّيش)، وبتوصل مباشرة للإدارة "
-            "مع تفاصيل دفعاتك. منرد عليك هون خلال 48 ساعة.\n(للإلغاء: /cancel)"
+            "مع تفاصيل دفعاتك. منرد عليك هون خلال 48 ساعة.\n\n"
+            "<b>سياسة الاسترداد:</b> باقات 6 أشهر والسنة قابلة للاسترداد خلال 21 يوم من الشراء. الاشتراك الشهري والتقارير "
+            "ما بترجع لتغيير الرأي، بس إذا الخدمة ما وصلت أو ما اشتغلت. ولتوقف التجديد الشهري: إعدادات تلغرام ← نجومي.\n(للإلغاء: /cancel)"
         ),
         "ps_none": "ما لقينا أي دفعة بنجوم تلغرام على حسابك.",
         "ps_row": "• {date} · {stars}⭐ · {what}{ref}",
@@ -194,7 +196,10 @@ T = {
         "ps_intro": (
             "🧾 <b>Payment support</b>\n{list}\n\n"
             "Describe the problem in one message (e.g. you paid and Premium didn't activate, or you want a refund and why). "
-            "It goes straight to the team with your payment details. We reply here within 48 hours.\n(/cancel to stop)"
+            "It goes straight to the team with your payment details. We reply here within 48 hours.\n\n"
+            "<b>Refund policy:</b> 6-month and 1-year plans are refundable within 21 days of purchase. Monthly payments and "
+            "reports aren't refunded for a change of mind, only if the service wasn't delivered or didn't work. To stop the "
+            "monthly renewal: Telegram Settings → My Stars.\n(/cancel to stop)"
         ),
         "ps_none": "We found no Telegram Stars payments on your account.",
         "ps_row": "• {date} · {stars}⭐ · {what}{ref}",

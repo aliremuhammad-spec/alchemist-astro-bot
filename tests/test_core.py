@@ -277,3 +277,15 @@ def test_privacy_policy_has_both_languages():
     src = (Path(__file__).resolve().parents[1] / "docs" / "PRIVACY.md").read_text()
     ar, en = src.split("\n---\n", 1)
     assert "/deletemydata" in ar and "/deletemydata" in en and "30" in ar and "30" in en
+
+
+def test_refund_policy_window():
+    from datetime import datetime, timedelta, timezone
+
+    from app.monetize import refund_policy
+    now = datetime.now(timezone.utc)
+    pay = lambda payload, **ago: {"payload": payload, "created_at": now - timedelta(**ago)}   # noqa: E731
+    assert refund_policy(pay("plan:y1:1", days=20, hours=23))[0]
+    assert not refund_policy(pay("plan:m6:1", days=21, minutes=1))[0]
+    assert not refund_policy(pay("premium:1", hours=1))[0]
+    assert not refund_policy(pay("natrep:1", hours=1))[0]
