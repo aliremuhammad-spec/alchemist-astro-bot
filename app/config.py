@@ -18,6 +18,8 @@ class Settings:
     daily_url: str = os.getenv("DAILY_URL", "https://github.com/the-alchemist-astro/astro-forecasts/blob/main/daily-forecast.md")
     daily_url_en: str = os.getenv("DAILY_URL_EN", "https://raw.githubusercontent.com/the-alchemist-astro/astro-forecasts/main/daily-forecast.en.md")
     weekly_url_en: str = os.getenv("WEEKLY_URL_EN", "https://raw.githubusercontent.com/the-alchemist-astro/astro-forecasts/main/weekly-elections.en.md")
+    monthly_url: str = os.getenv("MONTHLY_URL", "https://raw.githubusercontent.com/the-alchemist-astro/astro-forecasts/main/monthly-forecast.md")
+    monthly_url_en: str = os.getenv("MONTHLY_URL_EN", "https://raw.githubusercontent.com/the-alchemist-astro/astro-forecasts/main/monthly-forecast.en.md")
     weekly_url: str = os.getenv("WEEKLY_URL", "https://github.com/the-alchemist-astro/astro-forecasts/blob/main/weekly-elections.md")
     default_tz: str = os.getenv("DEFAULT_TZ", "Asia/Damascus")
     source_url: str = os.getenv("SOURCE_URL", "https://github.com/aliremuhammad-spec/alchemist-astro-bot")

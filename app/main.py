@@ -31,10 +31,10 @@ WEBHOOK_SECRET = settings.webhook_secret or hashlib.sha256(f"wh:{settings.bot_to
 
 COMMANDS = {
     "ar": [("start", "البداية"), ("app", "فتح التطبيق"), ("invite", "ادعُ أصحابك واربح أيام مميز"), ("channel", "الأبراج لقناتك أو مجموعتك"),
-           ("suggest", "اقتراح للتطوير"), ("paysupport", "دعم الدفعات والاسترداد"),
+           ("month", "توقعات الشهر"), ("suggest", "اقتراح للتطوير"), ("paysupport", "دعم الدفعات والاسترداد"),
            ("privacy", "سياسة الخصوصية"), ("deletemydata", "مسح بياناتي"), ("about", "عن البوت والكود المصدري")],
     "en": [("start", "Start"), ("app", "Open the app"), ("invite", "Invite friends, earn Premium days"), ("channel", "Horoscopes for your channel"),
-           ("suggest", "Suggest an improvement"), ("paysupport", "Payment support & refunds"),
+           ("month", "Monthly forecast"), ("suggest", "Suggest an improvement"), ("paysupport", "Payment support & refunds"),
            ("privacy", "Privacy policy"), ("deletemydata", "Delete my data"), ("about", "About & source code")],
 }
 

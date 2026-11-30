@@ -313,3 +313,90 @@ def weekly_is_current(data: dict, now: datetime | None = None) -> bool:
         return now < datetime.fromisoformat(end.replace("Z", "+00:00")) + timedelta(days=1)
     we = data.get("week_end") or data["week_start"]
     return now.date() <= date.fromisoformat(we) + timedelta(days=1)
+
+
+# ───────────────────────── monthly forecast ─────────────────────────
+
+_MONTHS = {
+    "يناير": 1, "كانون الثاني": 1, "فبراير": 2, "شباط": 2, "مارس": 3, "آذار": 3, "اذار": 3, "أبريل": 4, "ابريل": 4,
+    "نيسان": 4, "مايو": 5, "أيار": 5, "ايار": 5, "يونيو": 6, "حزيران": 6, "يوليو": 7, "تموز": 7, "أغسطس": 8,
+    "اغسطس": 8, "آب": 8, "سبتمبر": 9, "أيلول": 9, "ايلول": 9, "أكتوبر": 10, "اكتوبر": 10, "تشرين الأول": 10,
+    "نوفمبر": 11, "تشرين الثاني": 11, "ديسمبر": 12, "كانون الأول": 12,
+    "january": 1, "february": 2, "march": 3, "april": 4, "may": 5, "june": 6, "july": 7, "august": 8,
+    "september": 9, "october": 10, "november": 11, "december": 12,
+}
+_PART_KEYS = {"عامة": "general", "general": "general", "عاطفية": "emotional", "emotional": "emotional",
+              "مالية": "financial", "financial": "financial", "مهنية": "career", "career": "career"}
+_ADVICE = ("نصيحة الشهر", "advice of the month", "month advice", "advice")
+_OVERVIEW = ("نظرة عامة على الشهر", "month overview", "overview")
+_LABEL = re.compile(r"^\*\*([^*]{1,40}?):\*\*\s*(.*)$")
+
+
+def _month_of(text: str) -> str | None:
+    m = re.search(r"(" + "|".join(sorted(map(re.escape, _MONTHS), key=len, reverse=True)) + r")\s+(\d{4})", text, re.I)
+    return f"{m[2]}-{_MONTHS[m[1].lower()]:02d}" if m else None
+
+
+def _labelled(body: str) -> list[tuple[str, str]]:
+    """'**Label:** text' paragraphs -> [(label, text)]; unlabelled paragraphs get label ''."""
+    out: list[tuple[str, str]] = []
+    for para in re.split(r"\n\s*\n", body.strip()):
+        p = " ".join(x.strip() for x in para.splitlines() if x.strip())
+        if not p:
+            continue
+        m = _LABEL.match(p)
+        out.append((m[1].strip(), m[2].strip()) if m else ("", p))
+    return out
+
+
+def parse_monthly_md(md: str) -> dict:
+    """Monthly forecast Markdown (Arabic or English) -> render-ready dict:
+    {format, month 'YYYY-MM', title, period, notes[], overview (html), signs{key: {overview, weeks[], advice}}}"""
+    top = _sections(md, "# ")
+    title = next((t for t, _ in top if t), "")
+    month = _month_of(title) or _month_of(md[:600])
+    if not month:
+        raise ValueError("monthly file: can't find the month (e.g. 'ديسمبر 2026' / 'December 2026')")
+    secs = _sections(md, "## ")
+    pre = secs[0][1]
+    period, notes = "", []
+    for lab, txt in _labelled(pre):
+        if lab.lower() in ("الفترة", "period"):
+            period = _md_inline(txt)
+        elif txt.startswith(">"):
+            notes.append(_md_inline(txt.lstrip("> ").strip()))
+        elif lab == "" and txt.startswith("*") and not txt.startswith("**"):
+            # calculation note; drop the pointer to the other-language file
+            t = txt.strip("* ").strip()
+            t = " ".join(x for x in re.split(r"(?<=\.)\s+", t) if ".md" not in x)
+            notes.append(_md_inline(t))
+    overview, signs = "", {}
+    for t, body in secs[1:]:
+        key = _AR_SIGN.get(t.strip()) or _AR_SIGN.get(t.strip().title())
+        if not key:
+            if not overview and ("أجواء" in t or "atmosphere" in t.lower()):
+                overview = _md_block_html(body)
+            continue
+        weeks_raw = _sections(body, "### ")
+        s_over, advice, weeks = "", "", []
+        for lab, txt in _labelled(weeks_raw[0][1]):
+            if lab.lower() in _OVERVIEW or (lab == "" and not s_over):
+                s_over = _md_inline(txt)
+            elif lab.lower() in _ADVICE:
+                advice = _md_inline(txt)
+        for wt, wb in weeks_raw[1:]:
+            parts = []
+            for lab, txt in _labelled(wb):
+                if lab.lower() in _ADVICE:
+                    advice = _md_inline(txt)
+                elif lab:
+                    parts.append({"k": _PART_KEYS.get(lab.lower(), ""), "label": lab, "text": _md_inline(txt)})
+                elif txt.startswith(">"):
+                    parts.append({"k": "note", "label": "", "text": _md_inline(txt.lstrip("> "))})
+            weeks.append({"title": _md_inline(wt), "parts": parts})
+        signs[key] = {"overview": s_over, "weeks": weeks, "advice": advice}
+    if len(signs) != 12:
+        raise ValueError(f"monthly file has {len(signs)} signs, expected 12")
+    title = re.sub(r"\s*\((?:English|Arabic|بالعربي|بالإنجليزي)\)", "", title)
+    return {"format": "md", "month": month, "title": _md_inline(title), "period": period, "notes": notes,
+            "overview": overview, "signs": signs}

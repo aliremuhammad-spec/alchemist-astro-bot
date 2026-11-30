@@ -31,8 +31,12 @@ def app_button(lang: str, path: str = "") -> InlineKeyboardButton:
     return InlineKeyboardButton(text=t(lang, "open_app"), web_app=WebAppInfo(url=f"{settings.public_url}/{path}"))
 
 
+def month_button(lang: str) -> InlineKeyboardButton:
+    return InlineKeyboardButton(text=t(lang, "month_btn"), web_app=WebAppInfo(url=f"{settings.public_url}/#monthly"))
+
+
 def main_keyboard(lang: str) -> InlineKeyboardMarkup:
-    rows = [[app_button(lang)],
+    rows = [[app_button(lang)], [month_button(lang)],
             [InlineKeyboardButton(text=t(lang, "follow_main", ig=settings.instagram_main),
                                   url=f"https://instagram.com/{settings.instagram_main}")]]
     if settings.instagram_partner:
@@ -82,6 +86,9 @@ async def start(m: Message, command: CommandObject):
         page = {"inline_daily": "#daily", "inline_weekly": "#weekly", "inline_place": ""}[command.args]
         await m.answer(t(lang, command.args, name=escape(u.first_name or "")),
                        reply_markup=InlineKeyboardMarkup(inline_keyboard=[[app_button(lang, page)]]))
+        return
+    if command.args == "monthly":
+        await m.answer(t(lang, "month_open"), reply_markup=InlineKeyboardMarkup(inline_keyboard=[[month_button(lang)]]))
         return
     if command.args in ("daily", "weekly"):
         await m.answer(t(lang, f"start_{command.args}"),
@@ -428,6 +435,33 @@ async def cmd_refund(m: Message, command: CommandObject, bot: Bot):
         await m.answer(await do_refund(bot, pid))
     except Exception as e:
         await m.answer(f"❌ {escape(str(e))[:300]}")
+
+
+# ───────────── monthly forecast ─────────────
+
+@router.message(Command("month"), F.chat.type == ChatType.PRIVATE)
+async def cmd_month(m: Message):
+    lang = lang_of(m.from_user.language_code)
+    await m.answer(t(lang, "month_open"), reply_markup=InlineKeyboardMarkup(inline_keyboard=[[month_button(lang)]]))
+
+
+@router.message(Command("announcemonth"), F.chat.type == ChatType.PRIVATE)
+async def cmd_announce_month(m: Message, bot: Bot):
+    """Admin: tell every user that this month's forecast is in (once per month; add 'force' to resend)."""
+    if not is_admin(m.from_user.id):
+        return
+    from .. import announce, content
+    data = await content.monthly_current("ar") or await content.monthly_current("en")
+    if not data:
+        await m.answer("ما في توقعات شهرية محمّلة. جرّب /fetch")
+        return
+    done = await db.kv_get(announce.KEY, "")
+    if done == data["month"] and "force" not in (m.text or ""):
+        await m.answer(f"إشعار {data['month']} انبعت من قبل. لتعيده: <code>/announcemonth force</code>")
+        return
+    n = await db.pool().fetchval("SELECT count(*) FROM users WHERE NOT blocked")
+    await m.answer(f"⏳ عم ابعت إشعار توقعات {data['month']} لـ {n} مستخدم…")
+    asyncio.create_task(announce.announce(bot, data["month"], m.chat.id))
 
 
 # ───────────── other payment methods (Stars resellers) ─────────────

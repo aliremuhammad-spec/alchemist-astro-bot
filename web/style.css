@@ -378,3 +378,16 @@ html.light .btn.ghost.danger-text { color: var(--danger); }
 .plan .plan-price b { font-size: 20px; }
 .plan .save { margin-inline-start: 6px; color: var(--verdigris, #4fb796); font-weight: 600; }
 .plan .pill { position: absolute; inset-inline-end: 12px; top: 12px; font-size: 11px; }
+
+/* monthly forecast */
+.mo-pick { margin: 8px 0 12px; gap: 10px; }
+.mo-pick select { flex: 1; max-width: 60%; }
+.mo-head { display: flex; gap: 14px; align-items: flex-start; }
+.mo-head .mo-glyph { font-size: 34px; line-height: 1; color: var(--brass); }
+.mo-head h3 { margin: 0 0 6px; }
+.mo-week summary { cursor: pointer; padding: 2px 0; list-style-position: inside; }
+.mo-week[open] summary { margin-bottom: 8px; }
+.mo-part h4 { margin: 12px 0 4px; font-size: 14px; }
+.mo-part p { margin: 0; }
+.mo-advice { border-color: var(--brass); }
+.mo-cta .follow { margin-top: 10px; }

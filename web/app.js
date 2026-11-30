@@ -59,6 +59,7 @@
       nak: "النكشترا", lagna: "اللغنا", moon_nak: "نكشترا القمر", dasha: "الدشا الحالية (فمشوتاري)",
       maha: "مها دشا", antar: "أنتار دشا", until: "حتى", timeline: "خط الدشا", full_text: "النص الكامل",
       applying: "يقترب", separating: "يبتعد", retro: "متراجع",
+      varga_note: "البروج والبيوت هون حسب الخريطة الفرعية المختارة (البيوت من طالعها). الدرجات والنكشترات والداشا والنص الكامل من خريطة الراشي D1.",
       varga: "الخريطة الفرعية", varga_lock: "الخرائط الفرعية من D2 لـ D60 للمشتركين المميزين (D9 مجانية).",
       syn_title: "التوافق بين خارطتين", syn_sub: "اختار خارطتين من خرائطك. الحساب الأساسي مجاني مقابل فيديو إعلاني قصير، والمفصّل (غربي + فيدي) للمميزين.",
       syn_need: "لازم يكون عندك خارطتين محفوظتين. ضيف خارطة الشخص التاني من «خارطتي».",
@@ -69,6 +70,9 @@
       sky_title: "سماء اليوم", sky_moon: "القمر في", sky_retro: "متراجعة الآن", sky_none: "ولا كوكب متراجع",
       daily_title: "برجك كل يوم بوقتك", daily_sub: "رسالة يومية من البوت بالوقت اللي بتختاره.",
       daily_on: "ابعتلي برجي كل يوم", today_h: "توقعات اليوم", today_none: "توقعات اليوم لسا ما نزلت، جرّب بعد شوي.", tz_note: "الأوقات محوّلة لتوقيت:",
+      mo_title: "توقعات الشهر", mo_sub: "برجك هالشهر: الحب والمال والشغل، أسبوع بأسبوع", mo_none: "توقعات هالشهر لسا ما نزلت، جرّب بعد شوي.",
+      mo_yours: "برجك", mo_advice: "نصيحة الشهر", mo_sky: "أجواء الشهر العامة",
+      mo_cta_h: "عندك سؤال عن برجك؟", mo_cta_sub: "تابعنا على إنستغرام، واترك سؤالك بتعليق على ريلاتنا، ومنرد عليك بالتعليقات أو بريل جديد.",
       week_title: "الاختيارات الفلكية الأسبوعية", week_sub: "أفضل الأوقات للبدايات والعقود والسفر، بتوقيتك", week_none: "ما في اختيارات منشورة لهالأسبوع لسا.",
       week_locked: "الاختيارات الأسبوعية للمشتركين المميزين: أفضل نوافذ الأسبوع للبدايات والعقود والسفر، وأوقات يُفضّل تجنّبها، محوّلة لتوقيتك.",
       week_tz: "الأوقات محوّلة لتوقيت: ", go_premium: "اشترك بالمميز", send_time: "وقت الإرسال", tz: "المنطقة الزمنية", sign_pick: "البرج",
@@ -179,6 +183,7 @@
       nak: "Nakshatra", lagna: "Lagna", moon_nak: "Moon nakshatra", dasha: "Current dasha (Vimshottari)",
       maha: "Mahadasha", antar: "Antardasha", until: "until", timeline: "Dasha timeline", full_text: "Full text",
       applying: "applying", separating: "separating", retro: "retrograde",
+      varga_note: "Signs and houses here are for the selected divisional chart (houses counted from its own lagna). Degrees, nakshatras, dasha and the full text come from the Rashi chart (D1).",
       varga: "Divisional chart", varga_lock: "Divisional charts D2–D60 are for Premium members (D9 is free).",
       syn_title: "Compatibility of two charts", syn_sub: "Pick two saved charts. The basic reading is free for a short video ad; the detailed one (Western + Vedic) is Premium.",
       syn_need: "You need two saved charts. Add the other person's chart in My chart.",
@@ -189,6 +194,9 @@
       sky_title: "Today's sky", sky_moon: "Moon in", sky_retro: "Retrograde now", sky_none: "No planet retrograde",
       daily_title: "Your horoscope, daily, on your time", daily_sub: "A daily message from the bot at the time you choose.",
       daily_on: "Send me my horoscope every day", today_h: "Today's reading", today_none: "Today's reading isn't out yet; try again shortly.", tz_note: "Times shown in:",
+      mo_title: "Monthly forecast", mo_sub: "Your sign this month: love, money and work, week by week", mo_none: "This month's forecast isn't out yet; try again shortly.",
+      mo_yours: "your sign", mo_advice: "Advice of the month", mo_sky: "The month's general atmosphere",
+      mo_cta_h: "Got a question about your sign?", mo_cta_sub: "Follow us on Instagram and leave your question as a comment on our reels; we answer in the comments or in a new reel.",
       week_title: "Weekly electional picks", week_sub: "Best windows for beginnings, contracts and travel, in your time", week_none: "No picks published for this week yet.",
       week_locked: "Weekly picks are for Premium members: the week's best windows for beginnings, contracts and travel, plus times to avoid, in your time zone.",
       week_tz: "Times shown in: ", go_premium: "Go Premium", send_time: "Send at", tz: "Time zone", sign_pick: "Sign",
@@ -503,7 +511,7 @@
         if (S.session.meta.chart_ad && !isPrem() && window.Ads) {
           try { await window.Ads.watch("chart", S.session.meta.ads || {}, api); } catch (e) { /* the chart is free either way */ }
         }
-        S.chart = res; S.profileId = res.profile_id; S.editing = false; S.system = "western"; S.varga = 1; S.vargaSvg = null; S.form = {};
+        S.chart = res; S.profileId = res.profile_id; S.editing = false; S.system = "western"; S.varga = 1; S.vargaSvg = null; S.vargaData = null; S.form = {};
         if (res.profile_limit_hit) toast(T("limit").replace("{n}", S.session.meta.free_profiles));
         await refreshSession(); haptic("medium"); VIEWS.chart();
         if (res.profile_id && (S.session.profiles.find((p) => p.id === res.profile_id) || {}).is_main) toast(T("main_set"));
@@ -551,9 +559,21 @@
     const rows = Object.entries(v.points).map(([k, p]) => `<tr><td>${vn(k)}</td><td>${GLYPHS[p.sign]} ${sn(p.sign)} ${deg(p.deg)}${p.retro && !k.includes("node") ? ' <span class="rx">℞</span>' : ""}</td>
       <td class="num">${p.house || "—"}</td><td>${nk(p.nakshatra)}</td></tr>`).join("");
     const lag = v.lagna ? `<tr class="angle"><td>${T("lagna")}</td><td>${GLYPHS[v.lagna.sign]} ${sn(v.lagna.sign)} ${deg(v.lagna.deg)}</td><td></td><td>${nk(v.lagna.nakshatra)}</td></tr>` : "";
+    const vd = S.varga && S.varga !== 1 ? S.vargaData : null;
+    let posCard;
+    if (vd) {
+      // divisional chart: signs in D-n and whole-sign houses counted from the D-n lagna
+      const vinfo = (S.vargas || []).find((x) => x.n === S.varga) || {};
+      const hs = (sg) => vd.lagna == null ? "—" : ((sg - vd.lagna + 12) % 12) + 1;
+      const vrows = Object.entries(vd.points).map(([k, p]) => `<tr><td>${vn(k)}</td><td>${GLYPHS[p.sign]} ${sn(p.sign)}${p.retro && !k.includes("node") ? ' <span class="rx">℞</span>' : ""}</td><td class="num">${hs(p.sign)}</td></tr>`).join("");
+      const vlag = vd.lagna != null ? `<tr class="angle"><td>${T("lagna")}</td><td>${GLYPHS[vd.lagna]} ${sn(vd.lagna)}</td><td></td></tr>` : "";
+      posCard = `<section class="card"><h3>${T("planets")} · D${S.varga}${vinfo.name ? ` <small class="muted">${esc(S.lang === "ar" ? vinfo.ar : vinfo.name)}</small>` : ""}</h3>
+        <div class="scrollx"><table class="tbl"><thead><tr><th></th><th>${T("sign")}</th><th>${T("house")}</th></tr></thead><tbody>${vlag}${vrows}</tbody></table></div>
+        <p class="muted small">${T("varga_note")}</p></section>`;
+    }
     const d = v.dasha, now = new Date().toISOString().slice(0, 10);
     const tl = d.timeline.slice(0, 9).map((p) => `<li class="${p.start <= now && now < p.end ? "now" : ""}"><b>${dn(p.lord)}</b><span class="num">${p.start.slice(0, 4)}–${p.end.slice(0, 4)}</span></li>`).join("");
-    return `<section class="card"><h3>${T("planets")}</h3><div class="scrollx"><table class="tbl"><thead><tr><th></th><th>${T("sign")}</th><th>${T("house")}</th><th>${T("nak")}</th></tr></thead><tbody>${lag}${rows}</tbody></table></div></section>
+    return `${posCard || `<section class="card"><h3>${T("planets")}</h3><div class="scrollx"><table class="tbl"><thead><tr><th></th><th>${T("sign")}</th><th>${T("house")}</th><th>${T("nak")}</th></tr></thead><tbody>${lag}${rows}</tbody></table></div></section>`}
       <section class="card dasha"><h3>${T("dasha")}</h3>
         <div class="dnow"><div><small>${T("maha")}</small><b>${dn(d.maha.lord)}</b><span class="muted small">${T("until")} <span class="num">${d.maha.end}</span></span></div>
         ${d.antar ? `<div><small>${T("antar")}</small><b>${dn(d.antar.lord)}</b><span class="muted small">${T("until")} <span class="num">${d.antar.end}</span></span></div>` : ""}</div>
@@ -599,11 +619,11 @@
   }
 
   async function loadVarga(n) {
-    if (n === 1) { S.varga = 1; S.vargaSvg = null; return VIEWS.chart(); }
+    if (n === 1) { S.varga = 1; S.vargaSvg = null; S.vargaData = null; return VIEWS.chart(); }
     if (n !== 9 && !isPrem()) { toast(T("varga_lock")); $("#varga").value = String(S.varga); return; }
     try {
       const r = await api(`/api/profiles/${S.profileId}/varga/${n}?style=${S.style}&theme=${S.theme}&lang=${S.lang}`);
-      S.varga = n; S.vargaSvg = r.svg; VIEWS.chart();
+      S.varga = n; S.vargaSvg = r.svg; S.vargaData = { lagna: r.lagna, points: r.points }; VIEWS.chart();
     } catch (e) { toast(T("err") + e.message); }
   }
 
@@ -682,8 +702,8 @@
       if (!keepSystem && p) S.style = p.indian_style;
       S.chart = await api(`/api/profiles/${pid}/chart?style=${S.style}&theme=${S.theme}&lang=${S.lang}`);
       S.profileId = pid; S.editing = false;
-      if (!keepSystem) { S.system = "western"; S.varga = 1; S.vargaSvg = null; }
-      else if (S.varga && S.varga !== 1) { const n = S.varga; S.varga = 1; S.vargaSvg = null; VIEWS.chart(); return loadVarga(n); }
+      if (!keepSystem) { S.system = "western"; S.varga = 1; S.vargaSvg = null; S.vargaData = null; }
+      else if (S.varga && S.varga !== 1) { const n = S.varga; S.varga = 1; S.vargaSvg = null; S.vargaData = null; VIEWS.chart(); return loadVarga(n); }
       if (S.tab === "chart") VIEWS.chart();
     } catch (e) { toast(T("err") + e.message); }
   }
@@ -948,6 +968,7 @@
         ${T("signs").map((s, i) => `<option value="${i}" ${d.sign === i && !d.follow_main ? "selected" : ""}>${GLYPHS[i]} ${s}</option>`).join("")}</select></div></div>
       <label for="d-tz">${T("tz")}</label><select id="d-tz">${tzs.map((z) => `<option ${z === tzOk ? "selected" : ""}>${z}</option>`).join("")}</select>
       <button class="btn block" id="d-save">${T("save")}</button></div>
+      <button class="card week-link" id="go-month"><span class="wl-ic" aria-hidden="true">🌙</span><span><b>${T("mo_title")}</b><small class="muted">${T("mo_sub")}</small></span><span aria-hidden="true">‹</span></button>
       <button class="card week-link" id="go-week"><span class="wl-ic" aria-hidden="true">🗓</span><span><b>${T("week_title")}</b><small class="muted">${T("week_sub")}</small></span><span aria-hidden="true">‹</span></button>
       <section class="card" id="today"><div class="row between"><h3>${T("today_h")}</h3>
         <select id="t-sign" aria-label="${T("sign_pick")}">${T("signs").map((s, i) => `<option value="${i}" ${(d.sign ?? 0) === i ? "selected" : ""}>${GLYPHS[i]} ${s}</option>`).join("")}</select></div>
@@ -961,6 +982,7 @@
     };
     $("#t-sign").onchange = loadToday; $("#d-tz").onchange = loadToday; loadToday();
     $("#go-week").onclick = () => setTab("weekly");
+    $("#go-month").onclick = () => setTab("monthly");
     $("#d-save").onclick = async () => {
       const sign = $("#d-sign").value;
       try {
@@ -1009,6 +1031,38 @@
     ["copy", "cut", "contextmenu", "selectstart", "dragstart"].forEach((ev) => box.addEventListener(ev, (e) => e.preventDefault()));
     bindBack();
     function bindBack() { $("#wk-back").onclick = () => setTab("daily"); }
+  };
+
+  /* ───────────── monthly forecast (free) ───────────── */
+  VIEWS.monthly = async function renderMonthly(signArg) {
+    $("#view").innerHTML = skeleton(4);
+    let r;
+    const q = Number.isInteger(signArg) ? `&sign=${signArg}` : "";
+    try { r = await api(`/api/monthly?lang=${S.lang}${q}`); } catch (e) { $("#view").innerHTML = `<p class="muted">${T("err")}${esc(e.message)}</p>`; return; }
+    if (S.tab !== "monthly") return;
+    const head = `<button class="link back" id="mo-back">› ${T("daily_title")}</button>`;
+    if (!r.available) { $("#view").innerHTML = `${head}<h2>${T("mo_title")}</h2><p class="muted">${T("mo_none")}</p>`; $("#mo-back").onclick = () => setTab("daily"); return; }
+    const rd = r.reading, m = S.session.meta || {};
+    const icon = { general: "✨", emotional: "💞", financial: "💰", career: "💼", note: "ℹ️" };
+    const ig = `<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6"/></svg>`;
+    $("#view").innerHTML = `${head}<h2>${r.title}</h2>${r.period ? `<p class="muted small">${r.period}</p>` : ""}
+      <div class="row between mo-pick"><label for="mo-sign">${T("sign_pick")}</label>
+        <select id="mo-sign">${T("signs").map((s, i) => `<option value="${i}" ${r.sign === i ? "selected" : ""}>${GLYPHS[i]} ${s}${r.mine === i ? " ⭐" : ""}</option>`).join("")}</select></div>
+      <section class="card mo-head"><div class="mo-glyph" aria-hidden="true">${GLYPHS[r.sign]}</div>
+        <div><h3>${T("signs")[r.sign]}${r.mine === r.sign ? ` <small class="pill">${T("mo_yours")}</small>` : ""}</h3><p class="reading">${rd.overview}</p></div></section>
+      ${rd.weeks.map((w, i) => `<details class="card mo-week" ${i === 0 ? "open" : ""}><summary><b>${w.title}</b></summary>
+        ${w.parts.map((p) => `<div class="mo-part"><h4>${icon[p.k] || "•"} ${esc(p.label)}</h4><p class="reading">${p.text}</p></div>`).join("")}</details>`).join("")}
+      ${rd.advice ? `<section class="card mo-advice"><h3>💡 ${T("mo_advice")}</h3><p class="reading">${rd.advice}</p></section>` : ""}
+      <details class="card mo-week"><summary><b>🌌 ${T("mo_sky")}</b></summary><div class="reading">${r.overview}</div></details>
+      ${r.notes.map((n) => `<p class="muted small">${n}</p>`).join("")}
+      <section class="card mo-cta"><h3>${T("mo_cta_h")}</h3><p class="muted">${T("mo_cta_sub")}</p>
+        <div class="follow">
+        <a href="#" data-link="https://instagram.com/${esc(m.instagram_main)}">${ig}<span>@${esc(m.instagram_main)}<small>${T("follow_main_sub")}</small></span></a>
+        ${m.instagram_partner ? `<a href="#" data-link="https://instagram.com/${esc(m.instagram_partner)}">${ig}<span>${esc(m.instagram_partner_label)} · @${esc(m.instagram_partner)}<small>${T("follow_partner_sub")}</small></span></a>` : ""}
+        </div></section>`;
+    $("#mo-back").onclick = () => setTab("daily");
+    $("#mo-sign").onchange = () => { haptic(); VIEWS.monthly(+$("#mo-sign").value); };
+    $("#view").querySelectorAll("[data-link]").forEach((a) => a.onclick = (e) => { e.preventDefault(); haptic(); openLink(a.dataset.link); });
   };
 
   /* ───────────── channels tab ───────────── */

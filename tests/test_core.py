@@ -289,3 +289,41 @@ def test_refund_policy_window():
     assert not refund_policy(pay("plan:m6:1", days=21, minutes=1))[0]
     assert not refund_policy(pay("premium:1", hours=1))[0]
     assert not refund_policy(pay("natrep:1", hours=1))[0]
+
+
+def _monthly_md(lang="ar"):
+    from app.astro.names import SIGNS
+    if lang == "ar":
+        head = ("# التوقعات الشهرية: ديسمبر 2026\n\n**الفترة:** من 1 إلى 31 ديسمبر 2026\n\n> القراءة الفلكية احتمالات.\n\n"
+                "*الحسابات: فلك غربي. النسخة الإنجليزية: monthly.en.md (نفس المحتوى).*\n\n## أجواء الشهر العامة\n\n- الشمس بالقوس.\n\n")
+        lab = ("نظرة عامة على الشهر", ["عامة", "عاطفية", "مالية", "مهنية"], "نصيحة الشهر", "الأسبوع {i} (1 إلى 7 ديسمبر)")
+    else:
+        head = ("# Monthly Forecast (English): December 2026\n\n**Period:** December 1 to 31, 2026\n\n> Possibilities only.\n\n"
+                "*Calculations: Western. Arabic version: monthly.ar.md (same content).*\n\n## General atmosphere this month\n\n- Sun in Sagittarius.\n\n")
+        lab = ("Month overview", ["General", "Emotional", "Financial", "Career"], "Advice of the month", "Week {i} (December 1 to 7)")
+    out = head
+    for name in SIGNS[lang]:
+        out += f"## {name}\n\n**{lab[0]}:** overview {name}\n\n"
+        for i in range(1, 5):
+            out += f"### {lab[3].format(i=i)}\n\n" + "".join(f"**{p}:** text {p} {i}\n\n" for p in lab[1])
+        out += f"**{lab[2]}:** advice {name}\n\n"
+    return out
+
+
+def test_monthly_parser_both_languages():
+    from app import forecasts
+    for lang in ("ar", "en"):
+        d = forecasts.parse_monthly_md(_monthly_md(lang))
+        assert d["month"] == "2026-12" and len(d["signs"]) == 12 and "(English)" not in d["title"]
+        s = d["signs"]["leo"]
+        assert len(s["weeks"]) == 4 and [p["k"] for p in s["weeks"][0]["parts"]] == ["general", "emotional", "financial", "career"]
+        assert s["advice"].startswith("advice") and s["overview"].startswith("overview")
+        assert all(".md" not in n for n in d["notes"]) and d["overview"].startswith("<ul>")
+
+
+def test_monthly_parser_rejects_incomplete():
+    import pytest
+
+    from app import forecasts
+    with pytest.raises(ValueError):
+        forecasts.parse_monthly_md("# Monthly Forecast: December 2026\n\n## Aries\n\n**Month overview:** x\n")

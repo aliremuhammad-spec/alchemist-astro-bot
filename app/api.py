@@ -400,6 +400,27 @@ def tz_ok(tz: str) -> bool:
         return False
 
 
+@router.get("/monthly")
+async def monthly(sign: int | None = None, lang: str | None = None, user: dict = Depends(current_user)):
+    """This month's forecast for one sign (default: the user's own sign from their settings or main chart)."""
+    from . import content
+    from .astro.names import SIGN_KEYS
+    lg = _lang(lang, user)
+    data = await content.monthly_current(lg) or await content.monthly_current("en" if lg == "ar" else "ar")
+    mine = None
+    from .bot.inline import known_user
+    k, _ = await known_user(user["id"])
+    if k:
+        mine = SIGN_KEYS.index(k)
+    if sign is None or not 0 <= sign <= 11:
+        sign = mine if mine is not None else 0
+    if not data:
+        return {"available": False, "sign": sign, "mine": mine}
+    return {"available": True, "sign": sign, "mine": mine, "month": data["month"], "title": data["title"],
+            "period": data["period"], "notes": data["notes"], "overview": data["overview"],
+            "reading": data["signs"][SIGN_KEYS[sign]]}
+
+
 @router.get("/daily/today")
 async def daily_today(tz: str = "Asia/Damascus", sign: int | None = None, lang: str | None = None,
                       user: dict = Depends(current_user)):

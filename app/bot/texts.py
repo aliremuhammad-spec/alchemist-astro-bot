@@ -45,6 +45,8 @@ T = {
         "chat_need_admin": "⚠️ لازم تخلّي البوت مشرف بالقناة مع صلاحية «نشر الرسائل» حتى يقدر ينشر الأبراج.",
         "daily_title": "🌅 <b>برجك اليوم · {sign} {glyph}</b>\n<i>{date}</i>",
         "digest_title": "🔮 <b>أبراج اليوم</b> · {date}",
+        "month_btn": "🌙 توقعات الشهر",
+        "month_open": "🌙 توقعات الشهر لبرجك: الحب والمال والشغل، أسبوع بأسبوع. اضغط الزر 👇",
         "inline_daily": "أهلاً {name} 👋 وصلت من رسالة برج اليوم.\nبالتطبيق بتطلع خارطتك الكاملة مجاناً، وبتشترك ببرجك اليومي ليوصلك كل يوم بالساعة اللي بتناسبك وبتوقيتك 👇",
         "inline_weekly": "أهلاً {name} 👋 الاختيارات الفلكية الأسبوعية مجانية بالتطبيق: أفضل الأوقات للبدايات والعقود والسفر، والأوقات اللي يُفضّل تتجنبها، كلها بتوقيتك 👇",
         "inline_place": "أهلاً {name} 👋 هالتفسير جزء صغير من خارطتك. احسب خارطتك الكاملة مجاناً بالتطبيق وشوف وين كواكبك كلها وشو بتعني 👇",
@@ -107,6 +109,7 @@ T = {
         "pay_thanks": "✅ وصلت رسالتك للإدارة، رح نرد عليك قريباً.",
         "help": (
             "✍️ اكتب @{bot} بأي محادثة: برجك، أو «القمر في الأسد»، أو «الاختيارات الأسبوعية»\n"
+            "🌙 /month توقعات الشهر لبرجك\n"
             "🔭 /app فتح التطبيق\n🎁 /invite ادعُ أصحابك واربح أيام مميز\n📢 /channel الأبراج لقناتك أو مجموعتك\n💡 /suggest اقتراح للتطوير\n"
             "🧾 /paysupport دعم الدفعات والاسترداد\n🔐 /privacy سياسة الخصوصية · /deletemydata مسح بياناتي\n"
             "ℹ️ /about عن البوت والكود المصدري"
@@ -161,6 +164,8 @@ T = {
         "chat_need_admin": "⚠️ Make the bot an admin with “Post messages” permission so it can post horoscopes.",
         "daily_title": "🌅 <b>Your day · {sign} {glyph}</b>\n<i>{date}</i>",
         "digest_title": "🔮 <b>Today's horoscopes</b> · {date}",
+        "month_btn": "🌙 Monthly forecast",
+        "month_open": "🌙 This month's forecast for your sign: love, money and work, week by week. Tap below 👇",
         "inline_daily": "Hi {name} 👋 you came from a daily horoscope message.\nIn the app you get your full chart for free, and can subscribe to your daily horoscope at the hour you like, in your time zone 👇",
         "inline_weekly": "Hi {name} 👋 the weekly electional picks are free in the app: the best windows for beginnings, contracts and travel, plus times to avoid, all in your time zone 👇",
         "inline_place": "Hi {name} 👋 that reading is one small piece of a chart. Cast your full chart for free in the app and see where all your planets are and what they mean 👇",
@@ -223,7 +228,7 @@ T = {
         "del_admin": "Admin accounts can't be erased from here.",
         "privacy": "🔐 <b>Privacy policy</b>\nWhat we collect, why, and how to delete it:\n{url}\n\nTo delete all your data: /deletemydata",
         "pay_thanks": "✅ Your message reached the team; we'll reply soon.",
-        "help": "✍️ Type @{bot} in any chat: your sign, “Moon in Leo”, or “weekly picks”\n🔭 /app open the app\n🎁 /invite invite friends, earn Premium days\n📢 /channel horoscopes for your channel\n💡 /suggest suggest an improvement\n🧾 /paysupport payment support & refunds\n🔐 /privacy privacy policy · /deletemydata delete my data\nℹ️ /about about & source code",
+        "help": "✍️ Type @{bot} in any chat: your sign, “Moon in Leo”, or “weekly picks”\n🌙 /month this month's forecast\n🔭 /app open the app\n🎁 /invite invite friends, earn Premium days\n📢 /channel horoscopes for your channel\n💡 /suggest suggest an improvement\n🧾 /paysupport payment support & refunds\n🔐 /privacy privacy policy · /deletemydata delete my data\nℹ️ /about about & source code",
         "about": (
             "🧪 <b>The Alchemist Astro</b> · beta, developed by The Alchemist.\n\n"
             "Calculations use the Swiss Ephemeris via kerykeion. Open source under AGPL-3.0:\n{source}\n\n"

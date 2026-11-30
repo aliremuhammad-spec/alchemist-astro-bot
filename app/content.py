@@ -109,9 +109,11 @@ def _t(kind: str, lang: str) -> str:
 
 # (kind, lang, settings key) for every forecast file the bot follows
 FEEDS = [("daily", "ar", "daily_url"), ("weekly", "ar", "weekly_url"),
-         ("daily", "en", "daily_url_en"), ("weekly", "en", "weekly_url_en")]
+         ("daily", "en", "daily_url_en"), ("weekly", "en", "weekly_url_en"),
+         ("monthly", "ar", "monthly_url"), ("monthly", "en", "monthly_url_en")]
 FEED_LABELS = {("daily", "ar"): "التوقعات اليومية (عربي)", ("weekly", "ar"): "الاختيارات الأسبوعية (عربي)",
-               ("daily", "en"): "التوقعات اليومية (إنكليزي)", ("weekly", "en"): "الاختيارات الأسبوعية (إنكليزي)"}
+               ("daily", "en"): "التوقعات اليومية (إنكليزي)", ("weekly", "en"): "الاختيارات الأسبوعية (إنكليزي)",
+               ("monthly", "ar"): "التوقعات الشهرية (عربي)", ("monthly", "en"): "التوقعات الشهرية (إنكليزي)"}
 
 
 async def feed_url(key: str) -> str:
@@ -121,7 +123,7 @@ async def feed_url(key: str) -> str:
 
 
 async def fetch_feed(kind: str, lang: str, url: str, only_if_changed: bool = False) -> int:
-    fn = fetch_daily if kind == "daily" else fetch_weekly
+    fn = {"daily": fetch_daily, "weekly": fetch_weekly, "monthly": fetch_monthly}[kind]
     return await fn(url, only_if_changed=only_if_changed, lang=lang)
 
 
@@ -179,3 +181,43 @@ async def weekly_current(lang: str = "ar") -> dict | None:
 async def daily_for(d: date, lang: str = "ar") -> dict | None:
     row = await db.pool().fetchval(f"SELECT data FROM {_t('daily', lang)} WHERE day=$1", d)
     return json.loads(row) if isinstance(row, str) else row
+
+
+_monthly_cache: dict[str, dict] = {}     # lang -> current month's data (read on every app open)
+
+
+async def fetch_monthly(url: str, only_if_changed: bool = False, lang: str = "ar") -> int:
+    if not url:
+        return 0
+    text = await fetch_text(url)
+    if only_if_changed and _unchanged(url, text):
+        return 0
+    payload = forecasts.parse_monthly_md(text)
+    await db.pool().execute(
+        """INSERT INTO content_monthly(month,lang,data) VALUES($1,$2,$3::jsonb)
+           ON CONFLICT(month,lang) DO UPDATE SET data=EXCLUDED.data, fetched_at=now()""",
+        payload["month"], lang, json.dumps(payload, ensure_ascii=False))
+    _monthly_cache.pop(lang, None)
+    log.info("monthly content %s/%s from %s", payload["month"], lang, url)
+    return 12
+
+
+def this_month() -> str:
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    return datetime.now(ZoneInfo("Asia/Damascus")).strftime("%Y-%m")
+
+
+async def monthly_current(lang: str = "ar") -> dict | None:
+    """This month's forecast if it is in; else the latest one (a new month's file may land a day early)."""
+    hit = _monthly_cache.get(lang)
+    if hit and hit.get("_for") == this_month():
+        return hit
+    rows = await db.pool().fetch("SELECT month, data FROM content_monthly WHERE lang=$1 ORDER BY month DESC LIMIT 3", lang)
+    if not rows:
+        return None
+    pick = next((r for r in rows if r["month"] == this_month()), rows[0])
+    d = json.loads(pick["data"]) if isinstance(pick["data"], str) else dict(pick["data"])
+    d["_for"] = this_month()
+    _monthly_cache[lang] = d
+    return d

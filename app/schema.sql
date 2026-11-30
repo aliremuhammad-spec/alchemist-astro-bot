@@ -179,3 +179,12 @@ CREATE TABLE IF NOT EXISTS erased (
 
 -- inline mode: which result was picked (result_id only, never the query text)
 ALTER TABLE events ADD COLUMN IF NOT EXISTS meta TEXT;
+
+-- monthly forecasts (one row per month and language)
+CREATE TABLE IF NOT EXISTS content_monthly (
+  month      TEXT NOT NULL,          -- 'YYYY-MM'
+  lang       TEXT NOT NULL,
+  data       JSONB NOT NULL,
+  fetched_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (month, lang)
+);

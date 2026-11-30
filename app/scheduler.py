@@ -272,6 +272,9 @@ def start(bot: Bot) -> AsyncIOScheduler:
     s.add_job(tick, "interval", minutes=1, args=[bot], id="tick", max_instances=1, coalesce=True)
     s.add_job(pull_content, "interval", minutes=30, id="pull", next_run_time=datetime.now(ZoneInfo("UTC")))
     s.add_job(run_referrals, "interval", hours=6, args=[bot], id="referrals")
+    from . import announce
+    s.add_job(announce.maybe_auto, "interval", minutes=30, args=[bot], id="monthly_announce",
+              next_run_time=datetime.now(ZoneInfo("UTC")) + timedelta(minutes=5))
     s.add_job(run_reminders, "interval", hours=6, args=[bot], id="reminders",
               next_run_time=datetime.now(ZoneInfo("UTC")) + timedelta(minutes=10))
     from . import backup
