@@ -11,7 +11,10 @@ _pool: asyncpg.Pool | None = None
 
 async def init(dsn: str | None = None) -> asyncpg.Pool:
     global _pool
-    _pool = await asyncpg.create_pool(dsn or settings.database_url, min_size=1, max_size=5,
+    # No permanent connection: idle ones close after 60 s so Neon's compute can scale to zero
+    # (free plan = 100 CU-hours a month; an always-open connection can keep it awake all day).
+    _pool = await asyncpg.create_pool(dsn or settings.database_url, min_size=0, max_size=5,
+                                      max_inactive_connection_lifetime=60,
                                       command_timeout=30,
                                       statement_cache_size=0)  # Neon pooler (PgBouncer) safe
     async with _pool.acquire() as c:
