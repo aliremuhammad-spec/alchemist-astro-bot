@@ -46,7 +46,8 @@
 - **المراجعة:** أول قراءاتك بتمر على مراجعة الإدارة قبل ما توصل للمستخدم.
 - **الحد الأقصى:** عدد الطلبات المفتوحة عندك محدود، والحجز بيوقف تلقائياً لما توصل للحد.
 - **الأرباح:**
-  - نسبة الخيميائي متفق عليها وبتظهر بلوحتك.
+  - نسبة الخيميائي **25%** من سعر كل قراءة، وحصتك 75%. النسبة بتظهر بلوحتك.
+  - ليش 25%؟ الخيميائي مشترك ببرنامج الجهات المروّجة (Affiliate) تبع تلغرام. لما يجي الشاري عن طريق جهة مروّجة، تلغرام بيقتطع تلقائياً لحد **20%** من المبلغ ويعطيه للجهة. نسبة الخيميائي بتغطي هالاقتطاع، فحصتك بتضل 75% كاملة سواء جا الشاري عن طريق مروّج أو لا.
   - المستحقات بتنصرف بعد 21 يوم من الدفع على الأقل، لأنها المدة اللي بيحتاجها تلغرام لحتى يصير السحب ممكن.
 
 ## 7. تعديل الشروط
@@ -103,7 +104,8 @@ By joining as a partner you agree to the following:
 - **Review:** your first readings are reviewed by the admin before they reach the user.
 - **Limit:** the number of open orders is capped, and booking pauses automatically when you reach the cap.
 - **Earnings:**
-  - The Alchemist's commission is agreed in advance and shown in your dashboard.
+  - The Alchemist's commission is **25%** of each reading's price; your share is 75%. It is shown in your dashboard.
+  - Why 25%? The Alchemist takes part in Telegram's affiliate program. When a buyer comes through an affiliate, Telegram automatically deducts up to **20%** of the amount for that affiliate. The Alchemist's commission covers that deduction, so your full 75% stays the same whether or not the buyer came through an affiliate.
   - Earnings are paid out no earlier than 21 days after payment, the time Telegram needs before Stars can be withdrawn.
 
 ## 7. Changes

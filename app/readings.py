@@ -24,7 +24,7 @@ from .config import settings
 log = logging.getLogger("readings")
 TERMS_VERSION = "2026-12-04"
 OPEN = ("paid", "review")                       # unfinished orders: count towards max_open
-LANGS = ("ar", "en", "ru", "uk", "be", "fr", "de", "tr", "fa", "es")
+LANGS = ("ar", "en")                           # booking languages offered for now
 DELIVERY = ("report", "messages", "voice", "mixed")
 DEFAULT_RATE = 77                               # Stars per USD
 
@@ -91,7 +91,10 @@ async def by_id(rid: int):
     return await db.pool().fetchrow("SELECT * FROM readers WHERE id=$1", rid)
 
 
-async def ensure(uid: int, house: bool = False, commission: int = 20) -> dict:
+COMMISSION = 25     # the bot's share; covers Telegram's affiliate program (up to 20%) when a buyer came through it
+
+
+async def ensure(uid: int, house: bool = False, commission: int = COMMISSION) -> dict:
     row = await db.pool().fetchrow(
         """INSERT INTO readers(user_id,is_house,commission_pct,review_left) VALUES($1,$2,$3,$4)
            ON CONFLICT (user_id) DO UPDATE SET user_id=EXCLUDED.user_id RETURNING *""",

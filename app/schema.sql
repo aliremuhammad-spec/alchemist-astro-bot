@@ -266,7 +266,7 @@ CREATE TABLE IF NOT EXISTS readers (
   photo          BYTEA,
   photo_draft    BYTEA,
   max_open       INT NOT NULL DEFAULT 10,             -- booking pauses at this many open orders
-  commission_pct INT NOT NULL DEFAULT 20,
+  commission_pct INT NOT NULL DEFAULT 25,
   review_left    INT NOT NULL DEFAULT 3,              -- deliveries the admin checks before release
   terms_at       TIMESTAMPTZ,                         -- accepted the partner agreement
   created_at     TIMESTAMPTZ NOT NULL DEFAULT now()
@@ -305,3 +305,8 @@ CREATE TABLE IF NOT EXISTS reading_parts (                 -- the delivery, kept
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS reading_parts_order ON reading_parts(order_id);
+
+-- 2026-12: partners' share is 75% (the bot keeps 25%, which covers the affiliate program's cut);
+-- languages offered for now: Arabic and English
+ALTER TABLE readers ALTER COLUMN commission_pct SET DEFAULT 25;
+UPDATE readers SET commission_pct = 25 WHERE NOT is_house AND commission_pct = 20;

@@ -294,7 +294,7 @@ async def cmd_reader_add(m: Message, command: CommandObject, bot: Bot):
     if not args or not args[0].isdigit():
         return await m.answer(HELP)
     uid = int(args[0])
-    pct = int(args[1].rstrip("%")) if len(args) > 1 and args[1].rstrip("%").isdigit() else 20
+    pct = int(args[1].rstrip("%")) if len(args) > 1 and args[1].rstrip("%").isdigit() else readings.COMMISSION
     r = await readings.ensure(uid, commission=max(0, min(90, pct)))
     ok = await tg.send(bot, uid, "🔮 أهلاً فيك شريك بالخيميائي! افتح «لوحة الشريك» من التطبيق، وافق على اتفاقية الشراكة، "
                                  "وعبّي بطاقتك وخدماتك. التعديلات بتنتشر بعد موافقة الإدارة.",
