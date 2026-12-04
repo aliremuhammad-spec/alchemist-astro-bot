@@ -58,7 +58,13 @@ async def session(user: dict = Depends(current_user)):
         "profiles": [_profile_out(p) for p in profiles],
         "daily": _daily_out(daily),
         "meta": meta(),
+        "match": await _match_on(user["id"]),
     }
+
+
+async def _match_on(uid: int) -> bool:
+    from . import match
+    return await match.enabled(uid)
 
 
 async def _founders(uid: int) -> dict:
@@ -450,3 +456,79 @@ async def daily_today(tz: str = "Asia/Damascus", sign: int | None = None, lang: 
     return {"day": day.isoformat(), "available": True, "sign": sign, "tz": tz,
             "html": body.replace("\n", "<br>"),
             "overview": forecasts.daily_overview_html(data, lg, tz).replace("\n", "<br>")}
+
+
+# ───────────── «شوف توافقك مع حدا» ─────────────
+
+class MatchInviteIn(BaseModel):
+    kind: str = Field(pattern="^(love|friend|work)$")
+    profile_id: int
+    group: bool = False
+
+
+class MatchAcceptIn(BaseModel):
+    token: str = Field(max_length=32)
+    profile_id: int
+
+
+@router.post("/match/invite")
+async def match_invite(body: MatchInviteIn, request: Request, user: dict = Depends(current_user)):
+    from . import match
+    if not await match.enabled(user["id"]):
+        raise HTTPException(403, "match_locked")
+    check(user["id"], "light")
+    try:
+        token = await match.create_invite(user["id"], body.profile_id, body.kind, body.group)
+    except PermissionError:
+        raise HTTPException(404, "profile")
+    lang = user["lang"]
+    name = user["first_name"] or ""
+    prepared = None if body.group else await match.prepared_share(request.app.state.bot, user["id"], token, name,
+                                                                  body.kind, lang)
+    share = (f"💞 {name} حابب يعرف توافقه معك ({match.kind_label(body.kind, 'ar')}). موافق؟ افتح الرابط:" if lang == "ar"
+             else f"💞 {name} would like to see how compatible you are ({match.kind_label(body.kind, 'en')}). Open the link:")
+    return {"token": token, "links": match.links(token), "prepared_id": prepared, "share_text": share}
+
+
+@router.get("/match/invite/{token}")
+async def match_invite_info(token: str, user: dict = Depends(current_user)):
+    from datetime import datetime, timezone
+    from . import match
+    inv = await match.get_invite(token)
+    if not inv:
+        raise HTTPException(404, "invite")
+    done = await db.pool().fetchrow("SELECT * FROM matches WHERE token=$1 AND b_uid=$2", token, user["id"])
+    lang = user["lang"]
+    return {"inviter": inv["inviter_name"], "kind": inv["kind"], "kind_label": match.kind_label(inv["kind"], lang),
+            "group": inv["is_group"], "chat_title": inv["chat_title"], "mine": inv["inviter"] == user["id"],
+            "expired": inv["expires_at"] < datetime.now(timezone.utc) or (inv["is_group"] and not inv["chat_id"]),
+            "result": match._out(done, inv["inviter_name"], user["first_name"], match.L(lang)) if done else None}
+
+
+@router.post("/match/accept")
+async def match_accept(body: MatchAcceptIn, request: Request, user: dict = Depends(current_user)):
+    from . import match
+    check(user["id"], "synastry")
+    try:
+        return await match.accept(request.app.state.bot, body.token, user["id"], user["first_name"], body.profile_id)
+    except PermissionError:
+        raise HTTPException(400, "self")
+    except LookupError as e:
+        raise HTTPException(404, str(e))
+
+
+@router.post("/match/decline")
+async def match_decline(body: dict, request: Request, user: dict = Depends(current_user)):
+    from . import match
+    await match.decline(request.app.state.bot, str(body.get("token", ""))[:32], user["id"], user["first_name"])
+    return {"ok": True}
+
+
+@router.post("/match/{mid}/report")
+async def match_report(mid: int, request: Request, user: dict = Depends(current_user)):
+    from . import match
+    check(user["id"], "light")
+    try:
+        return await match.request_report(request.app.state.bot, mid, user["id"])
+    except LookupError:
+        raise HTTPException(404, "match")

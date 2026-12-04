@@ -15,6 +15,8 @@ COPY scripts ./scripts
 RUN python scripts/build_cities.py data/geo
 
 COPY app ./app
+# brand fonts as system TTFs, so the compatibility cards (rsvg) use the same Arabic type as the reports
+RUN python scripts/install_fonts.py
 COPY web ./web
 COPY docs ./docs
 COPY content ./content

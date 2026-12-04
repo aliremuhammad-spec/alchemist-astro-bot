@@ -7,6 +7,18 @@
   /* ───────────── text ───────────── */
   const I18N = {
     ar: {
+      m_title: "شوف توافقك مع حدا", m_sub: "اختار نوع التوافق وابعت دعوة. لما يوافق الشخص التاني ويدخل خارطته، بتوصلكم النتيجة لتنينكم بنفس اللحظة.",
+      m_kind: "نوع التوافق", m_kinds: { friend: "🤝 صداقة", love: "💞 عاطفي", work: "💼 مهني" }, m_mychart: "خارطتي",
+      m_send: "📨 ابعت دعوة لشخص", m_group: "👥 اعرف توافقك مع أعضاء غروب", m_out: "🔗 شارك الرابط برا تلغرام",
+      m_group_tip: "اختار الغروب من القائمة، والبوت بينضاف وبينشر الدعوة هناك. ملخص كل توافق بينبعت عالغروب، والتقارير لا.",
+      m_copied: "انسخ الرابط ✅", m_need_chart: "لازم يكون عندك خارطة أولاً.", m_make_chart: "+ احسب خارطتي",
+      m_inv_h: "{n} حابب يعرف توافقه معك", m_inv_note: "بيانات ولادتك بتضل خاصة: {n} ما بيشوف غير النتيجة واسمك الأول.",
+      m_inv_group: "💡 تنبيه لطيف: ملخص التوافق (الاسمين والنسبة) رح ينبعت عالغروب «{g}». التقرير الكامل ما بينبعت للغروبات أبداً.",
+      m_pick: "اختار خارطتك", m_yes: "✅ موافق، احسب التوافق", m_no: "❌ غير موافق", m_no_done: "تمام، وصلّناه إنك فضّلت ما تشارك 🙏",
+      m_expired: "هالدعوة خلصت مدتها أو انلغت.", m_mine: "هاي دعوتك إنت 🙂 ابعتها للشخص التاني.", m_self: "ما فيك تحسب توافقك مع حالك 🙂",
+      m_score: "درجة التوافق", m_report: "📄 اطلب تقرير التوافق الكامل", m_again: "🔁 جرّب مع شخص آخر",
+      m_rep_q: "📄 عم نجهّز التقرير، رح يوصل إلك وللطرف التاني", m_rep_before: "التقرير انطلب من قبل وبيوصل لتنينكم",
+      m_rep_paid: "تم الدفع ✅ التقرير عم يتجهّز لتنينكم", m_sent_both: "النتيجة انبعتت كمان لتنينكم على تلغرام 💌", m_entry: "💞 شوف توافقك مع حدا: صداقة، عاطفي أو مهني",
       brand: "الخيميائي", beta: "<b>نسخة تجريبية</b> · من تطوير الخيميائي", premium_btn: "✨ مميز",
       tab_chart: "الخرائط", my_chart: "خارطتي", make_main: "هاي خارطتي أنا",
       is_mine: "هاي خارطتي أنا", is_mine_note: "«خارطتي» هي الخارطة اللي بتنبعتلك على أساسها الأبراج اليومية والعبورات والتوقعات الشخصية. باقي الخرائط للعيلة والأصدقاء والتوافق.",
@@ -135,6 +147,18 @@
       reply: "رد", no_items: "لا يوجد شيء بعد", confirm_send: "رح تنبعت لـ «{n}». تأكيد؟",
     },
     en: {
+      m_title: "See your match with someone", m_sub: "Pick a kind of compatibility and send an invite. When they agree and add their chart, you both get the result at the same moment.",
+      m_kind: "Kind", m_kinds: { friend: "🤝 Friendship", love: "💞 Romantic", work: "💼 Work" }, m_mychart: "My chart",
+      m_send: "📨 Invite someone", m_group: "👥 Match with a group's members", m_out: "🔗 Share the link outside Telegram",
+      m_group_tip: "Pick the group; the bot joins and posts the invite there. Each match summary is posted in the group, reports never are.",
+      m_copied: "Link copied ✅", m_need_chart: "You need a chart first.", m_make_chart: "+ Cast my chart",
+      m_inv_h: "{n} would like to see your compatibility", m_inv_note: "Your birth details stay private: {n} only sees the result and your first name.",
+      m_inv_group: "💡 Heads-up: the summary (both first names and the score) will be posted in «{g}». Full reports are never sent to groups.",
+      m_pick: "Choose your chart", m_yes: "✅ I agree, show us", m_no: "❌ No thanks", m_no_done: "Done, we let them know you'd rather not 🙏",
+      m_expired: "This invite has expired or was cancelled.", m_mine: "That's your own invite 🙂 send it to the other person.", m_self: "You can't match with yourself 🙂",
+      m_score: "compatibility", m_report: "📄 Full compatibility report", m_again: "🔁 Try with someone else",
+      m_rep_q: "📄 Preparing the report; it goes to both of you", m_rep_before: "Already requested; it goes to both of you",
+      m_rep_paid: "Paid ✅ the report is being prepared for both of you", m_sent_both: "The result was also sent to both of you on Telegram 💌", m_entry: "💞 See your match with someone: friendship, romance or work",
       brand: "The Alchemist", beta: "<b>Beta</b> · developed by The Alchemist", premium_btn: "✨ Premium",
       tab_chart: "Charts", my_chart: "My chart", make_main: "This is my chart",
       is_mine: "This is my own chart", is_mine_note: "“My chart” is the one your daily horoscope, transits and personal forecasts follow. Other charts are for family, friends and compatibility.",
@@ -533,7 +557,9 @@
         }
         S.chart = res; S.profileId = res.profile_id; S.editing = false; S.system = "western"; S.varga = 1; S.vargaSvg = null; S.vargaData = null; S.form = {};
         if (res.profile_limit_hit) toast(T("limit").replace("{n}", S.session.meta.free_profiles));
-        await refreshSession(); haptic("medium"); VIEWS.chart();
+        await refreshSession(); haptic("medium");
+        if (S.matchToken) return setTab("match");
+        VIEWS.chart();
         if (res.profile_id && (S.session.profiles.find((p) => p.id === res.profile_id) || {}).is_main) toast(T("main_set"));
       } catch (err) { toast(T("err") + err.message); go.disabled = false; go.textContent = T("calc"); }
     };
@@ -729,23 +755,135 @@
   }
 
   /* ───────────── synastry tab ───────────── */
+
+  /* ───────────── «شوف توافقك مع حدا» ───────────── */
+  function matchCard(r) {
+    const bars = (r.bars || []).map((b) => `<div class="mbar"><span>${esc(b.label)}</span><i><u style="width:${b.value}%"></u></i><b class="num">${b.value}%</b></div>`).join("");
+    return `<section class="card match-res"><p class="muted small center">${esc(r.kind_label)}</p>
+      <p class="name center">${esc(r.names[0])} ✦ ${esc(r.names[1])}</p>
+      <div class="ring big" style="--p:${r.score}"><b class="num">${r.score}%</b></div>
+      <p class="center muted small">${T("m_score")}</p><p class="center mhead">${esc(r.headline)}</p>
+      ${bars ? `<div class="mbars">${bars}</div>` : ""}
+      <button class="btn block mt16" id="m-rep" data-id="${r.id}">${T("m_report")}</button>
+      <button class="btn ghost block" id="m-again">${T("m_again")}</button></section>`;
+  }
+
+  function bindMatchResult() {
+    const rep = $("#m-rep");
+    if (rep) rep.onclick = async () => {
+      rep.disabled = true;
+      try {
+        const r = await post(`/api/match/${rep.dataset.id}/report`);
+        if (r.status === "queued") { toast(T("m_rep_q")); haptic("heavy"); }
+        else if (r.status === "sent_before") toast(T("m_rep_before"));
+        else if (r.status === "invoice") {
+          const done = (st) => { if (st === "paid") { toast(T("m_rep_paid")); haptic("heavy"); } rep.disabled = false; };
+          if (tg && tg.openInvoice) return tg.openInvoice(r.link, done); openTg(r.link);
+        }
+      } catch (e) { toast(T("err") + e.message); }
+      rep.disabled = false;
+    };
+    const again = $("#m-again");
+    if (again) again.onclick = () => { S.matchToken = null; S.matchResult = null; VIEWS.match(); };
+  }
+
+  VIEWS.match = async function renderMatch() {
+    const ps = S.session.profiles;
+    if (S.matchToken) return matchInvitee(S.matchToken);
+    if (S.matchResult) { $("#view").innerHTML = `<h2>${T("m_title")}</h2>${matchCard(S.matchResult)}`; return bindMatchResult(); }
+    if (!ps.length) {
+      $("#view").innerHTML = `<h2>${T("m_title")}</h2><p class="muted">${T("m_sub")}</p><p>${T("m_need_chart")}</p>
+        <button class="btn" id="m-mk">${T("m_make_chart")}</button>`;
+      $("#m-mk").onclick = () => { S.editing = true; setTab("chart"); };
+      return;
+    }
+    const kind = S.matchKind || "friend";
+    const mainId = (ps.find((p) => p.is_main) || ps[0]).id;
+    const kinds = T("m_kinds");
+    $("#view").innerHTML = `<h2>${T("m_title")}</h2><p class="muted">${T("m_sub")}</p>
+      <div class="card form"><label>${T("m_kind")}</label>
+      <div class="seg three" id="m-kind">${Object.keys(kinds).map((k) => `<button data-k="${k}" aria-pressed="${k === kind}">${kinds[k]}</button>`).join("")}</div>
+      <label for="m-prof">${T("m_mychart")}</label><select id="m-prof">${ps.map((p) => `<option value="${p.id}" ${p.id === (S.matchProf || mainId) ? "selected" : ""}>${esc(p.name)}</option>`).join("")}</select>
+      <button class="btn block mt16" id="m-send">${T("m_send")}</button>
+      <button class="btn ghost block" id="m-group">${T("m_group")}</button>
+      <p class="muted small">${T("m_group_tip")}</p>
+      <button class="btn ghost block" id="m-out">${T("m_out")}</button></div>`;
+    $("#m-kind").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; S.matchKind = b.dataset.k; haptic(); VIEWS.match(); };
+    $("#m-prof").onchange = (e) => { S.matchProf = +e.target.value; };
+    const invite = (group) => post("/api/match/invite", { kind: S.matchKind || "friend", profile_id: +$("#m-prof").value, group });
+    $("#m-send").onclick = async () => {
+      try {
+        const r = await invite(false); haptic("medium");
+        if (r.prepared_id && tg && tg.shareMessage) return tg.shareMessage(r.prepared_id, () => {});
+        openTg(`https://t.me/share/url?url=${encodeURIComponent(r.links.accept)}&text=${encodeURIComponent(r.share_text)}`);
+      } catch (e) { toast(e.message === "match_locked" ? T("err") : T("err") + e.message); }
+    };
+    $("#m-group").onclick = async () => {
+      try { const r = await invite(true); haptic("medium"); openTg(r.links.group); } catch (e) { toast(T("err") + e.message); }
+    };
+    $("#m-out").onclick = async () => {
+      try {
+        const r = await invite(false);
+        if (navigator.share) { try { await navigator.share({ text: r.share_text, url: r.links.accept }); return; } catch (e) { /* cancelled */ } }
+        try { await navigator.clipboard.writeText(`${r.share_text} ${r.links.accept}`); toast(T("m_copied")); }
+        catch (e) { prompt("", r.links.accept); }
+      } catch (e) { toast(T("err") + e.message); }
+    };
+  };
+
+  async function matchInvitee(token) {
+    $("#view").innerHTML = skeleton(3);
+    let inv;
+    try { inv = await api(`/api/match/invite/${encodeURIComponent(token)}`); }
+    catch (e) { S.matchToken = null; $("#view").innerHTML = `<p class="warn">${T("m_expired")}</p>`; return; }
+    if (inv.result) { S.matchToken = null; S.matchResult = inv.result; return VIEWS.match(); }
+    if (inv.mine || inv.expired) {
+      S.matchToken = null;
+      $("#view").innerHTML = `<p class="warn">${T(inv.mine ? "m_mine" : "m_expired")}</p><button class="btn" id="m-new">${T("m_again")}</button>`;
+      $("#m-new").onclick = () => VIEWS.match(); return;
+    }
+    const ps = S.session.profiles;
+    const n = esc(inv.inviter || "");
+    const mainId = ps.length ? (ps.find((p) => p.is_main) || ps[0]).id : null;
+    $("#view").innerHTML = `<section class="card invite-card"><p class="muted small">${esc(inv.kind_label)}</p>
+      <h2>💞 ${T("m_inv_h").replace("{n}", n)}</h2><p class="muted small">${T("m_inv_note").replace("{n}", n)}</p>
+      ${inv.group ? `<p class="small">${T("m_inv_group").replace("{g}", esc(inv.chat_title || ""))}</p>` : ""}
+      ${ps.length ? `<label for="m-mine">${T("m_pick")}</label><select id="m-mine">${ps.map((p) => `<option value="${p.id}" ${p.id === mainId ? "selected" : ""}>${esc(p.name)}</option>`).join("")}</select>
+        <button class="btn block mt16" id="m-yes">${T("m_yes")}</button>`
+        : `<p>${T("m_need_chart")}</p><button class="btn block" id="m-mk">${T("m_make_chart")}</button>`}
+      ${inv.group ? "" : `<button class="btn ghost block" id="m-no">${T("m_no")}</button>`}</section>`;
+    const mk = $("#m-mk"); if (mk) mk.onclick = () => { S.editing = true; setTab("chart"); };
+    const no = $("#m-no"); if (no) no.onclick = async () => { try { await post("/api/match/decline", { token }); } catch (e) {} S.matchToken = null; $("#view").innerHTML = `<p class="muted">${T("m_no_done")}</p>`; };
+    const yes = $("#m-yes");
+    if (yes) yes.onclick = async () => {
+      yes.disabled = true; yes.innerHTML = `<span class="spinner"></span>`;
+      try {
+        const r = await post("/api/match/accept", { token, profile_id: +$("#m-mine").value });
+        S.matchToken = null; S.matchResult = r; haptic("heavy"); VIEWS.match(); toast(T("m_sent_both"));
+      } catch (e) { toast(e.message === "self" ? T("m_self") : e.message === "expired" ? T("m_expired") : T("err") + e.message); yes.disabled = false; yes.textContent = T("m_yes"); }
+    };
+  }
+
   VIEWS.synastry = function renderSynastry() {
     const ps = S.session.profiles;
+    const matchEntry = S.session.match ? `<button class="card invite-cta match-cta" id="go-match">${T("m_entry")}</button>` : "";
     if (ps.length < 2) {
-      $("#view").innerHTML = `<h2>${T("syn_title")}</h2><p class="muted">${T("syn_need")}</p><button class="btn" id="go-chart">+ ${T("new_chart")}</button>
+      $("#view").innerHTML = `${matchEntry}<h2>${T("syn_title")}</h2><p class="muted">${T("syn_need")}</p><button class="btn" id="go-chart">+ ${T("new_chart")}</button>
         <button class="card invite-cta mt16" data-invite>${T("syn_partner")}</button>`;
+      if ($("#go-match")) $("#go-match").onclick = () => setTab("match");
       $("#go-chart").onclick = () => { S.editing = true; setTab("chart"); };
       document.querySelector("[data-invite]").onclick = () => setTab("invite");
       return;
     }
     const opt = (sel) => ps.map((p) => `<option value="${p.id}" ${p.id === sel ? "selected" : ""}>${esc(p.name)} · ${p.birth_date}</option>`).join("");
     const prem = isPrem();
-    $("#view").innerHTML = `<h2>${T("syn_title")}</h2>${prem ? "" : `<p class="muted">${T("syn_sub")}</p>`}
+    $("#view").innerHTML = `${matchEntry}<h2>${T("syn_title")}</h2>${prem ? "" : `<p class="muted">${T("syn_sub")}</p>`}
       <div class="card form"><label for="sa">${T("syn_a")}</label><select id="sa">${opt(S.synA || ps[0].id)}</select>
       <label for="sb">${T("syn_b")}</label><select id="sb">${opt(S.synB || ps[1].id)}</select>
       <button class="btn block" id="syn-go">${prem ? T("syn_go") : T("syn_go_ad")}</button></div>
       <div id="syn-out">${S.synResult ? synView(S.synResult) : ""}</div>`;
     $("#syn-go").onclick = runSynastry;
+    if ($("#go-match")) $("#go-match").onclick = () => setTab("match");
     bindSynDetail();
   };
 
@@ -1383,7 +1521,9 @@
       if (S.session.is_admin) { $("#tab-admin").hidden = false; document.querySelector(".tabs").classList.add("six"); }
       api("/api/vargas").then((v) => { S.vargas = v; }).catch(() => {});
       // Telegram puts tgWebAppData in the hash; only plain words are our own tab links (#daily, #channels…)
-      const h = location.hash.replace("#", "");
+      let h = location.hash.replace("#", "");
+      const mt = /^match=([A-Za-z0-9]{6,32})/.exec(h) || /^m([A-Za-z0-9]{6,32})$/.exec((tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || "");
+      if (mt) { S.matchToken = mt[1]; h = "match"; }
       const start = (/^[a-z]+$/.test(h) && h) || (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || "chart";
       const main = S.session.profiles[0];
       if (main && start === "chart") { S.style = main.indian_style; setTab("chart"); await loadProfile(main.id); }

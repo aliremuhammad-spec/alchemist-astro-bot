@@ -11,6 +11,7 @@ from .. import interp
 from ..astro.names import ASPECTS, PLANETS, SIGN_GLYPH, SIGNS
 from ..astro.render import synastry_wheel_svg
 from .builder import HERE, SIGIL, e, ltr, png_uri, tvs
+from .links import footer_html
 
 L = {
     "ar": {
@@ -223,7 +224,7 @@ class SynReport:
         css = (HERE / "report.css").read_text(encoding="utf-8") + EXTRA_CSS
         running = f'{self.t["brand"]} · {self.names[0]} {self.t["and"]} {self.names[1]}'
         return f"""<!DOCTYPE html><html lang="{self.lang}" dir="{'rtl' if self.lang == 'ar' else 'ltr'}"><head><meta charset="utf-8">
-<title>{e(self.t['title'])}</title><style>{css}</style></head><body><div class="running">{e(running)}</div>
+<title>{e(self.t['title'])}</title><style>{css}</style></head><body><div class="running">{e(running)}</div>{footer_html(self.lang)}
 {self.cover()}{self.western()}{self.vedic()}{self.closing()}
 <div class="stamp">{self.t['prepared']} {ltr(date.today().isoformat())}</div></body></html>"""
 
@@ -422,7 +423,7 @@ class CompatReport(SynReport):
         running = f'{self.t["brand"]} · {self.names[0]} {self.t["and"]} {self.names[1]}'
         footer = self.r.get("footer") or ""
         return f"""<!DOCTYPE html><html lang="{self.lang}" dir="{'rtl' if self.lang == 'ar' else 'ltr'}"><head><meta charset="utf-8">
-<title>{e(self.t['title'])}</title><style>{css}</style></head><body><div class="running">{e(running)}</div>
+<title>{e(self.t['title'])}</title><style>{css}</style></head><body><div class="running">{e(running)}</div>{footer_html(self.lang)}
 {self.cover()}{self.summary()}{self.western()}{self.vedic()}
 <section class="closing"><div class="stamp">{self.t['prepared']} {ltr(date.today().isoformat())} · {ltr('@TheAlchemistAstroBot')}</div>
 <aside class="footer-note">{e(footer)}</aside></section></body></html>"""

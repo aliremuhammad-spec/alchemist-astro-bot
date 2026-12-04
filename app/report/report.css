@@ -21,7 +21,7 @@
 @page {
   size: A4; margin: 22mm 19mm 20mm 19mm; background: var(--paper);
   @top-center { content: element(hdr); width: 100%; }
-  @bottom-center { content: counter(page); font: 500 8.5pt "PlexLat", "PlexAr"; color: var(--brass); }
+  @bottom-center { content: counter(page); font: 500 8pt "PlexLat", "PlexAr"; color: var(--mute); vertical-align: bottom; padding-bottom: 4mm; }
 }
 @page cover { margin: 0; background: var(--night); @top-center { content: none; } @bottom-center { content: none; } }
 @page opener { margin: 0; background: var(--night); @top-center { content: none; } @bottom-center { content: none; } }
@@ -35,6 +35,12 @@ p { margin: 0 0 0.55em; }
 .running { position: running(hdr); display: flex; justify-content: space-between; font: 500 8pt "KufiLat", "KufiAr";
   color: var(--mute); border-bottom: 0.6pt solid var(--brass); padding-bottom: 2mm; }
 .pageno-label { display: none; }
+/* footer on every page: page number + clickable links to the bot and the Telegram channel */
+/* position: fixed repeats it on every page, and unlike margin boxes its links stay clickable */
+.runfoot { position: fixed; bottom: -11mm; left: 0; right: 0; text-align: center;
+  font: 500 8pt "PlexLat", "PlexAr"; color: var(--brass); border-top: 0.6pt solid var(--brass); padding-top: 1.4mm; }
+.runfoot a { color: var(--brass); text-decoration: none; }
+.runfoot .sep { color: var(--mute); margin: 0 2.5mm; }
 .stamp { font-size: 7.5pt; color: var(--mute); text-align: center; margin-top: 6mm; }
 
 /* cover */

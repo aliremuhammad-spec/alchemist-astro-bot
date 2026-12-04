@@ -96,6 +96,120 @@ async def backupchat_forward(m: Message):
     await m.answer(f"تم ✅ النسخ الاحتياطية رح تنبعت لقناة «{escape(chat.title or '')}» وتنحذف بعد 30 يوم.")
 
 
+# ───────────── «شوف توافقك مع حدا» (app/match.py) ─────────────
+
+async def match_start(m: Message, lang: str, arg: str) -> None:
+    from .. import match
+    token, group = arg[1:], arg[0] == "g"
+    inv = await match.get_invite(token)
+    ar = lang == "ar"
+    if not inv or inv["expires_at"] < datetime.now(timezone.utc) or (group and not inv["chat_id"]):
+        await m.answer("⌛ هالدعوة خلصت مدتها. فيك تبعت دعوة جديدة من التطبيق." if ar else
+                       "⌛ This invite has expired. You can send a new one from the app.",
+                       reply_markup=InlineKeyboardMarkup(inline_keyboard=[[app_button(lang, "#match")]]))
+        return
+    if inv["inviter"] == m.from_user.id:
+        await m.answer("هاي دعوتك إنت 🙂 ابعتها للشخص التاني." if ar else "That's your own invite 🙂 send it to the other person.")
+        return
+    name = escape(inv["inviter_name"] or "")
+    note = ""
+    if group:
+        note = ("\n\n💡 تنبيه لطيف: ملخص التوافق (الاسمين والنسبة) رح ينبعت عالغروب «{}». التقرير الكامل ما بينبعت للغروبات أبداً."
+                if ar else "\n\n💡 Heads-up: the summary (both first names and the score) will be posted in «{}». "
+                           "Full reports are never sent to groups.").format(escape(inv["chat_title"] or ""))
+    text = (match.invite_text(inv["inviter_name"], inv["kind"], lang) if not group else
+            (f"💞 <b>{name}</b> حابب يعرف توافقه معك ({match.kind_label(inv['kind'], lang)})." if ar else
+             f"💞 <b>{name}</b> would like to see your compatibility ({match.kind_label(inv['kind'], lang)})."))
+    kb = [[InlineKeyboardButton(text="✅ موافق، يلا نشوف" if ar else "✅ I agree, let's see",
+                                web_app=WebAppInfo(url=f"{settings.public_url}/#match={inv['token']}"))]]
+    if not group:
+        kb[0].append(InlineKeyboardButton(text="❌ غير موافق" if ar else "❌ No thanks", callback_data=f"mno:{inv['token']}"))
+    await m.answer(text + note, reply_markup=InlineKeyboardMarkup(inline_keyboard=kb))
+
+
+@router.message(CommandStart(), F.chat.type.in_({ChatType.GROUP, ChatType.SUPERGROUP}))
+async def group_start(m: Message, command: CommandObject):
+    """Arrives through ?startgroup=cg<token>: post the group invite."""
+    arg = command.args or ""
+    if not arg.startswith("cg"):
+        return
+    from .. import match
+    token = arg[2:]
+    if not await match.bind_group(token, m.from_user.id, m.chat.id, m.chat.title):
+        return
+    inv = await match.get_invite(token)
+    lang = match.L(inv["inviter_lang"])
+    await m.answer(match.invite_text(inv["inviter_name"], inv["kind"], lang, group=True),
+                   reply_markup=InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(
+                       text="🔮 خلينا نشوف" if lang == "ar" else "🔮 Let's see", url=match.links(token)["join"])]]))
+
+
+@router.callback_query(F.data.startswith("mno:"))
+async def cb_match_no(c: CallbackQuery, bot: Bot):
+    from .. import match
+    ok = await match.decline(bot, c.data[4:], c.from_user.id, c.from_user.first_name)
+    ar = (c.from_user.language_code or "ar").startswith("ar") or not c.from_user.language_code
+    await c.answer(("تمام، ولا يهمك 🙏" if ar else "No problem 🙏") if ok else "", show_alert=False)
+
+
+@router.callback_query(F.data.startswith("mrep:"))
+async def cb_match_report(c: CallbackQuery, bot: Bot):
+    from .. import match
+    lang = match.L(await db.pool().fetchval("SELECT lang FROM users WHERE id=$1", c.from_user.id))
+    ar = lang == "ar"
+    try:
+        r = await match.request_report(bot, int(c.data[5:]), c.from_user.id)
+    except (LookupError, ValueError):
+        return await c.answer("ما لقيت هالتوافق" if ar else "Match not found", show_alert=True)
+    except Exception:
+        log.exception("match report request failed")
+        return await c.answer("صار خطأ، جرّب بعد شوي" if ar else "Something went wrong, try again shortly", show_alert=True)
+    if r["status"] == "sent_before":
+        return await c.answer("التقرير انطلب من قبل وبيوصل لتنينكم 📄" if ar else "Already requested; it goes to both of you 📄",
+                              show_alert=True)
+    if r["status"] == "queued":
+        await c.answer("📄 عم نجهّز التقرير، رح يوصل إلك وللطرف التاني" if ar else
+                       "📄 Preparing the report; it will reach both of you", show_alert=True)
+        return
+    await c.answer()
+    await c.message.answer(
+        (f"📄 التقرير الكامل بـ{r['stars']}⭐، وبيوصل إلك وللطرف التاني.\n"
+         f"💡 المشتركين المميزين بياخدو {match.FREE_REPORTS} تقارير توافق من هالنوع ببلاش كل شهر.") if ar else
+        (f"📄 The full report is {r['stars']}⭐ and goes to both of you.\n"
+         f"💡 Premium members get {match.FREE_REPORTS} of these free every month."),
+        reply_markup=InlineKeyboardMarkup(inline_keyboard=[
+            [InlineKeyboardButton(text=f"⭐ ادفع {r['stars']}" if ar else f"⭐ Pay {r['stars']}", url=r["link"])],
+            [app_button(lang, "#premium")]]))
+
+
+@router.message(Command("matchgame"), F.chat.type == ChatType.PRIVATE)
+async def cmd_matchgame(m: Message, command: CommandObject):
+    if not is_admin(m.from_user.id):
+        return
+    arg = (command.args or "").strip()
+    if arg in ("on", "off"):
+        await db.kv_set("match_enabled", "1" if arg == "on" else "0")
+    state = await db.kv_get("match_enabled", "0") == "1"
+    await m.answer(f"لعبة «شوف توافقك مع حدا»: {'مفتوحة للكل ✅' if state else 'مقفلة (للأدمن بس) 🔒'}\n"
+                   "للتغيير: <code>/matchgame on</code> أو <code>/matchgame off</code>")
+
+
+@router.message(Command("setchannel"), F.chat.type == ChatType.PRIVATE)
+async def cmd_setchannel(m: Message, command: CommandObject):
+    """The Telegram channel linked in every report footer."""
+    if not is_admin(m.from_user.id):
+        return
+    url = (command.args or "").strip()
+    if url.startswith("@"):
+        url = f"https://t.me/{url[1:]}"
+    if url and not url.startswith("https://t.me/"):
+        return await m.answer("الاستخدام: <code>/setchannel https://t.me/اسم_القناة</code> أو <code>/setchannel @اسم_القناة</code>")
+    await db.kv_set("tg_channel", url)
+    from ..report import links
+    links.LINKS["channel"] = url
+    await m.answer(f"✅ رابط القناة بالتقارير: {escape(url) or 'محذوف'}")
+
+
 # ───────────── user commands ─────────────
 
 @router.message(CommandStart(), F.chat.type == ChatType.PRIVATE)
@@ -109,6 +223,8 @@ async def start(m: Message, command: CommandObject):
                        disable_web_page_preview=True)
         await m.answer(t(lang, "ref_gift"), reply_markup=InlineKeyboardMarkup(inline_keyboard=[[app_button(lang)]]))
         return
+    if command.args and command.args[:1] in ("m", "g") and command.args not in ("monthly",) and len(command.args) > 8:
+        return await match_start(m, lang, command.args)
     if command.args == "pay":
         await send_pay_methods(m, lang)
         return
@@ -360,6 +476,11 @@ async def pre_checkout(q: PreCheckoutQuery):
     ok = q.currency == "XTR" and q.invoice_payload in (f"premium:{q.from_user.id}", f"synrep:{q.from_user.id}",
                                                       f"natrep:{q.from_user.id}", f"plan:m6:{q.from_user.id}",
                                                       f"plan:y1:{q.from_user.id}")
+    if not ok and q.invoice_payload.startswith("mrep:") and q.currency == "XTR":
+        from .. import match
+        parts = q.invoice_payload.split(":")
+        ok = (len(parts) == 3 and parts[2] == str(q.from_user.id) and q.total_amount == await match.price()
+              and not await db.pool().fetchval("SELECT report_at FROM matches WHERE id=$1", int(parts[1])))
     if ok and q.invoice_payload.startswith(("natrep:", "synrep:")):   # an old link must not be paid at an old price
         from .. import founders
         kind = "natal" if q.invoice_payload.startswith("natrep:") else "synastry"
@@ -374,6 +495,18 @@ async def pre_checkout(q: PreCheckoutQuery):
 async def paid(m: Message):
     from ..monetize import record_payment
     lang = lang_of(m.from_user.language_code)
+    if m.successful_payment.invoice_payload.startswith("mrep:"):
+        from .. import match
+        if await match.paid_report(m.bot, m.from_user.id, m.successful_payment):
+            await m.answer("✅ تم الدفع. عم نجهّز تقرير التوافق الكامل، وبيوصل إلك وللطرف التاني 📄" if lang == "ar" else
+                           "✅ Paid. Preparing the full compatibility report; it will reach both of you 📄")
+            for a in settings.admin_ids:
+                try:
+                    await m.bot.send_message(a, f"⭐ دفعة {m.successful_payment.total_amount} نجمة (تقرير لعبة التوافق) من "
+                                                f"{escape(m.from_user.full_name)} (<code>{m.from_user.id}</code>)")
+                except Exception:
+                    pass
+        return
     if m.successful_payment.invoice_payload.startswith(("synrep:", "natrep:")):
         from ..monetize import record_report_payment
         await record_report_payment(m.from_user.id, m.successful_payment)
@@ -751,6 +884,11 @@ async def on_my_chat_member(ev: ChatMemberUpdated, bot: Bot):
             except Exception:
                 pass
         return
+    if adder and chat.type != ChatType.CHANNEL:
+        # added for the compatibility game (?startgroup=cg…): don't also subscribe the group to daily posts
+        from .. import match
+        if await match.recently_started_group(adder.id):
+            return
     tz = None
     if adder:
         tz = await db.pool().fetchval("SELECT tz FROM daily_prefs WHERE user_id=$1", adder.id)

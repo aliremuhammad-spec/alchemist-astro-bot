@@ -220,3 +220,34 @@ CREATE TABLE IF NOT EXISTS jobs (
   locked_until TIMESTAMPTZ,
   created_at   TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+-- 2026-12: «شوف توافقك مع حدا» (app/match.py)
+CREATE TABLE IF NOT EXISTS match_invites (
+  token      TEXT PRIMARY KEY,
+  inviter    BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  profile_id BIGINT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+  kind       TEXT NOT NULL,
+  is_group   BOOLEAN NOT NULL DEFAULT FALSE,
+  chat_id    BIGINT,
+  chat_title TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  expires_at TIMESTAMPTZ NOT NULL
+);
+CREATE INDEX IF NOT EXISTS match_invites_inviter ON match_invites(inviter);
+CREATE TABLE IF NOT EXISTS matches (
+  id         BIGSERIAL PRIMARY KEY,
+  token      TEXT NOT NULL,
+  kind       TEXT NOT NULL,
+  a_uid      BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  a_profile  BIGINT REFERENCES profiles(id) ON DELETE SET NULL,
+  b_uid      BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  b_profile  BIGINT REFERENCES profiles(id) ON DELETE SET NULL,
+  chat_id    BIGINT,
+  score      INT NOT NULL,
+  data       JSONB NOT NULL DEFAULT '{}'::jsonb,
+  report_at  TIMESTAMPTZ,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  UNIQUE (token, b_uid)
+);
+CREATE INDEX IF NOT EXISTS matches_a ON matches(a_uid);
+CREATE INDEX IF NOT EXISTS matches_b ON matches(b_uid);

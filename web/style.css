@@ -391,3 +391,18 @@ html.light .btn.ghost.danger-text { color: var(--danger); }
 .mo-part p { margin: 0; }
 .mo-advice { border-color: var(--brass); }
 .mo-cta .follow { margin-top: 10px; }
+
+/* compatibility game */
+.match-cta { width: 100%; text-align: start; border: 1px solid var(--brass); color: var(--parchment); margin-bottom: 14px; }
+.ring.big { width: 168px; height: 168px; margin: 14px auto 4px;
+  background: conic-gradient(var(--brass), var(--verdigris) calc(var(--p) * 1%), var(--ink-3) 0); }
+.ring.big b { width: 136px; height: 136px; font-size: 40px; }
+.match-res .name { font: 700 20px var(--display); margin: 4px 0 0; }
+.mhead { color: var(--brass); font-weight: 600; margin: 4px 0 12px; }
+.mbars { display: grid; gap: 10px; margin-top: 6px; }
+.mbar { display: grid; grid-template-columns: 7.5em 1fr 3em; align-items: center; gap: 10px; font-size: 14px; }
+.mbar i { height: 10px; border-radius: 6px; background: var(--ink-3); overflow: hidden; display: block; }
+.mbar u { display: block; height: 100%; border-radius: 6px; background: linear-gradient(90deg, var(--verdigris), var(--brass)); }
+.mbar b { color: var(--brass); font-weight: 600; text-align: end; }
+.invite-card h2 { margin: 6px 0 8px; }
+.center { text-align: center; }

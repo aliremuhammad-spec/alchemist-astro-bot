@@ -19,7 +19,8 @@ log = logging.getLogger("backup")
 
 # parents before children, so a restore can insert in this order
 TABLES = ["users", "profiles", "daily_prefs", "broadcast_chats", "subscriptions", "payments",
-          "referrals", "founders", "report_log", "notices", "feedback", "kv", "ad_tickets", "ad_events", "erased"]
+          "referrals", "founders", "report_log", "notices", "feedback", "kv", "ad_tickets", "ad_events", "erased",
+          "match_invites", "matches"]
 # Never put these kv keys in a file that leaves the server: the private DBs, and the salt that keeps the
 # fingerprints of deleted accounts one-way (with it, the fingerprints could be matched to ids).
 SKIP_KV = ("interp", "compat", "erase_salt", "backup_msgs")

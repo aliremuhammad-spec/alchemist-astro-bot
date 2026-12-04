@@ -308,3 +308,97 @@ def test_backup_leaves_out_the_erase_salt():
         assert "erase_salt" not in keys
         await db.close()
     run(go())
+
+
+# ───────────── «شوف توافقك مع حدا» ─────────────
+
+def test_match_scoring_by_kind():
+    from app import match
+    analysis = {"overall": 70, "dimensions": [{"key": "attraction", "score": 90}, {"key": "communication", "score": 40},
+                                              {"key": "values", "score": 60}, {"key": "stability", "score": 50},
+                                              {"key": "friction", "score": 80}]}
+    love, bars = match.score_from("love", analysis, None)
+    work, _ = match.score_from("work", analysis, None)
+    assert love > work                      # strong attraction matters more for romance
+    assert [b["key"] for b in bars][-1] == "harmony" and bars[-1]["value"] == 20
+    assert match.score_from("friend", None, 20)[0] == 98   # fallback: synastry score out of 20, capped
+    assert match.headline("work", 90, "ar")
+
+
+def test_match_card_renders():
+    from app import match
+    svg = match.card_svg(("سارة", "<أحمد>"), "love", 81, [{"key": "attraction", "value": 70}, {"key": "harmony", "value": 40}], "ar")
+    assert "&lt;أحمد&gt;" in svg and "81%" in svg
+    png = match.card_png(("سارة", "أحمد"), "friend", 64, [], "en")
+    assert png is None or png[:4] == b"\x89PNG"
+
+
+class MatchBot(FakeBot):
+    def __init__(self):
+        super().__init__()
+        self.photos = []
+        self.invoices = []
+
+    async def send_photo(self, chat_id, photo, caption=None, reply_markup=None, **kw):
+        self.photos.append((chat_id, caption))
+
+    async def create_invoice_link(self, **kw):
+        self.invoices.append(kw)
+        return "https://t.me/$invoice"
+
+
+async def _profile(db, uid, name="x"):
+    return await db.pool().fetchval(
+        """INSERT INTO profiles(user_id,name,birth_date,birth_time,tz,lat,lng,city,country)
+           VALUES($1,$2,'1995-05-15','14:30','Asia/Damascus',33.51,36.29,'Damascus','SY') RETURNING id""", uid, name)
+
+
+def test_match_invite_accept_and_report(monkeypatch):
+    async def go():
+        db = await fresh_db()
+        from app import match
+        for u in (801, 802, 803):
+            await add_user(db, u)
+        pa, pb = await _profile(db, 801), await _profile(db, 802)
+        token = await match.create_invite(801, pa, "work")
+        with pytest.raises(PermissionError):
+            await match.create_invite(802, pa, "work")          # someone else's chart
+        b = MatchBot()
+        with pytest.raises(PermissionError):
+            await match.accept(b, token, 801, "u", pa)          # can't match with yourself
+        r = await match.accept(b, token, 802, "Ali", pb)
+        assert 3 <= r["score"] <= 98 and r["kind"] == "work"
+        assert sorted(c for c, _ in b.photos) == [801, 802] or sorted(c for c, *_ in b.sent) == [801, 802]
+        again = await match.accept(b, token, 802, "Ali", pb)     # opening it twice gives the same result
+        assert again["id"] == r["id"]
+        # report: nobody is Premium -> invoice for the requester
+        out = await match.request_report(b, r["id"], 802)
+        assert out["status"] == "invoice" and b.invoices[-1]["payload"] == f"mrep:{r['id']}:802"
+        with pytest.raises(LookupError):
+            await match.request_report(b, r["id"], 803)          # not part of this match
+        # Premium on one side -> free for both, counted on that member
+        await db.pool().execute("INSERT INTO subscriptions(user_id,source,ends_at) VALUES(801,'manual',now()+interval '9 days')")
+        queued = []
+
+        async def fake_queue(bot, row, paid_with, payer):
+            queued.append((paid_with, payer))
+        monkeypatch.setattr(match, "queue_report", fake_queue)
+        out = await match.request_report(b, r["id"], 802)
+        assert out["status"] == "queued" and queued == [("premium", 801)]
+        await db.close()
+    run(go())
+
+
+def test_match_decline_tells_inviter_once():
+    async def go():
+        db = await fresh_db()
+        from app import match
+        await add_user(db, 901)
+        await add_user(db, 902)
+        token = await match.create_invite(901, await _profile(db, 901), "friend")
+        b = MatchBot()
+        assert await match.decline(b, token, 902, "Sam")
+        assert await match.decline(b, token, 902, "Sam")
+        assert [c for c, *_ in b.sent] == [901]
+        await db.close()
+    run(go())

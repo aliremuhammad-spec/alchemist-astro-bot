@@ -10,6 +10,7 @@ from .. import interp
 from ..astro.names import (DASHA_NAMES, NAKSHATRAS, PLANETS, SIGN_GLYPH, SIGN_KEYS, SIGNS, VEDIC_NAMES)
 from ..astro.render import indian_svg, svg_to_png, western_wheel_svg
 from ..astro.vargas import varga_chart
+from .links import footer_html
 from .yogas import detect
 
 HERE = Path(__file__).parent
@@ -430,7 +431,7 @@ class Report:
         return f"""<!DOCTYPE html>
 <html lang="{self.lang}" dir="{'rtl' if self.lang == 'ar' else 'ltr'}"><head><meta charset="utf-8">
 <title>{e(self.t['title'])} - {e(m['name'])}</title><style>{css}</style></head>
-<body><div class="running">{e(running)}</div><div class="pageno-label">{self.t['page']}</div>
+<body><div class="running">{e(running)}</div>{footer_html(self.lang)}<div class="pageno-label">{self.t['page']}</div>
 {self.cover()}{self.contents()}{self.western()}{self.vedic()}{self.closing()}
 <div class="stamp">{self.t['prepared']} {ltr(date.today().isoformat())}</div>
 </body></html>"""

@@ -126,6 +126,11 @@ async def lifespan(app: FastAPI):
     sched = scheduler.start(bot)
     from . import reports
     reports.start(bot)
+    from .report import links as _links
+    try:
+        await _links.load()
+    except Exception:
+        log.exception("report links not loaded")
     from . import jobs
     jobs.spawn(jobs.resume_all(bot))
     yield
