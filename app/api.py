@@ -59,14 +59,7 @@ async def session(user: dict = Depends(current_user)):
         "daily": _daily_out(daily),
         "meta": meta(),
         "match": await _match_on(user["id"]),
-        "reader": await _reader(user["id"]),
     }
-
-
-async def _reader(uid: int):
-    from . import readings
-    r = await readings.by_user(uid)
-    return {"id": r["id"], "status": r["status"]} if r else None
 
 
 async def _match_on(uid: int) -> bool:
@@ -539,3 +532,10 @@ async def match_report(mid: int, request: Request, user: dict = Depends(current_
         return await match.request_report(request.app.state.bot, mid, user["id"])
     except LookupError:
         raise HTTPException(404, "match")
+
+
+@router.get("/booking/services")
+async def booking_services(user: dict = Depends(current_user)):
+    """The owner's personal readings, booked through a chat with the bot owner (app/bot/booking.py)."""
+    from .bot.booking import services
+    return {"services": services(), "bot": settings.bot_username}

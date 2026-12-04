@@ -37,7 +37,7 @@ def month_button(lang: str) -> InlineKeyboardButton:
 
 def main_keyboard(lang: str) -> InlineKeyboardMarkup:
     rows = [[app_button(lang)], [month_button(lang)],
-            [InlineKeyboardButton(text="🔮 احجز قراءة مع فلكي" if lang == "ar" else "🔮 Book a reading",
+            [InlineKeyboardButton(text="🔮 احجز قراءة شخصية معنا" if lang == "ar" else "🔮 Book a personal reading",
                                   web_app=WebAppInfo(url=f"{settings.public_url}/#readings"))],
             [InlineKeyboardButton(text=t(lang, "follow_main", ig=settings.instagram_main),
                                   url=f"https://instagram.com/{settings.instagram_main}")]]
@@ -225,6 +225,9 @@ async def start(m: Message, command: CommandObject):
                        disable_web_page_preview=True)
         await m.answer(t(lang, "ref_gift"), reply_markup=InlineKeyboardMarkup(inline_keyboard=[[app_button(lang)]]))
         return
+    if command.args and (command.args == "book" or command.args.startswith("book_")):
+        from .booking import open_chat
+        return await open_chat(m, lang, command.args)
     if command.args and command.args[:1] in ("m", "g") and command.args not in ("monthly",) and len(command.args) > 8:
         return await match_start(m, lang, command.args)
     if command.args == "pay":
@@ -478,13 +481,6 @@ async def pre_checkout(q: PreCheckoutQuery):
     ok = q.currency == "XTR" and q.invoice_payload in (f"premium:{q.from_user.id}", f"synrep:{q.from_user.id}",
                                                       f"natrep:{q.from_user.id}", f"plan:m6:{q.from_user.id}",
                                                       f"plan:y1:{q.from_user.id}")
-    if not ok and q.invoice_payload.startswith("rd:") and q.currency == "XTR":
-        from .. import readings
-        parts = q.invoice_payload.split(":")
-        ok = len(parts) == 3 and parts[2] == str(q.from_user.id) and await readings.can_pay(
-            int(parts[1]), q.from_user.id, q.total_amount)
-        if not ok:
-            return await q.answer(ok=False, error_message="هالحجز ما عاد متاح (الفلكي مشغول أو الطلب انتهى). احجز من جديد.")
     if not ok and q.invoice_payload.startswith("mrep:") and q.currency == "XTR":
         from .. import match
         parts = q.invoice_payload.split(":")
@@ -504,10 +500,6 @@ async def pre_checkout(q: PreCheckoutQuery):
 async def paid(m: Message):
     from ..monetize import record_payment
     lang = lang_of(m.from_user.language_code)
-    if m.successful_payment.invoice_payload.startswith("rd:"):
-        from .readings_bot import on_paid
-        await on_paid(m.bot, m)
-        return
     if m.successful_payment.invoice_payload.startswith("mrep:"):
         from .. import match
         if await match.paid_report(m.bot, m.from_user.id, m.successful_payment):
@@ -758,8 +750,6 @@ async def do_refund(bot: Bot, payment_id: int) -> str:
             await c.execute("UPDATE users SET report_credits=GREATEST(report_credits-1,0) WHERE id=$1", row["user_id"])
         elif payload.startswith("synrep:"):
             await c.execute("UPDATE users SET syn_report_credits=GREATEST(syn_report_credits-1,0) WHERE id=$1", row["user_id"])
-        elif payload.startswith("rd:"):
-            await c.execute("UPDATE reading_orders SET status='refunded' WHERE charge_id=$1", row["charge_id"])
         else:   # premium: end the period this payment bought and pull later periods back
             from ..monetize import revoke_period
             await revoke_period(c, row["user_id"], row["charge_id"])

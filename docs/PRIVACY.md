@@ -74,10 +74,11 @@
 
 إذا عدّلنا هالسياسة بنحدّث التاريخ فوق، وإذا كان التعديل جوهري بنبلغك عبر البوت. الكود المصدري للبوت مفتوح تحت رخصة AGPL-3.0.
 
-## 11. القراءات المدفوعة مع الفلكيين
+## 11. القراءات الشخصية (المحادثة معنا)
 
-- لما تحجز قراءة، الفلكي اللي اخترته (الفلكي الأساسي أو شريك) بيشوف بيانات الخارطة اللي اخترتها، وسؤالك، واسمك الأول بتلغرام. ما بيشوف رقم حسابك ولا يوزرك.
-- منحتفظ بنسخة من كل قراءة بتنسلّم (نصوص وملفات وفويسات) بقاعدة البيانات، وبتوصل نسخة كأرشيف لمحادثة المدير على تلغرام، لحل الخلافات وطلبات الاسترداد. نسخة قاعدة البيانات بتنمسح لما تمسح بياناتك، ونسخ الأرشيف بيمسحها المدير بعد ما تخلص الحاجة إلها.
+- لما تحجز قراءة شخصية، رسائلك بالمحادثة بتنتقل لصاحب البوت عن طريق تلغرام.
+- البوت ما بيخزّن محتوى الرسائل. بيحفظ بس مين عم يحكي ومع مين، وهاد الربط بينمسح لما تمسح بياناتك.
+- إذا بعتت بيانات ولادتك، منستعملها للقراءة بس.
 - الشروط الكاملة: [شروط الخدمة](/terms).
 
 ---
@@ -158,8 +159,9 @@ Astrological content is for reflection and entertainment and is not a substitute
 
 If we change this policy we update the date above, and we notify you through the bot about significant changes. The bot's source code is open under AGPL-3.0.
 
-## 11. Paid readings with astrologers
+## 11. Personal readings (chatting with us)
 
-- When you book a reading, the astrologer you chose (ours or a partner) sees the birth data of the chart you picked, your question and your Telegram first name. They do not see your account ID or username.
-- We keep a copy of every delivered reading (texts, files, voice notes) in our database, and an archive copy goes to the administrator's Telegram chat, to resolve disputes and refund requests. The database copy is deleted when you delete your data; the administrator deletes archive copies once they are no longer needed.
+- When you book a personal reading, your chat messages are passed to the bot owner through Telegram.
+- The bot does not store message contents, only who is chatting with whom; that routing is deleted when you delete your data.
+- Birth details you send are used for the reading only.
 - Full terms: [Terms of Service](/terms).

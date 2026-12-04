@@ -252,61 +252,20 @@ CREATE TABLE IF NOT EXISTS matches (
 CREATE INDEX IF NOT EXISTS matches_a ON matches(a_uid);
 CREATE INDEX IF NOT EXISTS matches_b ON matches(b_uid);
 
--- 2026-12: paid readings with astrologers (app/readings.py)
-CREATE TABLE IF NOT EXISTS readers (
-  id             BIGSERIAL PRIMARY KEY,
-  user_id        BIGINT UNIQUE NOT NULL,              -- the astrologer's Telegram id
-  status         TEXT NOT NULL DEFAULT 'draft',       -- draft | active | paused | hidden
-  is_house       BOOLEAN NOT NULL DEFAULT FALSE,      -- the bot's own astrologer (no commission)
-  card           JSONB NOT NULL DEFAULT '{}'::jsonb,  -- approved public card
-  services       JSONB NOT NULL DEFAULT '[]'::jsonb,  -- approved services
-  draft          JSONB,                               -- pending edits {card, services}
-  draft_status   TEXT,                                -- pending | rejected
-  draft_note     TEXT,
-  photo          BYTEA,
-  photo_draft    BYTEA,
-  max_open       INT NOT NULL DEFAULT 10,             -- booking pauses at this many open orders
-  commission_pct INT NOT NULL DEFAULT 25,
-  review_left    INT NOT NULL DEFAULT 3,              -- deliveries the admin checks before release
-  terms_at       TIMESTAMPTZ,                         -- accepted the partner agreement
-  created_at     TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-CREATE TABLE IF NOT EXISTS reading_orders (
-  id             BIGSERIAL PRIMARY KEY,
-  user_id        BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  reader_id      BIGINT NOT NULL REFERENCES readers(id),
-  service        JSONB NOT NULL,                      -- snapshot of the service as bought
-  profile        JSONB NOT NULL,                      -- snapshot of the birth data the reader may see
-  question       TEXT,
-  lang           TEXT NOT NULL DEFAULT 'ar',
-  stars          INT NOT NULL,
-  commission_pct INT NOT NULL,
-  charge_id      TEXT UNIQUE,
-  status         TEXT NOT NULL DEFAULT 'awaiting_payment', -- awaiting_payment|paid|review|delivered|refunded|cancelled
-  due_at         TIMESTAMPTZ,
-  delivered_at   TIMESTAMPTZ,
-  payout         TEXT NOT NULL DEFAULT 'held',        -- held | paid
-  payout_at      TIMESTAMPTZ,
-  rating         INT,
-  rating_note    TEXT,
-  terms_version  TEXT,
-  created_at     TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-CREATE INDEX IF NOT EXISTS reading_orders_reader ON reading_orders(reader_id, status);
-CREATE INDEX IF NOT EXISTS reading_orders_user ON reading_orders(user_id);
-CREATE TABLE IF NOT EXISTS reading_parts (                 -- the delivery, kept as an archive
-  id         BIGSERIAL PRIMARY KEY,
-  order_id   BIGINT NOT NULL REFERENCES reading_orders(id) ON DELETE CASCADE,
-  kind       TEXT NOT NULL,                                -- text | voice | audio | document | photo | video
-  text       TEXT,
-  file_id    TEXT,
-  src_chat   BIGINT,
-  src_msg    BIGINT,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-CREATE INDEX IF NOT EXISTS reading_parts_order ON reading_parts(order_id);
 
--- 2026-12: partners' share is 75% (the bot keeps 25%, which covers the affiliate program's cut);
--- languages offered for now: Arabic and English
-ALTER TABLE readers ALTER COLUMN commission_pct SET DEFAULT 25;
-UPDATE readers SET commission_pct = 25 WHERE NOT is_house AND commission_pct = 20;
+
+-- 2026-12: «احجز قراءة شخصية معنا»: user ↔ owner chat relayed by the bot (app/bot/booking.py).
+-- Only routing is stored (who is chatting, which copied message belongs to whom), never message text.
+CREATE TABLE IF NOT EXISTS booking_chats (
+  user_id   BIGINT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  topic     TEXT,
+  opened_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  last_at   TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS booking_msgs (
+  admin_chat BIGINT NOT NULL,
+  admin_msg  BIGINT NOT NULL,
+  user_id    BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (admin_chat, admin_msg)
+);

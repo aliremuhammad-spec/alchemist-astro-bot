@@ -116,8 +116,8 @@ async def lifespan(app: FastAPI):
     bot = Bot(settings.bot_token, default=DefaultBotProperties(parse_mode=ParseMode.HTML))
     dp = Dispatcher()
     from .bot.inline import router as inline_router
-    from .bot.readings_bot import router as readings_router
-    dp.include_router(readings_router)      # first: an astrologer delivering a reading owns their messages
+    from .bot.booking import router as booking_router
+    dp.include_router(booking_router)       # first: a user chatting with us owns their messages
     dp.include_router(inline_router)
     dp.include_router(bot_router)
     app.state.bot, app.state.dp = bot, dp
@@ -128,11 +128,11 @@ async def lifespan(app: FastAPI):
     sched = scheduler.start(bot)
     from . import reports
     reports.start(bot)
-    from . import readings as _readings
+    from .bot import booking as _booking
     try:
-        await _readings.seed_house()
+        await _booking.load_open()
     except Exception:
-        log.exception("house reader not seeded")
+        log.exception("booking chats not loaded")
     from .report import links as _links
     try:
         await _links.load()
@@ -192,8 +192,6 @@ async def csp_report(request: Request):
 app.include_router(api_router)
 app.include_router(monetize_router)
 app.include_router(admin_router)
-from .readings_api import router as readings_router  # noqa: E402
-app.include_router(readings_router)
 
 
 @app.get("/health")
