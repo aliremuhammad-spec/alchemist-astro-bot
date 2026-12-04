@@ -59,7 +59,14 @@ async def session(user: dict = Depends(current_user)):
         "daily": _daily_out(daily),
         "meta": meta(),
         "match": await _match_on(user["id"]),
+        "reader": await _reader(user["id"]),
     }
+
+
+async def _reader(uid: int):
+    from . import readings
+    r = await readings.by_user(uid)
+    return {"id": r["id"], "status": r["status"]} if r else None
 
 
 async def _match_on(uid: int) -> bool:

@@ -402,3 +402,93 @@ def test_match_decline_tells_inviter_once():
         assert [c for c, *_ in b.sent] == [901]
         await db.close()
     run(go())
+
+
+# ───────────── paid readings ─────────────
+
+def test_readings_flow(monkeypatch):
+    async def go():
+        db = await fresh_db()
+        from app import readings
+        from app.bot import readings_bot as rb
+        for u in (8449364055, 1101, 1102, 1103):
+            await add_user(db, u)
+        await readings.seed_house()
+        house = await readings.by_user(8449364055)
+        assert house["status"] == "active" and house["is_house"]
+        lst = await readings.listing("ar")
+        assert lst and lst[0]["services"][0]["stars"] == readings.to_stars(100, 77) == 7700
+        assert await readings.listing("ru") == []                       # filtered by language
+        # a partner: edits wait for approval
+        await readings.ensure(1101, commission=25)
+        card = {"name": "Lina", "languages": ["en", "ru"], "response_hours": 48, "delivery": ["voice"]}
+        svc = [{"title": "Natal", "description": "full", "price_usd": 40, "delivery": "voice"}]
+        assert await readings.save_draft(1101, card, svc, is_admin=False) == "pending"
+        assert await readings.listing("en") == []                       # not live before approval
+        r = await readings.by_user(1101)
+        assert "Lina" in readings.diff_text(r)
+        assert await readings.approve(r["id"])
+        assert [x["card"]["name"] for x in await readings.listing("en")] == ["Lina"]
+        with pytest.raises(ValueError):
+            readings.clean_services([{"title": "x", "price_usd": 1}])  # under the minimum
+        # booking, capacity cap and payment
+        pid = await _profile(db, 1102)
+        await db.pool().execute("UPDATE readers SET max_open=1 WHERE id=$1", r["id"])
+        sid = (await readings.listing("en"))[0]["services"][0]["id"]
+        o = await readings.create_order(1102, r["id"], sid, pid, "love?", "en")
+        assert o["stars"] == readings.to_stars(40, 77) and o["commission_pct"] == 25
+        assert await readings.can_pay(o["id"], 1102, o["stars"])
+        assert not await readings.can_pay(o["id"], 1103, o["stars"])   # someone else
+        sp = SimpleNamespace(total_amount=o["stars"], telegram_payment_charge_id="rd-1", invoice_payload=f"rd:{o['id']}:1102")
+        paid = await readings.mark_paid(o["id"], 1102, sp)
+        assert paid["status"] == "paid" and paid["due_at"]
+        assert await readings.mark_paid(o["id"], 1102, sp) is None    # duplicate update
+        pid3 = await _profile(db, 1103)
+        with pytest.raises(OverflowError):                               # cap reached: booking paused
+            await readings.create_order(1103, r["id"], sid, pid3, "", "en")
+        # delivery: first readings go to review, then to the user with an archive copy
+        b = MatchBot()
+        b.copies = []
+
+        async def copy_message(chat, frm, mid):
+            b.copies.append((chat, frm, mid))
+        b.copy_message = copy_message
+        await readings.add_part(o["id"], "text", "hello", None, 1101, 77)
+        assert await readings.needs_review(await readings.order(o["id"]))
+        await readings.set_status(o["id"], "review", ("paid",))
+        await rb.deliver(b, o["id"])
+        assert (await readings.order(o["id"]))["status"] == "delivered"
+        assert (1102, 1101, 77) in b.copies
+        assert (await readings.by_user(1101))["review_left"] == 2
+        led = await readings.ledger(r["id"])
+        assert led["held"] == o["stars"] * 75 // 100 and led["due"] == 0
+        await db.pool().execute("UPDATE reading_orders SET created_at=now()-interval '22 days' WHERE id=$1", o["id"])
+        assert (await readings.ledger(r["id"]))["due"] == o["stars"] * 75 // 100
+        assert await readings.mark_payout(r["id"]) == 1
+        await db.close()
+    run(go())
+
+
+def test_readings_overdue_refund():
+    async def go():
+        db = await fresh_db()
+        from app import readings
+        from app.bot import readings_bot as rb
+        for u in (8449364055, 1201):
+            await add_user(db, u)
+        await readings.seed_house()
+        house = await readings.by_user(8449364055)
+        o = await readings.create_order(1201, house["id"], "natal", await _profile(db, 1201), "", "ar")
+        sp = SimpleNamespace(total_amount=o["stars"], telegram_payment_charge_id="rd-2", invoice_payload=f"rd:{o['id']}:1201")
+        await readings.mark_paid(o["id"], 1201, sp)
+        await db.pool().execute("UPDATE reading_orders SET due_at=now()-interval '1 hour' WHERE id=$1", o["id"])
+        refunds = []
+
+        class B(MatchBot):
+            async def refund_star_payment(self, **kw):
+                refunds.append(kw)
+        await rb.refund_overdue(B())
+        assert refunds == [{"user_id": 1201, "telegram_payment_charge_id": "rd-2"}]
+        assert (await readings.order(o["id"]))["status"] == "refunded"
+        await db.close()
+    run(go())

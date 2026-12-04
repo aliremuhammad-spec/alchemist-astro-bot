@@ -316,6 +316,11 @@ async def six_hourly(bot: Bot) -> None:
     """Referral activations and expiry reminders together, so the database wakes once, not twice."""
     await run_referrals(bot)
     await run_reminders(bot)
+    try:
+        from .bot.readings_bot import refund_overdue
+        await refund_overdue(bot)
+    except Exception:
+        log.exception("reading refunds failed")
 
 
 async def nightly(bot: Bot) -> None:

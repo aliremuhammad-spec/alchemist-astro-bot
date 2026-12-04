@@ -116,6 +116,8 @@ async def lifespan(app: FastAPI):
     bot = Bot(settings.bot_token, default=DefaultBotProperties(parse_mode=ParseMode.HTML))
     dp = Dispatcher()
     from .bot.inline import router as inline_router
+    from .bot.readings_bot import router as readings_router
+    dp.include_router(readings_router)      # first: an astrologer delivering a reading owns their messages
     dp.include_router(inline_router)
     dp.include_router(bot_router)
     app.state.bot, app.state.dp = bot, dp
@@ -126,6 +128,11 @@ async def lifespan(app: FastAPI):
     sched = scheduler.start(bot)
     from . import reports
     reports.start(bot)
+    from . import readings as _readings
+    try:
+        await _readings.seed_house()
+    except Exception:
+        log.exception("house reader not seeded")
     from .report import links as _links
     try:
         await _links.load()
@@ -185,6 +192,8 @@ async def csp_report(request: Request):
 app.include_router(api_router)
 app.include_router(monetize_router)
 app.include_router(admin_router)
+from .readings_api import router as readings_router  # noqa: E402
+app.include_router(readings_router)
 
 
 @app.get("/health")
@@ -212,6 +221,24 @@ async def webhook(request: Request, x_telegram_bot_api_secret_token: str = Heade
 _PRIVACY: str | None = None
 
 
+def _doc_html(name: str, title: str) -> str:
+    """A bilingual markdown doc (Arabic, then English after a --- line) as one standalone page."""
+    import markdown
+    src = (Path(__file__).resolve().parents[1] / "docs" / name).read_text(encoding="utf-8")
+    ar, en = src.split("\n---\n", 1)
+    body = (f'<article lang="ar" dir="rtl" id="ar">{markdown.markdown(ar)}</article><hr>'
+            f'<article lang="en" dir="ltr" id="en">{markdown.markdown(en)}</article>')
+    return ("<!DOCTYPE html><html><head><meta charset='utf-8'>"
+            "<meta name='viewport' content='width=device-width,initial-scale=1'>"
+            f"<title>{title}</title><style>"
+            "body{margin:0;background:#12142a;color:#e9e6f5;font:16px/1.75 system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif}"
+            "article{max-width:44rem;margin:0 auto;padding:28px 20px}h1{font-size:1.5rem;line-height:1.35;color:#e8c77a}"
+            "h2{font-size:1.1rem;margin-top:1.8em;color:#e8c77a}a{color:#9fb7ff}li{margin:.3em 0}"
+            "hr{border:0;border-top:1px solid #2e3160;max-width:44rem;margin:0 auto}"
+            "nav{text-align:center;padding:14px}nav a{margin:0 10px}</style></head><body>"
+            "<nav><a href='#ar'>العربية</a><a href='#en'>English</a></nav>" + body + "</body></html>")
+
+
 def _privacy_html() -> str:
     global _PRIVACY
     if _PRIVACY is None:
@@ -230,6 +257,22 @@ def _privacy_html() -> str:
                     "nav{text-align:center;padding:14px}nav a{margin:0 10px}</style></head><body>"
                     "<nav><a href='#ar'>العربية</a><a href='#en'>English</a></nav>" + body + "</body></html>")
     return _PRIVACY
+
+
+_TERMS: str | None = None
+
+
+def _terms_html() -> str:
+    global _TERMS
+    if _TERMS is None:
+        _TERMS = _doc_html("TERMS.md", "شروط الخدمة · Terms of Service — The Alchemist Astro")
+    return _TERMS
+
+
+@app.get("/terms")
+async def terms_page():
+    from fastapi.responses import HTMLResponse
+    return HTMLResponse(_terms_html(), headers={"Cache-Control": "public, max-age=3600"})
 
 
 @app.get("/privacy")

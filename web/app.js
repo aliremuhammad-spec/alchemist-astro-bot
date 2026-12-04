@@ -7,6 +7,26 @@
   /* ───────────── text ───────────── */
   const I18N = {
     ar: {
+      rd_entry: "🔮 احجز قراءة مع فلكي", rd_title: "قراءات مع فلكيين", rd_sub: "اختار فلكي بلغتك، والقراءة بتوصلك هون بالبوت.",
+      rd_all: "كل اللغات", rd_none: "ما في فلكيين متاحين بهاللغة حالياً.", rd_busy: "مشغول حالياً", rd_avail: "متاح",
+      rd_style: "أسلوب القراءة", rd_length: "طول القراءة", rd_delivery: "شكل التسليم", rd_hours: "بتوصلك خلال {h} ساعة كحد أقصى",
+      rd_deliv: { report: "تقرير", messages: "مجموعة رسائل", voice: "رسائل صوتية", mixed: "مزيج" },
+      rd_book: "احجز", rd_chart: "الخارطة اللي بدك القراءة عنها", rd_q: "سؤالك أو شو بدك تركّز عليه (اختياري)",
+      rd_terms: "قريت ووافقت على <a href=\"#\" data-terms>شروط الخدمة</a>: القراءات محتوى رمزي ترفيهي بدون إثبات علمي، وقراءات الشركاء بتعبّر عنهم وعلى مسؤوليتهم. الفلكي رح يشوف بيانات الخارطة اللي اخترتها.",
+      rd_pay: "ادفع {n}⭐", rd_need_terms: "لازم توافق على الشروط", rd_paid: "تم الحجز ✅ رح توصلك القراءة بالبوت",
+      rd_mine: "حجوزاتي", rd_st: { paid: "قيد الإعداد", review: "قيد المراجعة", delivered: "انسلّمت", refunded: "مسترَدّة", cancelled: "ملغاة" },
+      rd_back: "← رجوع", rd_rating: "التقييم", rd_svc: "الخدمات",
+      rp_entry: "🔮 لوحة الشريك", rp_title: "لوحة الشريك", rp_tabs: { card: "بطاقتي", services: "خدماتي", orders: "الطلبات", money: "أرباحي" },
+      rp_agree_h: "اتفاقية الشراكة", rp_agree: "قبل ما تبلّش، اقرأ <a href=\"#\" data-terms>شروط الخدمة والشراكة</a> (القسم 6): السرية، ممنوع التواصل برّا البوت، مهلة التسليم، المراجعة، والأرباح بعد 21 يوم.",
+      rp_agree_btn: "أوافق على اتفاقية الشراكة", rp_pending: "⏳ تعديلاتك عند الإدارة للموافقة.", rp_rejected: "❌ الإدارة ما وافقت على آخر تعديل",
+      rp_name: "الاسم الظاهر", rp_bio: "نبذة عنك", rp_langs: "لغات القراءة", rp_spec: "التخصصات (افصل بفاصلة)",
+      rp_style: "أسلوب القراءة اللي بتعتمده", rp_length: "طول القراءة المعتاد", rp_deliv: "أشكال التسليم", rp_hours: "مدة التسليم القصوى (ساعات)",
+      rp_photo: "الصورة", rp_save: "💾 احفظ وابعت للمراجعة", rp_save_admin: "💾 احفظ وانشر", rp_saved_p: "انبعت للمراجعة ✅", rp_saved: "انتشر ✅",
+      rp_add: "+ خدمة جديدة", rp_del: "احذف", rp_s_title: "اسم الخدمة", rp_s_desc: "وصف مختصر", rp_s_price: "السعر ($)",
+      rp_s_len: "الطول", rp_s_on: "ظاهرة", rp_rate: "1$ = {r}⭐ (الشاري بيدفع بالنجوم)", rp_open: "الطلبات المفتوحة: {n} من {m}",
+      rp_none: "ما في طلبات لسا.", rp_due: "مستحق للصرف", rp_held: "معلّق (قبل 21 يوم)", rp_paidout: "انصرف",
+      rp_commission: "نسبة الخيميائي: {p}%", rp_net: "صافي", rp_open_chart: "🗺 الخارطة", rp_deliver_hint: "للتسليم: افتح البوت واكبس «✍️ ابدأ التسليم» تحت إشعار الطلب.",
+      rp_q: "السؤال", rp_review_left: "قراءات بتمر عالمراجعة: {n}",
       m_title: "شوف توافقك مع حدا", m_sub: "اختار نوع التوافق وابعت دعوة. لما يوافق الشخص التاني ويدخل خارطته، بتوصلكم النتيجة لتنينكم بنفس اللحظة.",
       m_kind: "نوع التوافق", m_kinds: { friend: "🤝 صداقة", love: "💞 عاطفي", work: "💼 مهني" }, m_mychart: "خارطتي",
       m_send: "📨 ابعت دعوة لشخص", m_group: "👥 اعرف توافقك مع أعضاء غروب", m_out: "🔗 شارك الرابط برا تلغرام",
@@ -147,6 +167,26 @@
       reply: "رد", no_items: "لا يوجد شيء بعد", confirm_send: "رح تنبعت لـ «{n}». تأكيد؟",
     },
     en: {
+      rd_entry: "🔮 Book a reading with an astrologer", rd_title: "Readings with astrologers", rd_sub: "Pick an astrologer in your language; the reading arrives here in the bot.",
+      rd_all: "All languages", rd_none: "No astrologers available in this language right now.", rd_busy: "Busy right now", rd_avail: "Available",
+      rd_style: "Reading style", rd_length: "Reading length", rd_delivery: "Delivery", rd_hours: "Delivered within {h} hours at most",
+      rd_deliv: { report: "Report", messages: "Messages", voice: "Voice notes", mixed: "Mixed" },
+      rd_book: "Book", rd_chart: "The chart for the reading", rd_q: "Your question or focus (optional)",
+      rd_terms: "I have read and accept the <a href=\"#\" data-terms>Terms of Service</a>: readings are symbolic entertainment with no scientific proof, and partners' readings reflect their own views and responsibility. The astrologer will see the chart I picked.",
+      rd_pay: "Pay {n}⭐", rd_need_terms: "Please accept the terms", rd_paid: "Booked ✅ the reading will arrive in the bot",
+      rd_mine: "My bookings", rd_st: { paid: "In progress", review: "In review", delivered: "Delivered", refunded: "Refunded", cancelled: "Cancelled" },
+      rd_back: "← Back", rd_rating: "Rating", rd_svc: "Services",
+      rp_entry: "🔮 Partner dashboard", rp_title: "Partner dashboard", rp_tabs: { card: "My card", services: "Services", orders: "Orders", money: "Earnings" },
+      rp_agree_h: "Partner agreement", rp_agree: "Before you start, read the <a href=\"#\" data-terms>terms of service and partnership</a> (section 6): confidentiality, no contact outside the bot, delivery deadlines, review, payouts after 21 days.",
+      rp_agree_btn: "I accept the partner agreement", rp_pending: "⏳ Your changes are waiting for approval.", rp_rejected: "❌ Your last changes were not approved",
+      rp_name: "Display name", rp_bio: "About you", rp_langs: "Reading languages", rp_spec: "Specialties (comma separated)",
+      rp_style: "Your reading style", rp_length: "Typical length", rp_deliv: "Delivery formats", rp_hours: "Maximum delivery time (hours)",
+      rp_photo: "Photo", rp_save: "💾 Save and send for approval", rp_save_admin: "💾 Save and publish", rp_saved_p: "Sent for approval ✅", rp_saved: "Published ✅",
+      rp_add: "+ New service", rp_del: "Delete", rp_s_title: "Service name", rp_s_desc: "Short description", rp_s_price: "Price ($)",
+      rp_s_len: "Length", rp_s_on: "Visible", rp_rate: "1$ = {r}⭐ (buyers pay in Stars)", rp_open: "Open orders: {n} of {m}",
+      rp_none: "No orders yet.", rp_due: "Due for payout", rp_held: "Held (under 21 days)", rp_paidout: "Paid out",
+      rp_commission: "The Alchemist's commission: {p}%", rp_net: "Net", rp_open_chart: "🗺 Chart", rp_deliver_hint: "To deliver: open the bot and tap «✍️ Start delivery» under the order notice.",
+      rp_q: "Question", rp_review_left: "Readings still reviewed: {n}",
       m_title: "See your match with someone", m_sub: "Pick a kind of compatibility and send an invite. When they agree and add their chart, you both get the result at the same moment.",
       m_kind: "Kind", m_kinds: { friend: "🤝 Friendship", love: "💞 Romantic", work: "💼 Work" }, m_mychart: "My chart",
       m_send: "📨 Invite someone", m_group: "👥 Match with a group's members", m_out: "🔗 Share the link outside Telegram",
@@ -345,6 +385,11 @@
   /* ───────────── tabs ───────────── */
   const VIEWS = {};
   const isPrem = () => !!(S.session && (S.session.premium || S.session.is_admin));
+  document.addEventListener("click", (e) => {           // in-view shortcuts to other screens
+    const b = e.target.closest("[data-nav]");
+    if (b && !b.closest(".sheet")) { e.preventDefault(); haptic(); setTab(b.dataset.nav); }
+  });
+
   function setTab(tab) {
     if (!VIEWS[tab]) tab = "chart";
     S.tab = tab;
@@ -756,6 +801,216 @@
 
   /* ───────────── synastry tab ───────────── */
 
+
+  /* ───────────── readings: booking ───────────── */
+  const LANG_NAMES = { ar: "العربية", en: "English", ru: "Русский", uk: "Українська", be: "Беларуская", fr: "Français", de: "Deutsch", tr: "Türkçe", fa: "فارسی", es: "Español" };
+  const avatar = (r) => r.has_photo ? `<img class="rd-ph" src="/api/readers/${r.id}/photo" alt="">` : `<span class="rd-ph rd-init">${esc((r.card.name || "?").slice(0, 1))}</span>`;
+  const openTerms = () => openLink(location.origin + "/terms");
+
+  VIEWS.readings = async function renderReadings() {
+    if (S.readerOpen) return readerPage(S.readerOpen);
+    const lang = S.rdLang ?? S.lang;
+    $("#view").innerHTML = skeleton(3);
+    let data, mine = [];
+    try { [data, mine] = await Promise.all([api(`/api/readers?lang=${lang}`), api("/api/readings/mine")]); }
+    catch (e) { $("#view").innerHTML = `<p class="warn">${T("err")}${esc(e.message)}</p>`; return; }
+    if (S.tab !== "readings") return;
+    S.readers = data.readers;
+    const chips = ["all", ...data.langs].map((l) => `<button class="chip" data-l="${l}" aria-pressed="${l === lang}">${l === "all" ? T("rd_all") : LANG_NAMES[l] || l}</button>`).join("");
+    const cards = data.readers.map((r) => `<button class="card rd-card" data-r="${r.id}">${avatar(r)}
+      <span class="rd-meta"><b>${esc(r.card.name)}</b>
+      <small class="muted">${(r.card.languages || []).map((l) => LANG_NAMES[l] || l).join(" · ")}${r.rating.avg ? ` · ⭐ ${r.rating.avg} (${r.rating.count})` : ""}</small>
+      <small>${esc((r.card.specialties || []).join(" · "))}</small></span>
+      <span class="pill ${r.available ? "ok" : ""}">${T(r.available ? "rd_avail" : "rd_busy")}</span></button>`).join("");
+    const st = T("rd_st");
+    $("#view").innerHTML = `<h2>${T("rd_title")}</h2><p class="muted">${T("rd_sub")}</p>
+      <div class="chips" id="rd-langs">${chips}</div>
+      ${cards || `<p class="muted">${T("rd_none")}</p>`}
+      ${mine.length ? `<h3>${T("rd_mine")}</h3><div class="card">${mine.map((o) => `<div class="rd-order"><b>${esc(o.title)}</b> · ${esc(o.reader)}<small class="muted">#${o.id} · ${st[o.status] || o.status} · ${o.stars}⭐${o.rating ? ` · ${"⭐".repeat(o.rating)}` : ""}</small></div>`).join("")}</div>` : ""}
+      <p class="small muted"><a href="#" data-terms>${S.lang === "ar" ? "شروط الخدمة" : "Terms of Service"}</a></p>`;
+    $("#rd-langs").onclick = (e) => { const b = e.target.closest("[data-l]"); if (!b) return; S.rdLang = b.dataset.l; haptic(); VIEWS.readings(); };
+    $("#view").querySelectorAll("[data-r]").forEach((b) => b.onclick = () => { S.readerOpen = +b.dataset.r; readerPage(S.readerOpen); });
+    $("#view").querySelectorAll("[data-terms]").forEach((a) => a.onclick = (e) => { e.preventDefault(); openTerms(); });
+  };
+
+  function readerPage(id) {
+    const r = (S.readers || []).find((x) => x.id === id);
+    if (!r) { S.readerOpen = null; return VIEWS.readings(); }
+    const c = r.card, dl = T("rd_deliv");
+    $("#view").innerHTML = `<button class="btn ghost" id="rd-back">${T("rd_back")}</button>
+      <section class="card rd-head">${avatar(r)}<div><h2>${esc(c.name)}</h2>
+      <small class="muted">${(c.languages || []).map((l) => LANG_NAMES[l] || l).join(" · ")}${r.rating.avg ? ` · ⭐ ${r.rating.avg} (${r.rating.count})` : ""}</small></div></section>
+      ${c.bio ? `<p>${esc(c.bio)}</p>` : ""}
+      <dl class="rd-facts">${c.style ? `<dt>${T("rd_style")}</dt><dd>${esc(c.style)}</dd>` : ""}${c.length ? `<dt>${T("rd_length")}</dt><dd>${esc(c.length)}</dd>` : ""}
+      <dt>${T("rd_delivery")}</dt><dd>${(c.delivery || []).map((d) => dl[d] || d).join("، ")}</dd></dl>
+      <p class="small muted">${T("rd_hours").replace("{h}", c.response_hours || 72)}</p>
+      <h3>${T("rd_svc")}</h3>
+      ${r.services.map((s) => `<section class="card rd-svc"><b>${esc(s.title)}</b><p class="small">${esc(s.description)}</p>
+        <small class="muted">${dl[s.delivery] || ""}${s.length ? ` · ${esc(s.length)}` : ""}</small>
+        <button class="btn block mt16" data-s="${esc(s.id)}" ${r.available ? "" : "disabled"}>${r.available ? `${T("rd_book")} · ${s.stars}⭐ <small>(≈ ${s.price_usd}$)</small>` : T("rd_busy")}</button></section>`).join("")}`;
+    $("#rd-back").onclick = () => { S.readerOpen = null; VIEWS.readings(); };
+    $("#view").querySelectorAll("[data-s]").forEach((b) => b.onclick = () => bookSheet(r, r.services.find((s) => s.id === b.dataset.s)));
+  }
+
+  function bookSheet(r, svc) {
+    const ps = S.session.profiles;
+    if (!ps.length) { toast(T("m_need_chart")); S.editing = true; return setTab("chart"); }
+    const main = ps.find((p) => p.is_main) || ps[0];
+    sheet(`<h3>${esc(svc.title)}</h3><p class="small muted">${esc(r.card.name)} · ${svc.stars}⭐</p>
+      <label for="bk-p">${T("rd_chart")}</label><select id="bk-p">${ps.map((p) => `<option value="${p.id}" ${p.id === main.id ? "selected" : ""}>${esc(p.name)}</option>`).join("")}</select>
+      <label for="bk-q">${T("rd_q")}</label><textarea id="bk-q" rows="3" maxlength="1500"></textarea>
+      <label class="switch small"><input type="checkbox" id="bk-t"> <span>${T("rd_terms")}</span></label>
+      <button class="btn block mt16" data-go>${T("rd_pay").replace("{n}", svc.stars)}</button>
+      <button class="btn ghost block" data-x>${T("cancel")}</button>`, async (e, close, box) => {
+      if (e.target.closest("[data-terms]")) { e.preventDefault(); return openTerms(); }
+      if (e.target.closest("[data-x]")) return close();
+      const go = e.target.closest("[data-go]");
+      if (!go) return;
+      if (!box.querySelector("#bk-t").checked) return toast(T("rd_need_terms"));
+      go.disabled = true;
+      try {
+        const o = await post("/api/readings/order", { reader_id: r.id, service_id: svc.id, profile_id: +box.querySelector("#bk-p").value,
+          question: box.querySelector("#bk-q").value, terms: true });
+        close();
+        const done = (st) => { if (st === "paid") { toast(T("rd_paid")); haptic("heavy"); S.readerOpen = null; setTimeout(() => VIEWS.readings(), 1500); } };
+        if (tg && tg.openInvoice) tg.openInvoice(o.link, done); else openTg(o.link);
+      } catch (err) { toast(err.message === "busy" ? T("rd_busy") : T("err") + err.message); go.disabled = false; }
+    });
+  }
+
+  /* ───────────── readings: partner dashboard ───────────── */
+  VIEWS.reader = async function renderReader() {
+    $("#view").innerHTML = skeleton(3);
+    let me;
+    try { me = await api("/api/reader/me"); } catch (e) { $("#view").innerHTML = `<p class="warn">${T("err")}${esc(e.message)}</p>`; return; }
+    if (S.tab !== "reader") return;
+    S.rp = me;
+    if (!me.terms_at) {
+      $("#view").innerHTML = `<h2>${T("rp_agree_h")}</h2><p>${T("rp_agree")}</p><button class="btn block" id="rp-ok">${T("rp_agree_btn")}</button>`;
+      $("#view").querySelector("[data-terms]").onclick = (e) => { e.preventDefault(); openTerms(); };
+      $("#rp-ok").onclick = async () => { await post("/api/reader/terms"); VIEWS.reader(); };
+      return;
+    }
+    const tab = S.rpTab || "card", tabs = T("rp_tabs");
+    $("#view").innerHTML = `<h2>${T("rp_title")}</h2>
+      ${me.draft_status === "pending" ? `<p class="pill">${T("rp_pending")}</p>` : ""}
+      ${me.draft_status === "rejected" ? `<p class="warn">${T("rp_rejected")}${me.draft_note ? `: ${esc(me.draft_note)}` : ""}</p>` : ""}
+      <p class="small muted">${T("rp_open").replace("{n}", me.open).replace("{m}", me.max_open)} · ${T("rp_commission").replace("{p}", me.commission_pct)}${me.review_left ? ` · ${T("rp_review_left").replace("{n}", me.review_left)}` : ""}</p>
+      <div class="seg four" id="rp-tabs">${Object.keys(tabs).map((k) => `<button data-t="${k}" aria-pressed="${k === tab}">${tabs[k]}</button>`).join("")}</div>
+      <div id="rp-body"></div>`;
+    $("#rp-tabs").onclick = (e) => { const b = e.target.closest("[data-t]"); if (!b) return; S.rpTab = b.dataset.t; VIEWS.reader(); };
+    ({ card: rpCard, services: rpServices, orders: rpOrders, money: rpMoney })[tab](me);
+  };
+
+  const rpSrc = (me) => me.draft_status === "pending" && me.draft ? me.draft : { card: me.card, services: me.services };
+
+  async function rpSave(me, card, services) {
+    try {
+      const r = await post("/api/reader/draft", { card, services });
+      toast(T(r.state === "published" ? "rp_saved" : "rp_saved_p")); haptic("medium"); VIEWS.reader();
+    } catch (e) { toast(T("err") + e.message); }
+  }
+
+  function rpCard(me) {
+    const c = rpSrc(me).card || {}, dl = T("rd_deliv");
+    const photo = me.has_photo_draft ? `/api/readers/${me.id}/photo?draft=1&t=${Date.now()}` : me.has_photo ? `/api/readers/${me.id}/photo` : "";
+    $("#rp-body").innerHTML = `<div class="card form">
+      <label>${T("rp_photo")}</label><div class="rp-photo">${photo ? `<img src="${photo}" alt="">` : ""}<input type="file" id="rp-ph" accept="image/*"></div>
+      <label for="rp-n">${T("rp_name")}</label><input id="rp-n" maxlength="60" value="${esc(c.name || "")}">
+      <label for="rp-b">${T("rp_bio")}</label><textarea id="rp-b" rows="4" maxlength="1200">${esc(c.bio || "")}</textarea>
+      <label>${T("rp_langs")}</label><div class="chips" id="rp-l">${me.langs.map((l) => `<button class="chip" data-l="${l}" aria-pressed="${(c.languages || []).includes(l)}">${LANG_NAMES[l] || l}</button>`).join("")}</div>
+      <label for="rp-sp">${T("rp_spec")}</label><input id="rp-sp" value="${esc((c.specialties || []).join("، "))}">
+      <label for="rp-st">${T("rp_style")}</label><textarea id="rp-st" rows="3" maxlength="600">${esc(c.style || "")}</textarea>
+      <label for="rp-le">${T("rp_length")}</label><input id="rp-le" maxlength="120" value="${esc(c.length || "")}">
+      <label>${T("rp_deliv")}</label><div class="chips" id="rp-d">${me.delivery.map((d) => `<button class="chip" data-d="${d}" aria-pressed="${(c.delivery || []).includes(d)}">${dl[d]}</button>`).join("")}</div>
+      <label for="rp-h">${T("rp_hours")}</label><input id="rp-h" type="number" min="24" max="336" value="${c.response_hours || 72}">
+      <button class="btn block mt16" id="rp-save">${T(S.session.is_admin || me.house ? "rp_save_admin" : "rp_save")}</button></div>`;
+    const toggle = (box) => box.onclick = (e) => { const b = e.target.closest(".chip"); if (b) b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true"); };
+    toggle($("#rp-l")); toggle($("#rp-d"));
+    $("#rp-ph").onchange = (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      const img = new Image();
+      img.onload = async () => {
+        const k = Math.min(1, 256 / Math.max(img.width, img.height));
+        const cv = document.createElement("canvas"); cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k);
+        cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+        try { await post("/api/reader/photo", { data: cv.toDataURL("image/jpeg", 0.85) }); toast("✅"); } catch (err) { toast(T("err") + err.message); }
+        URL.revokeObjectURL(img.src);
+      };
+      img.src = URL.createObjectURL(f);
+    };
+    $("#rp-save").onclick = () => {
+      const on = (id, attr) => [...$(id).querySelectorAll('[aria-pressed="true"]')].map((b) => b.dataset[attr]);
+      const card = { name: $("#rp-n").value, bio: $("#rp-b").value, languages: on("#rp-l", "l"),
+        specialties: $("#rp-sp").value.split(/[,،]/).map((x) => x.trim()).filter(Boolean), style: $("#rp-st").value,
+        length: $("#rp-le").value, delivery: on("#rp-d", "d"), response_hours: +$("#rp-h").value };
+      rpSave(me, card, rpSrc(me).services || []);
+    };
+  }
+
+  function rpServices(me) {
+    const list = JSON.parse(JSON.stringify(rpSrc(me).services || []));
+    const dl = T("rd_deliv");
+    const row = (s, i) => `<section class="card form rp-svc" data-i="${i}">
+      <label>${T("rp_s_title")}</label><input data-k="title" maxlength="80" value="${esc(s.title || "")}">
+      <label>${T("rp_s_desc")}</label><textarea data-k="description" rows="2" maxlength="600">${esc(s.description || "")}</textarea>
+      <div class="grid2"><div><label>${T("rp_s_price")}</label><input data-k="price_usd" type="number" min="5" max="2000" step="1" value="${s.price_usd || ""}">
+        <small class="muted">≈ ${s.price_usd ? Math.ceil(s.price_usd * me.stars_per_usd / 10) * 10 : 0}⭐</small></div>
+      <div><label>${T("rd_delivery")}</label><select data-k="delivery">${me.delivery.map((d) => `<option value="${d}" ${s.delivery === d ? "selected" : ""}>${dl[d]}</option>`).join("")}</select></div></div>
+      <label>${T("rp_s_len")}</label><input data-k="length" maxlength="80" value="${esc(s.length || "")}">
+      <label class="switch small"><input type="checkbox" data-k="active" ${s.active !== false ? "checked" : ""}> ${T("rp_s_on")}</label>
+      <button class="btn ghost" data-del="${i}">${T("rp_del")}</button></section>`;
+    const read = () => [...document.querySelectorAll(".rp-svc")].map((el) => {
+      const s = { ...list[+el.dataset.i] };
+      el.querySelectorAll("[data-k]").forEach((f) => { s[f.dataset.k] = f.type === "checkbox" ? f.checked : f.dataset.k === "price_usd" ? +f.value : f.value; });
+      return s;
+    });
+    const draw = () => {
+      $("#rp-body").innerHTML = `<p class="small muted">${T("rp_rate").replace("{r}", me.stars_per_usd)}</p>${list.map(row).join("")}
+        <button class="btn ghost block" id="rp-add">${T("rp_add")}</button>
+        <button class="btn block" id="rp-save">${T(S.session.is_admin || me.house ? "rp_save_admin" : "rp_save")}</button>`;
+      $("#rp-add").onclick = () => { list.splice(0, list.length, ...read()); list.push({ title: "", description: "", price_usd: 50, delivery: "messages", active: true }); draw(); };
+      $("#rp-body").querySelectorAll("[data-del]").forEach((b) => b.onclick = () => { const cur = read(); cur.splice(+b.dataset.del, 1); list.splice(0, list.length, ...cur); draw(); });
+      $("#rp-save").onclick = () => rpSave(me, rpSrc(me).card, read());
+    };
+    draw();
+  }
+
+  async function rpOrders(me) {
+    const rows = await api("/api/reader/orders");
+    const st = T("rd_st");
+    $("#rp-body").innerHTML = `<p class="small muted">${T("rp_deliver_hint")}</p>` + (rows.length ? rows.map((o) => `<section class="card rd-ord">
+      <b>#${o.id} · ${esc(o.service.title)}</b><small class="muted">${esc(o.first_name || "")} · ${st[o.status] || o.status} · ${o.stars}⭐${o.due_at && o.status === "paid" ? ` · ⏳ ${new Date(o.due_at).toLocaleString()}` : ""}</small>
+      <p class="small">🗺 ${esc(o.profile.name)} · ${o.profile.birth_date} ${o.profile.birth_time || ""} · ${esc(o.profile.city || "")}</p>
+      ${o.question ? `<p class="small"><b>${T("rp_q")}:</b> ${esc(o.question)}</p>` : ""}
+      <button class="btn ghost" data-o="${o.id}">${T("rp_open_chart")}</button></section>`).join("") : `<p class="muted">${T("rp_none")}</p>`);
+    $("#rp-body").querySelectorAll("[data-o]").forEach((b) => b.onclick = () => { S.readerOrder = +b.dataset.o; setTab("readerorder"); });
+  }
+
+  function rpMoney(me) {
+    const L = me.ledger, k = { due: "rp_due", held: "rp_held", paid: "rp_paidout" };
+    $("#rp-body").innerHTML = `<div class="card rp-sum"><div><b>${L.due}⭐</b><small>${T("rp_due")} ≈ ${(L.due * L.usd_per_star).toFixed(0)}$</small></div>
+      <div><b>${L.held}⭐</b><small>${T("rp_held")}</small></div><div><b>${L.paid}⭐</b><small>${T("rp_paidout")}</small></div></div>
+      ${L.items.map((i) => `<div class="rd-order"><b>#${i.id} · ${esc(i.title)}</b><small class="muted">${i.date} · ${i.stars}⭐ → ${T("rp_net")} ${i.net}⭐ · ${T(k[i.state])}</small></div>`).join("") || `<p class="muted">${T("rp_none")}</p>`}`;
+  }
+
+  VIEWS.readerorder = async function renderReaderOrder() {
+    const id = S.readerOrder;
+    $("#view").innerHTML = skeleton(4);
+    let c;
+    try { c = await api(`/api/reader/orders/${id}/chart?theme=${document.documentElement.dataset.theme === "light" ? "light" : "dark"}`); }
+    catch (e) { $("#view").innerHTML = `<p class="warn">${T("err")}${esc(e.message)}</p>`; return; }
+    const p = c.profile;
+    $("#view").innerHTML = `<button class="btn ghost" id="ro-back">${T("rd_back")}</button>
+      <h2>#${id} · ${esc(c.service.title)}</h2>
+      <p class="small">🗺 ${esc(p.name)} · ${p.birth_date} ${p.birth_time || ""} · ${esc(p.city || "")}، ${esc(p.country || "")}</p>
+      ${c.question ? `<p><b>${T("rp_q")}:</b> ${esc(c.question)}</p>` : ""}
+      <div class="wheel">${c.svg.western}</div><pre class="ctext">${esc(c.text.western)}</pre>
+      <div class="wheel">${c.svg.indian}</div><pre class="ctext">${esc(c.text.vedic)}</pre>
+      <p class="small muted">${T("rp_deliver_hint")}</p>`;
+    $("#ro-back").onclick = () => { S.rpTab = "orders"; setTab("reader"); };
+  };
+
   /* ───────────── «شوف توافقك مع حدا» ───────────── */
   function matchCard(r) {
     const bars = (r.bars || []).map((b) => `<div class="mbar"><span>${esc(b.label)}</span><i><u style="width:${b.value}%"></u></i><b class="num">${b.value}%</b></div>`).join("");
@@ -1128,7 +1383,9 @@
     if (S.tab !== "daily") return;
     const tzOk = tzs.includes(tz) ? tz : "Asia/Damascus";
     const hasProfile = S.session.profiles.length > 0;
-    $("#view").innerHTML = `${sky}<h2>${T("daily_title")}</h2><p class="muted">${T("daily_sub")}</p>
+    $("#view").innerHTML = `${sky}<button class="card invite-cta match-cta" data-nav="readings">${T("rd_entry")}</button>
+      ${S.session.reader ? `<button class="card invite-cta match-cta" data-nav="reader">${T("rp_entry")}</button>` : ""}
+      <h2>${T("daily_title")}</h2><p class="muted">${T("daily_sub")}</p>
       <div class="card form"><label class="switch"><input type="checkbox" id="d-on" ${d.subscribed !== false ? "checked" : ""}> ${T("daily_on")}</label>
       <div class="grid2"><div><label for="d-time">${T("send_time")}</label><input type="time" id="d-time" value="${d.send_time || "08:00"}"></div>
       <div><label for="d-sign">${T("sign_pick")}</label><select id="d-sign">${hasProfile ? `<option value="" ${d.follow_main ? "selected" : ""}>${T("sign_auto")}${mainName() ? ` (⭐ ${esc(mainName())})` : ""}</option>` : ""}
@@ -1524,6 +1781,8 @@
       let h = location.hash.replace("#", "");
       const mt = /^match=([A-Za-z0-9]{6,32})/.exec(h) || /^m([A-Za-z0-9]{6,32})$/.exec((tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || "");
       if (mt) { S.matchToken = mt[1]; h = "match"; }
+      const ro = /^reader-order=(\d+)$/.exec(h);
+      if (ro) { S.readerOrder = +ro[1]; h = "readerorder"; }
       const start = (/^[a-z]+$/.test(h) && h) || (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || "chart";
       const main = S.session.profiles[0];
       if (main && start === "chart") { S.style = main.indian_style; setTab("chart"); await loadProfile(main.id); }

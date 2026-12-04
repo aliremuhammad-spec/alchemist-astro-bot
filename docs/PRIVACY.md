@@ -74,6 +74,12 @@
 
 إذا عدّلنا هالسياسة بنحدّث التاريخ فوق، وإذا كان التعديل جوهري بنبلغك عبر البوت. الكود المصدري للبوت مفتوح تحت رخصة AGPL-3.0.
 
+## 11. القراءات المدفوعة مع الفلكيين
+
+- لما تحجز قراءة، الفلكي اللي اخترته (الفلكي الأساسي أو شريك) بيشوف بيانات الخارطة اللي اخترتها، وسؤالك، واسمك الأول بتلغرام. ما بيشوف رقم حسابك ولا يوزرك.
+- منحتفظ بنسخة من كل قراءة بتنسلّم (نصوص وملفات وفويسات) بقاعدة البيانات، وبتوصل نسخة كأرشيف لمحادثة المدير على تلغرام، لحل الخلافات وطلبات الاسترداد. نسخة قاعدة البيانات بتنمسح لما تمسح بياناتك، ونسخ الأرشيف بيمسحها المدير بعد ما تخلص الحاجة إلها.
+- الشروط الكاملة: [شروط الخدمة](/terms).
+
 ---
 
 # Privacy Policy · The Alchemist Astro
@@ -151,3 +157,9 @@ Astrological content is for reflection and entertainment and is not a substitute
 ## 10. Changes
 
 If we change this policy we update the date above, and we notify you through the bot about significant changes. The bot's source code is open under AGPL-3.0.
+
+## 11. Paid readings with astrologers
+
+- When you book a reading, the astrologer you chose (ours or a partner) sees the birth data of the chart you picked, your question and your Telegram first name. They do not see your account ID or username.
+- We keep a copy of every delivered reading (texts, files, voice notes) in our database, and an archive copy goes to the administrator's Telegram chat, to resolve disputes and refund requests. The database copy is deleted when you delete your data; the administrator deletes archive copies once they are no longer needed.
+- Full terms: [Terms of Service](/terms).
