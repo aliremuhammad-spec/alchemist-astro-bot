@@ -181,6 +181,7 @@ async def synastry(body: SynIn, user: dict = Depends(current_user)):
         out["report_quota"] = await synastry_quota(user["id"])
     else:
         out["locked"] = True
+        out["report_quota"] = await synastry_quota(user["id"])     # a single report can still be bought
     return out
 
 
@@ -409,17 +410,17 @@ async def profile_report(pid: int, request: Request, body: dict | None = None, u
 
 @router.post("/report/invoice")
 async def natal_report_invoice(request: Request, user: dict = Depends(current_user)):
-    """One extra astrological report for members who used their monthly allowance."""
+    """One astrological report bought on its own: members after their monthly allowance, or anyone
+    without a subscription (at the higher single-report price)."""
     from . import founders
     q = await founders.quota(user["id"], "natal")
-    if not q["tier"]:
-        raise HTTPException(402, "premium_required")
     bot: Bot = request.app.state.bot
     ar = user["lang"] == "ar"
     link = await bot.create_invoice_link(
-        title="تقرير فلكي إضافي" if ar else "Extra astrological report",
-        description=("تقرير فلكي PDF إضافي (غربي + فيدي) بعد استهلاك تقارير الشهر." if ar
-                     else "One extra astrological PDF report (Western + Vedic) beyond this month's allowance."),
+        title=("تقرير فلكي إضافي" if ar else "Extra astrological report") if q["tier"] else
+              ("تقرير فلكي PDF" if ar else "Astrological PDF report"),
+        description=("تقرير فلكي PDF مفصّل (غربي + فيدي) لخارطة من اختيارك." if ar
+                     else "One detailed astrological PDF report (Western + Vedic) for a chart of your choice."),
         payload=f"natrep:{user['id']}", currency="XTR", prices=[LabeledPrice(label="Report", amount=q["price"])])
     return {"link": link, "stars": q["price"]}
 
@@ -504,15 +505,13 @@ async def synastry_report(body: SynReportIn, request: Request, user: dict = Depe
 
 @router.post("/synastry/report/invoice")
 async def synastry_report_invoice(request: Request, user: dict = Depends(current_user)):
-    if not await _is_member(user["id"]):
-        raise HTTPException(402, "premium_required")
     bot: Bot = request.app.state.bot
     ar = user["lang"] == "ar"
     price = (await synastry_quota(user["id"]))["price"]
     link = await bot.create_invoice_link(
-        title="تقرير توافق إضافي" if ar else "Extra compatibility report",
-        description=("تقرير توافق فلكي إضافي (غربي + فيدي) بعد استهلاك تقارير الشهر." if ar
-                     else "One extra compatibility report (Western + Vedic) beyond this month's allowance."),
+        title="تقرير توافق PDF" if ar else "Compatibility PDF report",
+        description=("تقرير توافق فلكي مفصّل (غربي + فيدي) بين خارطتين من اختيارك." if ar
+                     else "One detailed compatibility report (Western + Vedic) for two charts of your choice."),
         payload=f"synrep:{user['id']}", currency="XTR",
         prices=[LabeledPrice(label="Report", amount=price)])
     return {"link": link, "stars": price}

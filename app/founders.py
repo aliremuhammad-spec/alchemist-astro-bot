@@ -57,10 +57,27 @@ async def quota(uid: int, kind: str) -> dict:
            AND created_at > now() - interval '30 days'""", uid, kind)
     col = "report_credits" if kind == "natal" else "syn_report_credits"
     credits = await db.pool().fetchval(f"SELECT {col} FROM users WHERE id=$1", uid) or 0
-    key, default = ("natal_report_stars", "50") if kind == "natal" else ("syn_report_stars", "50")
-    price = await db.kv_get(key, default)
-    return {"tier": t, "used": used, "limit": limit, "left": max(0, limit - used), "credits": credits,
-            "price": int(price) if price.isdigit() else 50}
+    member_price = await report_price(kind, guest=False)
+    out = {"tier": t, "used": used, "limit": limit, "left": max(0, limit - used), "credits": credits,
+           "price": member_price}
+    if not t:      # not subscribed: a single report costs more, and the app says the monthly plan is cheaper
+        from .monetize import premium_price
+        out.update(price=await report_price(kind, guest=True), member_price=member_price,
+                   premium_price=await premium_price(),
+                   premium_reports=CAPS[kind]["full"])
+    return out
+
+
+GUEST_DEFAULT = 100
+
+
+async def report_price(kind: str, guest: bool) -> int:
+    """Stars for one extra PDF report. Members: natal_report_stars / syn_report_stars (50).
+    Non-subscribers: the same keys with _guest (100). Set with /setprice."""
+    key = ("natal_report_stars" if kind == "natal" else "syn_report_stars") + ("_guest" if guest else "")
+    default = GUEST_DEFAULT if guest else 50
+    v = await db.kv_get(key, str(default))
+    return int(v) if v.isdigit() else default
 
 
 async def decide(uid: int, kind: str) -> str:
@@ -70,7 +87,7 @@ async def decide(uid: int, kind: str) -> str:
         return "admin"
     if q["tier"] in ("trial", "full") and q["left"] > 0:
         return "premium"
-    if q["credits"] > 0 and (kind == "natal" or q["tier"]):
+    if q["credits"] > 0:
         return "credit"
     raise PermissionError("report_quota" if q["tier"] else "premium_required")
 

@@ -27,6 +27,9 @@
       queued: "دخل تقريرك الطابور (دورك رقم {n})، ورح يوصلك عالمحادثة مع البوت.", in_progress: "في تقرير إلك عم يتجهّز، استنى يوصل وبعدين اطلب التاني.",
       extra_h: "خلصت تقارير هالشهر", extra_natal: "استخدمت كل التقارير الفلكية المشمولة باشتراكك ({m}). فيك تطلب تقرير إضافي بالنجوم.",
       extra_syn: "استخدمت كل تقارير التوافق المشمولة ({m}). فيك تطلب تقرير إضافي بالنجوم.", extra_buy: "⭐ تقرير إضافي بـ {n} نجمة", extra_paid: "تم الدفع، اطلب التقرير مرة تانية",
+      guest_h: "تقرير PDF مفرد", guest_natal: "تقرير فلكي PDF مفصّل (غربي وفيدي) لخارطة من اختيارك.", guest_syn: "تقرير توافق PDF مفصّل (غربي وفيدي) بين خارطتين.",
+      guest_buy: "⭐ اشتري تقرير واحد بـ {n} نجمة", guest_tip: "💡 أوفر إلك: الاشتراك المميز بـ {p} نجمة بالشهر فيه {r} تقارير من هالنوع، وكمان التوافق المفصّل والخرائط الفرعية بلا إعلانات. والتقرير الإضافي للمشترك بـ {m} نجمة بس.",
+      guest_prem: "✨ شوف الاشتراك المميز", guest_syn_line: "بدك التحليل كامل بملف؟ اشتري تقرير التوافق PDF لوحده:",
       cancel: "إلغاء", rl_title: "بأي لغة بدك التقرير؟", rl_sub: "اختار لغة التقرير قبل ما نجهّزه.", report: "📄 تقرير فلكي PDF", report_gift: "🎁 تقرير فلكي مجاني", report_wait: "عم نجهّز التقرير الفلكي… بياخد شي دقيقة", report_sent: "وصلك التقرير الفلكي عالمحادثة مع البوت", report_lock: "التقرير الفلكي المفصّل للمشتركين المميزين، أو هدية لما حدا يدعيك",
       inv_title: "ادعُ أصحابك", inv_sub: "صديقك بياخد تقرير فلكي مجاني لخارطته، وإنت بتاخد 3 أيام مميز عن كل صديق بيصير نشط.",
       inv_how: "النشط = حفظ خارطته ورجع للبوت بيوم تاني.", inv_link: "رابطك الخاص", inv_copy: "انسخ", inv_copied: "انتسخ الرابط", inv_share: "📤 شارك مع صديق",
@@ -151,6 +154,9 @@
       queued: "Your report is in the queue (position {n}); it will arrive in your chat with the bot.", in_progress: "One of your reports is being prepared; wait for it before requesting another.",
       extra_h: "This month's reports are used", extra_natal: "You've used the astrological reports included in your plan ({m}). You can order an extra one with Stars.",
       extra_syn: "You've used the compatibility reports included ({m}). You can order an extra one with Stars.", extra_buy: "⭐ Extra report for {n} Stars", extra_paid: "Paid. Request the report again",
+      guest_h: "Single PDF report", guest_natal: "A detailed astrological PDF report (Western and Vedic) for a chart of your choice.", guest_syn: "A detailed compatibility PDF report (Western and Vedic) for two charts.",
+      guest_buy: "⭐ Buy one report for {n} Stars", guest_tip: "💡 Better value: Premium is {p} Stars a month and includes {r} reports of this kind, plus detailed compatibility and divisional charts with no ads. Extra reports for members are only {m} Stars.",
+      guest_prem: "✨ See Premium", guest_syn_line: "Want the full analysis as a file? Buy the compatibility PDF on its own:",
       cancel: "Cancel", rl_title: "Which language for the report?", rl_sub: "Choose the report language before we prepare it.", report: "📄 Astrological report PDF", report_gift: "🎁 Free astrological report", report_wait: "Preparing your astrological report… about a minute", report_sent: "Astrological report sent to your chat with the bot", report_lock: "The detailed astrological report is for Premium members, or a gift when someone invites you",
       inv_title: "Invite friends", inv_sub: "Your friend gets a free astrological report; you get 3 Premium days for every friend who becomes active.",
       inv_how: "Active = saved a chart and came back another day.", inv_link: "Your link", inv_copy: "Copy", inv_copied: "Link copied", inv_share: "📤 Share with a friend",
@@ -415,13 +421,27 @@
 
   function askBuyExtra(kind) {
     const q = (S.session.quota || {})[kind] || {};
+    const guest = !q.tier;
     const box = document.createElement("div");
     box.className = "sheet-back";
-    box.innerHTML = `<div class="sheet" role="dialog" aria-modal="true"><h3>${T("extra_h")}</h3>
+    box.innerHTML = guest
+      ? `<div class="sheet" role="dialog" aria-modal="true"><h3>${T("guest_h")}</h3>
+      <p class="muted small">${T(kind === "natal" ? "guest_natal" : "guest_syn")}</p>
+      <button class="btn block" data-b="1">${T("guest_buy").replace("{n}", q.price || 100)}</button>
+      <p class="small mt16">${T("guest_tip").replace("{p}", q.premium_price || "").replace("{r}", q.premium_reports || "").replace("{m}", q.member_price || 50)}</p>
+      <button class="btn ghost block" data-b="prem">${T("guest_prem")}</button>
+      <button class="btn ghost block" data-b="">${T("cancel")}</button></div>`
+      : `<div class="sheet" role="dialog" aria-modal="true"><h3>${T("extra_h")}</h3>
       <p class="muted small">${T(kind === "natal" ? "extra_natal" : "extra_syn").replace("{m}", q.limit || "")}</p>
       <button class="btn block" data-b="1">${T("extra_buy").replace("{n}", q.price || 50)}</button>
       <button class="btn ghost block" data-b="">${T("cancel")}</button></div>`;
-    box.addEventListener("click", (e) => { const b = e.target.closest("[data-b]"); if (b || e.target === box) { box.remove(); if (b && b.dataset.b) buyExtra(kind); } });
+    box.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-b]");
+      if (!b && e.target !== box) return;
+      box.remove();
+      if (b && b.dataset.b === "1") buyExtra(kind);
+      else if (b && b.dataset.b === "prem") setTab("premium");
+    });
     document.body.appendChild(box);
   }
 
@@ -643,7 +663,7 @@
     };
     const rep = $("#report");
     if (rep) rep.onclick = async () => {
-      if (!isPrem() && !(S.session.report_credits > 0)) { toast(T("report_lock")); return setTab("premium"); }
+      if (!isPrem() && !(S.session.report_credits > 0)) return askBuyExtra("natal");
       const lang = await pickReportLang(); if (!lang) return;
       rep.disabled = true; rep.innerHTML = `<span class="spinner"></span>`; toast(T("report_wait"));
       try {
@@ -654,7 +674,7 @@
         await refreshSession(); VIEWS.chart(); return;
       }
       catch (e) {
-        if (e.message === "report_quota") askBuyExtra("natal");
+        if (e.message === "report_quota" || e.message === "premium_required") askBuyExtra("natal");
         else toast(e.message === "premium_required" ? T("report_lock") : e.message === "report_in_progress" ? T("in_progress") : T("err") + e.message);
       }
       rep.disabled = false; rep.textContent = T("report");
@@ -738,7 +758,7 @@
       <div class="scorebox"><div class="ring" style="--p:${pct}"><b class="num">${r.score.value}</b></div><div><b>${esc(lvl)}</b><small class="muted">${T("score")}</small></div></div>
       <div class="wheel">${r.svg}</div></section>
       <section class="card"><h3>${T("aspects")}</h3><ul class="asp">${asp}</ul></section>
-      ${r.compat ? compatView(r) : r.detail ? synDetail(r) : ""}${r.locked ? (r.compat_teaser ? compatTeaser(r.compat_teaser) : "") + synLocked() : ""}
+      ${r.compat ? compatView(r) : r.detail ? synDetail(r) : ""}${r.locked ? (r.compat_teaser ? compatTeaser(r.compat_teaser) : "") + synGuestReport(r) + synLocked() : ""}
       <details class="card"><summary>${T("full_text")}</summary><div class="report">${r.text}</div></details>`;
   }
 
@@ -857,6 +877,15 @@
     const inp = box.querySelector("#del-w"), go = box.querySelector("[data-go]");
     inp.oninput = () => { const v = inp.value.trim(); go.disabled = !(v === T("del_word") || v.toUpperCase() === "DELETE"); };
     inp.focus();
+  }
+
+  function synGuestReport(r) {
+    const q = r.report_quota;
+    if (!q) return "";
+    if (q.credits > 0) return `<section class="card"><button class="btn block" id="syn-rep">${T("syn_report")}</button></section>`;
+    return `<section class="card"><p class="small">${T("guest_syn_line")}</p>
+      <button class="btn block" id="syn-buy">${T("guest_buy").replace("{n}", q.price)}</button>
+      <p class="muted small mt16">${T("guest_tip").replace("{p}", q.premium_price || "").replace("{r}", q.premium_reports || "").replace("{m}", q.member_price || 50)}</p></section>`;
   }
 
   function synLocked() {

@@ -360,6 +360,10 @@ async def pre_checkout(q: PreCheckoutQuery):
     ok = q.currency == "XTR" and q.invoice_payload in (f"premium:{q.from_user.id}", f"synrep:{q.from_user.id}",
                                                       f"natrep:{q.from_user.id}", f"plan:m6:{q.from_user.id}",
                                                       f"plan:y1:{q.from_user.id}")
+    if ok and q.invoice_payload.startswith(("natrep:", "synrep:")):   # an old link must not be paid at an old price
+        from .. import founders
+        kind = "natal" if q.invoice_payload.startswith("natrep:") else "synastry"
+        ok = q.total_amount == (await founders.quota(q.from_user.id, kind))["price"]
     if ok and q.invoice_payload.startswith("plan:"):     # an old invoice must not be paid after a price change
         from ..monetize import plan_price
         ok = q.total_amount == await plan_price(q.invoice_payload.split(":")[1])
@@ -428,12 +432,19 @@ async def cmd_setprice(m: Message, command: CommandObject):
     args = (command.args or "").split()
     plan = args[1] if len(args) > 1 else ""
     v = args[0] if args else ""
+    keys = {"natal": "natal_report_stars", "syn": "syn_report_stars",
+            "natal_guest": "natal_report_stars_guest", "syn_guest": "syn_report_stars_guest"}
+    if plan in keys and v.isdigit() and 1 <= int(v) <= 10000:
+        await db.kv_set(keys[plan], v)
+        return await m.answer(f"✅ سعر التقرير ({plan}) الجديد {v} نجمة")
     if plan in ("m6", "y1") and v.isdigit() and 1 <= int(v) <= 100000:
         await db.kv_set(f"plan_{plan}_stars", v)
         await m.answer(f"✅ سعر باقة {'الست أشهر' if plan == 'm6' else 'السنة'} الجديد {v} نجمة")
         return
     if not v.isdigit() or not 1 <= int(v) <= 10000 or plan:
-        await m.answer("الاستخدام:\n/setprice 300 ← الاشتراك الشهري\n/setprice 1600 m6 ← باقة 6 أشهر\n/setprice 2400 y1 ← باقة سنة")
+        await m.answer("الاستخدام:\n/setprice 300 ← الاشتراك الشهري\n/setprice 1600 m6 ← باقة 6 أشهر\n/setprice 2400 y1 ← باقة سنة\n"
+                       "/setprice 50 natal ← تقرير فلكي إضافي للمشترك\n/setprice 100 natal_guest ← تقرير فلكي لغير المشترك\n"
+                       "/setprice 50 syn ← تقرير توافق للمشترك\n/setprice 100 syn_guest ← تقرير توافق لغير المشترك")
         return
     await db.kv_set("premium_stars", v)
     await m.answer(f"✅ سعر الاشتراك الجديد {v} نجمة (للاشتراكات الجديدة فقط)")
