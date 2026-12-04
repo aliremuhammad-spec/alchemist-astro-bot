@@ -8,13 +8,17 @@ T = {
             "🧪 <i>هذه نسخة تجريبية (Beta) من تطوير الخيميائي.</i>\n\n"
             "مع البوت بتقدر:\n"
             "🔭 تطلع خارطتك الفلكية بالنظامين الغربي والفيدي، بالشكل الهندي الشمالي أو الجنوبي\n"
-            "🌅 تشترك بالأبراج اليومية بالوقت اللي بيناسبك\n"
+            "💞 تشوف توافقك مع أي شخص: نسبة التوافق وتحليل العلاقة بالغربي والفيدي\n"
+            "🌅 تشترك بالأبراج اليومية بالوقت اللي بيناسبك، وتقرا توقعات الشهر لبرجك\n"
             "📢 تضيف البوت لقناتك أو مجموعتك لينشر الأبراج كل يوم تلقائياً\n"
             "🎁 تدعي أصحابك: كل صديق بيوصله تقرير فلكي مجاني، وإنت بتاخد 3 أيام مميز عن كل صديق نشط (/invite)\n"
             "💡 تبعتلنا اقتراحاتك لتطوير البوت\n"
             "✍️ تكتب @{bot} بأي محادثة: برجك، أو «القمر في الأسد»، أو «الاختيارات الأسبوعية»\n\n"
+            "{founder}"
             "📸 وتابعنا على إنستغرام حتى توصلك كل الأخبار الفلكية أول بأول 👇"
         ),
+        "welcome_founder": "🌟 <b>العضوية المؤسسة:</b> شهر مميز مجاني لأول {total} عضو، باقي <b>{left}</b> مقعد. "
+                           "احسب خارطتك بالتطبيق واحجز مقعدك.\n\n",
         "open_app": "🔭 افتح التطبيق",
         "follow_main": "📸 تابع الخيميائي",
         "follow_partner": "📜 تابع {label}",
@@ -127,13 +131,17 @@ T = {
             "🧪 <i>This is a beta version developed by The Alchemist.</i>\n\n"
             "Here you can:\n"
             "🔭 Cast your birth chart in Western and Vedic systems (North or South Indian style)\n"
-            "🌅 Get your daily horoscope at a time you choose\n"
+            "💞 Check your compatibility with anyone: a score and a relationship analysis, Western and Vedic\n"
+            "🌅 Get your daily horoscope at a time you choose, and the monthly forecast for your sign\n"
             "📢 Add the bot to your channel or group to post daily horoscopes automatically\n"
             "🎁 Invite friends: each friend gets a free astrological report, you get 3 Premium days per active friend (/invite)\n"
             "💡 Send us your ideas to improve the bot\n"
             "✍️ Type @{bot} in any chat: your sign, “Moon in Leo”, or “weekly picks”\n\n"
+            "{founder}"
             "📸 Follow us on Instagram for astro news 👇"
         ),
+        "welcome_founder": "🌟 <b>Founding members:</b> a free month of Premium for the first {total} members, "
+                           "<b>{left}</b> seats left. Cast your chart in the app to claim yours.\n\n",
         "open_app": "🔭 Open the app",
         "follow_main": "📸 Follow The Alchemist",
         "follow_partner": "📜 Follow {label}",

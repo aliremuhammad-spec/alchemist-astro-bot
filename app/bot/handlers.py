@@ -105,7 +105,7 @@ async def start(m: Message, command: CommandObject):
     lang = row["lang"]
     from .. import referral
     if referral.inviter_from(command.args) and await referral.attach(u.id, command.args):
-        await m.answer(t(lang, "welcome", name=escape(u.first_name or "")), reply_markup=main_keyboard(lang),
+        await m.answer(await welcome_text(lang, u), reply_markup=main_keyboard(lang),
                        disable_web_page_preview=True)
         await m.answer(t(lang, "ref_gift"), reply_markup=InlineKeyboardMarkup(inline_keyboard=[[app_button(lang)]]))
         return
@@ -130,8 +130,21 @@ async def start(m: Message, command: CommandObject):
         await m.answer(t(lang, f"start_{command.args}"),
                        reply_markup=InlineKeyboardMarkup(inline_keyboard=[[app_button(lang, f"#{command.args}")]]))
         return
-    await m.answer(t(lang, "welcome", name=escape(u.first_name or "")), reply_markup=main_keyboard(lang),
+    await m.answer(await welcome_text(lang, u), reply_markup=main_keyboard(lang),
                    disable_web_page_preview=True)
+
+
+async def welcome_text(lang: str, u) -> str:
+    """The welcome message, with the founding-member offer while seats are left and the user can claim one."""
+    founder = ""
+    try:
+        from .. import founders
+        st = await founders.status(u.id)
+        if st.get("eligible"):
+            founder = t(lang, "welcome_founder", total=st["total"], left=st["left"])
+    except Exception:
+        pass
+    return t(lang, "welcome", name=escape(u.first_name or ""), founder=founder)
 
 
 async def send_invite(m: Message, lang: str) -> None:

@@ -118,12 +118,12 @@ async def claim(uid: int, bot: Bot | None = None) -> dict:
     if bot:
         lang = await p.fetchval("SELECT lang FROM users WHERE id=$1", uid)
         txt = (f"🌟 <b>مبروك! صرت العضو المؤسس رقم {number}</b>\n"
-               f"اشتراكك المميز المجاني فعّال لمدة {FOUNDERS_DAYS} يوم: الخرائط التقسيمية، التوافق المفصّل، "
-               f"الاختيارات الأسبوعية، و{CAPS['natal']['trial']} تقارير فلكية + {CAPS['synastry']['trial']} تقارير توافق."
+               f"اشتراكك المميز المجاني فعّال لمدة {FOUNDERS_DAYS} يوم: الخرائط التقسيمية، التوافق المفصّل بلا إعلانات، "
+               f"خرائط بلا حد، و{CAPS['natal']['trial']} تقارير فلكية + {CAPS['synastry']['trial']} تقارير توافق PDF."
                if lang == "ar" else
                f"🌟 <b>Welcome, founding member #{number}!</b>\nYour free Premium is active for {FOUNDERS_DAYS} days: "
-               f"divisional charts, detailed compatibility, weekly picks, {CAPS['natal']['trial']} astrological "
-               f"and {CAPS['synastry']['trial']} compatibility reports.")
+               f"divisional charts, ad-free detailed compatibility, unlimited saved charts, {CAPS['natal']['trial']} "
+               f"astrological and {CAPS['synastry']['trial']} compatibility PDF reports.")
         try:
             await bot.send_message(uid, txt, reply_markup=_kb(lang, [("open", "#premium")]))
         except Exception as e:
@@ -164,11 +164,11 @@ async def remind_expiring(bot: Bot) -> int:
         founder = r["source"] == "founder"
         if r["lang"] == "en":
             txt = (f"⏳ Your {'founding-member ' if founder else ''}Premium ends in <b>{days} day{'s' if days > 1 else ''}</b> "
-                   f"({ref}).\nKeep your divisional charts, detailed compatibility, weekly picks and monthly reports: "
+                   f"({ref}).\nKeep your divisional charts, ad-free detailed compatibility and monthly PDF reports: "
                    f"extend for <b>{price} ⭐ a month</b>, or invite friends: every active friend adds 3 free days.")
         else:
             txt = (f"⏳ اشتراكك المميز{' كعضو مؤسس' if founder else ''} بيخلص بعد <b>{'يوم واحد' if days == 1 else 'يومين' if days == 2 else f'{days} أيام'}</b> ({ref}).\n"
-                   f"حتى ما توقف عندك الخرائط التقسيمية والتوافق المفصّل والاختيارات الأسبوعية والتقارير الشهرية، "
+                   f"حتى ما توقف عندك الخرائط التقسيمية والتوافق المفصّل بلا إعلانات وتقارير PDF الشهرية، "
                    f"مدّد اشتراكك بـ<b>{price} ⭐ بالشهر</b>، أو ادعُ أصحابك: كل صديق نشط بيزيدلك 3 أيام مجاناً.")
         try:
             await bot.send_message(r["user_id"], txt,
