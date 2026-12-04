@@ -46,8 +46,8 @@ async def overview(_: dict = Depends(admin_user)):
         "blocked": await q("SELECT count(*) FROM users WHERE blocked"),
         "daily_subs": await q("SELECT count(*) FROM daily_prefs WHERE subscribed"),
         "chats": await q("SELECT count(*) FROM broadcast_chats WHERE active"),
-        "charts": await q("SELECT count(*) FROM events WHERE name='chart'"),
-        "synastry": await q("SELECT count(*) FROM events WHERE name='synastry'"),
+        "charts": await db.event_total("chart"),
+        "synastry": await db.event_total("synastry"),
         "profiles": await q("SELECT count(*) FROM profiles"),
         "premium": await q("SELECT count(DISTINCT user_id) FROM subscriptions WHERE ends_at > now()"),
         "stars": await q("SELECT coalesce(sum(stars),0) FROM payments WHERE NOT refunded"),
@@ -66,8 +66,8 @@ async def overview(_: dict = Depends(admin_user)):
         "SELECT count(*) FROM ad_events WHERE status='requested' AND created_at > now() - interval '30 days'")
     series = await p.fetch(
         """SELECT d::date AS day,
-             (SELECT count(*) FROM users WHERE created_at::date = d::date) AS users,
-             (SELECT count(*) FROM events WHERE name='chart' AND created_at::date = d::date) AS charts
+             (SELECT count(*) FROM users WHERE created_at >= d AND created_at < d + interval '1 day') AS users,
+             (SELECT count(*) FROM events WHERE name='chart' AND created_at >= d AND created_at < d + interval '1 day') AS charts
            FROM generate_series(now()::date - 13, now()::date, interval '1 day') d ORDER BY day""")
     out["series"] = [{"day": r["day"].isoformat(), "users": r["users"], "charts": r["charts"]} for r in series]
     out["countries"] = [dict(r) for r in await p.fetch(
@@ -149,32 +149,9 @@ async def message(body: MessageIn, request: Request, admin: dict = Depends(admin
     if not sql:
         raise HTTPException(400, "segment")
     ids = [r["id"] for r in await db.pool().fetch(sql)]
-    asyncio.create_task(_broadcast(bot, admin["id"], text, ids))
+    from . import jobs
+    await jobs.start(bot, "broadcast_text", {"text": text, "ids": ids}, report_to=admin["id"])
     return {"queued": len(ids)}
-
-
-async def _broadcast(bot: Bot, admin_id: int, text: str, ids: list[int]) -> None:
-    ok = fail = 0
-    for uid in ids:
-        for _ in range(2):
-            try:
-                await bot.send_message(uid, text, disable_web_page_preview=True)
-                ok += 1
-                break
-            except TelegramRetryAfter as e:
-                await asyncio.sleep(e.retry_after + 1)
-            except TelegramForbiddenError:
-                fail += 1
-                await db.pool().execute("UPDATE users SET blocked=TRUE WHERE id=$1", uid)
-                break
-            except Exception:
-                fail += 1
-                break
-        await asyncio.sleep(0.05)
-    try:
-        await bot.send_message(admin_id, f"✅ انتهى الإرسال من لوحة الإدارة: وصل {ok}، فشل {fail}")
-    except Exception:
-        pass
 
 
 @router.get("/feedback")

@@ -103,6 +103,11 @@ async def configure_bot(bot: Bot) -> None:
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    import os
+    if settings.dev_auth and os.getenv("RENDER"):
+        raise RuntimeError("DEV_AUTH must never be on in production: anyone could log in as anyone")
+    import anyio.to_thread
+    anyio.to_thread.current_default_thread_limiter().total_tokens = 8   # was 40: threads cost memory, CPU is 0.1
     await db.init()
     try:
         await interp.load()
@@ -121,6 +126,8 @@ async def lifespan(app: FastAPI):
     sched = scheduler.start(bot)
     from . import reports
     reports.start(bot)
+    from . import jobs
+    jobs.spawn(jobs.resume_all(bot))
     yield
     sched.shutdown(wait=False)
     await bot.session.close()
@@ -141,8 +148,35 @@ async def security_headers(request: Request, call_next):
     h.setdefault("Strict-Transport-Security", "max-age=31536000")
     h.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
     # the Mini App may only be framed by Telegram's web clients
-    h.setdefault("Content-Security-Policy", "frame-ancestors 'self' https://web.telegram.org https://*.telegram.org")
+    h.setdefault("Content-Security-Policy", "frame-ancestors 'self' https://web.telegram.org https://*.telegram.org; "
+                                            "object-src 'none'; base-uri 'self'")
+    # Scripts: report-only for now. Ad SDKs pull in more hosts than they document; the reports at
+    # /csp-report tell us the full list, then this becomes an enforced allowlist.
+    h.setdefault("Content-Security-Policy-Report-Only", CSP_SCRIPTS)
     return resp
+
+
+CSP_SCRIPTS = ("script-src 'self' https://telegram.org https://cdn.tgads.space https://w.tads.me "
+               "https://js.onclckvd.com https://libtl.com https://sad.adsgram.ai https://*.adexium.io; "
+               "report-uri /csp-report")
+_csp_seen: set[str] = set()
+
+
+@app.post("/csp-report")
+async def csp_report(request: Request):
+    """Log each blocked script host once per process (no user data is kept)."""
+    try:
+        body = await request.body()
+        if len(body) < 8192:
+            import json as _json
+            r = _json.loads(body or b"{}").get("csp-report", {})
+            host = (r.get("blocked-uri") or "")[:120]
+            if host and host not in _csp_seen and len(_csp_seen) < 500:
+                _csp_seen.add(host)
+                log.warning("CSP would block script: %s", host)
+    except Exception:
+        pass
+    return {"ok": True}
 app.include_router(api_router)
 app.include_router(monetize_router)
 app.include_router(admin_router)
@@ -158,7 +192,15 @@ async def webhook(request: Request, x_telegram_bot_api_secret_token: str = Heade
     if not hmac.compare_digest(x_telegram_bot_api_secret_token.encode(), WEBHOOK_SECRET.encode()):
         raise HTTPException(403)
     update = Update.model_validate(await request.json(), context={"bot": request.app.state.bot})
-    await request.app.state.dp.feed_update(request.app.state.bot, update)
+    try:
+        await request.app.state.dp.feed_update(request.app.state.bot, update)
+    except Exception:
+        # A crashing handler must not make Telegram redeliver the update over and over (duplicate replies,
+        # duplicate admin messages). Payments are the exception: recording them is idempotent, so let
+        # Telegram retry a payment we failed to save.
+        log.exception("update %s failed", update.update_id)
+        if update.message and update.message.successful_payment:
+            raise HTTPException(500)
     return {"ok": True}
 
 

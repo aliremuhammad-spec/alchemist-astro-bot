@@ -60,6 +60,42 @@ def is_admin(uid: int) -> bool:
     return uid in settings.admin_ids
 
 
+# ───────────── backup channel (admin) ─────────────
+# Telegram lets a bot delete its own private-chat messages only within 48 h, so to keep the
+# "backups deleted after 30 days" promise the files go to a private channel where the bot is an admin.
+
+@router.message(Command("backupchat"), F.chat.type == ChatType.PRIVATE)
+async def cmd_backupchat(m: Message, command: CommandObject):
+    if not is_admin(m.from_user.id):
+        return
+    if (command.args or "").strip() == "off":
+        await db.kv_set("backup_chat", "")
+        return await m.answer("رجعت النسخ الاحتياطية تنبعتلك هون.")
+    await db.kv_set("backup_chat_wait", str(m.from_user.id))
+    await m.answer("1) اعمل قناة خاصة (Private) للنسخ الاحتياطية.\n"
+                   "2) ضيف البوت مشرف فيها مع صلاحية «حذف الرسائل» و«نشر الرسائل».\n"
+                   "3) انشر أي رسالة بالقناة واعملها Forward لهون.\n\n"
+                   "بعدها النسخ بتروح عالقناة، والأقدم من 30 يوم بتنحذف لحالها. للرجوع: <code>/backupchat off</code>")
+
+
+@router.message(F.forward_origin, F.chat.type == ChatType.PRIVATE)
+async def backupchat_forward(m: Message):
+    if not is_admin(m.from_user.id) or await db.kv_get("backup_chat_wait", "") != str(m.from_user.id):
+        from aiogram.dispatcher.event.bases import SkipHandler
+        raise SkipHandler()
+    chat = getattr(m.forward_origin, "chat", None)
+    if not chat or chat.type != ChatType.CHANNEL:
+        return await m.answer("هاي مو رسالة من قناة. اعمل Forward لرسالة منشورة بالقناة نفسها.")
+    try:
+        probe = await m.bot.send_message(chat.id, "✅ تجربة: البوت بيقدر ينشر هون.", disable_notification=True)
+        await m.bot.delete_message(chat.id, probe.message_id)
+    except Exception as e:
+        return await m.answer(f"ما قدرت انشر وأحذف بالقناة. تأكد إنو البوت مشرف بصلاحيتي النشر والحذف.\n<code>{escape(str(e))[:200]}</code>")
+    await db.kv_set("backup_chat", str(chat.id))
+    await db.kv_set("backup_chat_wait", "")
+    await m.answer(f"تم ✅ النسخ الاحتياطية رح تنبعت لقناة «{escape(chat.title or '')}» وتنحذف بعد 30 يوم.")
+
+
 # ───────────── user commands ─────────────
 
 @router.message(CommandStart(), F.chat.type == ChatType.PRIVATE)
@@ -194,14 +230,14 @@ async def cmd_stats(m: Message):
     new1 = await p.fetchval("SELECT count(*) FROM users WHERE created_at > now() - interval '1 day'")
     daily = await p.fetchval("SELECT count(*) FROM daily_prefs WHERE subscribed")
     chats = await p.fetchval("SELECT count(*) FROM broadcast_chats WHERE active")
-    charts = await p.fetchval("SELECT count(*) FROM events WHERE name='chart'")
+    charts = await db.event_total("chart")
     profiles = await p.fetchval("SELECT count(*) FROM profiles")
     fb = await p.fetchval("SELECT count(*) FROM feedback")
     prem = await p.fetchval("SELECT count(DISTINCT user_id) FROM subscriptions WHERE ends_at > now()")
     stars = await p.fetchval("SELECT coalesce(sum(stars),0) FROM payments WHERE NOT refunded")
     ads = await p.fetch("""SELECT provider, count(*) n FROM ad_events WHERE status='completed'
                            GROUP BY provider ORDER BY n DESC""")
-    syn = await p.fetchval("SELECT count(*) FROM events WHERE name='synastry'")
+    syn = await db.event_total("synastry")
     nofill = await p.fetchval("SELECT count(*) FROM ad_events WHERE status='nofill'")
     langs = await p.fetch("SELECT lang, count(*) n FROM users GROUP BY lang ORDER BY n DESC")
     countries = await p.fetch("""SELECT country, count(DISTINCT user_id) n FROM profiles WHERE is_main
@@ -248,30 +284,10 @@ async def cmd_broadcast(m: Message, command: CommandObject, bot: Bot):
         await m.answer("الشرائح: all, ar, en, daily")
         return
     ids = [r["id"] for r in await db.pool().fetch(q)]
-    await m.answer(f"⏳ جاري الإرسال لـ {len(ids)} مستخدم…")
-    asyncio.create_task(_broadcast(bot, m.chat.id, m.reply_to_message, ids))
-
-
-async def _broadcast(bot: Bot, admin_chat: int, src: Message, ids: list[int]):
-    ok = fail = 0
-    for uid in ids:
-        try:
-            await src.copy_to(uid)
-            ok += 1
-        except TelegramRetryAfter as e:
-            await asyncio.sleep(e.retry_after + 1)
-            try:
-                await src.copy_to(uid)
-                ok += 1
-            except Exception:
-                fail += 1
-        except TelegramForbiddenError:
-            fail += 1
-            await db.pool().execute("UPDATE users SET blocked=TRUE WHERE id=$1", uid)
-        except Exception:
-            fail += 1
-        await asyncio.sleep(0.05)  # ~20 msg/s, under Telegram's limit
-    await bot.send_message(admin_chat, f"✅ انتهى البث: وصل {ok}، فشل {fail}")
+    await m.answer(f"⏳ جاري الإرسال لـ {len(ids)} مستخدم… (إذا انعاد تشغيل الخادم بيكمّل من وين وقف)")
+    from .. import jobs
+    await jobs.start(bot, "broadcast_copy", {"from_chat": m.chat.id, "message_id": m.reply_to_message.message_id,
+                                             "ids": ids}, report_to=m.chat.id)
 
 
 @router.message(Command("setdaily"), F.chat.type == ChatType.PRIVATE)
@@ -461,7 +477,7 @@ async def cmd_announce_month(m: Message, bot: Bot):
         return
     n = await db.pool().fetchval("SELECT count(*) FROM users WHERE NOT blocked")
     await m.answer(f"⏳ عم ابعت إشعار توقعات {data['month']} لـ {n} مستخدم…")
-    asyncio.create_task(announce.announce(bot, data["month"], m.chat.id))
+    await announce.announce(bot, data["month"], m.chat.id)
 
 
 # ───────────── other payment methods (Stars resellers) ─────────────
@@ -555,21 +571,32 @@ async def send_paysupport(bot: Bot, u, text: str) -> None:
 
 
 async def do_refund(bot: Bot, payment_id: int) -> str:
-    row = await db.pool().fetchrow("SELECT * FROM payments WHERE id=$1", payment_id)
-    if not row:
-        return "ما لقيت الدفعة"
-    if row["refunded"]:
-        return "هالدفعة مسترَدة من قبل"
-    await bot.refund_star_payment(user_id=row["user_id"], telegram_payment_charge_id=row["charge_id"])
     p = db.pool()
-    await p.execute("UPDATE payments SET refunded=TRUE WHERE id=$1", row["id"])
+    # Claim the refund first, so two quick taps (or two admins) can't run it twice.
+    row = await p.fetchrow("UPDATE payments SET refunded=TRUE WHERE id=$1 AND NOT refunded RETURNING *", payment_id)
+    if not row:
+        exists = await p.fetchval("SELECT 1 FROM payments WHERE id=$1", payment_id)
+        return "هالدفعة مسترَدة من قبل" if exists else "ما لقيت الدفعة"
+    try:
+        await bot.refund_star_payment(user_id=row["user_id"], telegram_payment_charge_id=row["charge_id"])
+    except Exception:
+        await p.execute("UPDATE payments SET refunded=FALSE WHERE id=$1", row["id"])
+        raise
     payload = row["payload"] or ""
-    if payload.startswith("natrep:"):
-        await p.execute("UPDATE users SET report_credits=GREATEST(report_credits-1,0) WHERE id=$1", row["user_id"])
-    elif payload.startswith("synrep:"):
-        await p.execute("UPDATE users SET syn_report_credits=GREATEST(syn_report_credits-1,0) WHERE id=$1", row["user_id"])
-    else:   # premium: end the period this payment bought
-        await p.execute("UPDATE subscriptions SET ends_at=now() WHERE charge_id=$1 AND ends_at > now()", row["charge_id"])
+    async with p.acquire() as c, c.transaction():
+        if payload.startswith("natrep:"):
+            await c.execute("UPDATE users SET report_credits=GREATEST(report_credits-1,0) WHERE id=$1", row["user_id"])
+        elif payload.startswith("synrep:"):
+            await c.execute("UPDATE users SET syn_report_credits=GREATEST(syn_report_credits-1,0) WHERE id=$1", row["user_id"])
+        else:   # premium: end the period this payment bought and pull later periods back
+            from ..monetize import revoke_period
+            await revoke_period(c, row["user_id"], row["charge_id"])
+    if row["recurring"]:
+        try:   # a refunded monthly payment must not renew again
+            await bot.edit_user_star_subscription(user_id=row["user_id"], telegram_payment_charge_id=row["charge_id"],
+                                                  is_canceled=True)
+        except Exception as e:
+            log.info("cancel renewal after refund %s: %s", row["charge_id"], e)
     lang = await p.fetchval("SELECT lang FROM users WHERE id=$1", row["user_id"]) or "ar"
     try:
         await bot.send_message(row["user_id"], t(lang, "ps_refund_done", stars=row["stars"]))

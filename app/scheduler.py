@@ -7,11 +7,10 @@ from zoneinfo import ZoneInfo
 
 import httpx
 from aiogram import Bot
-from aiogram.exceptions import TelegramForbiddenError, TelegramRetryAfter, TelegramBadRequest
 from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 
-from . import content, db, forecasts
+from . import content, db, forecasts, tg
 from .astro.names import SIGN_GLYPH, SIGN_KEYS, sign_name
 from .bot.handlers import app_button
 from .bot.texts import add_channel_link, t
@@ -78,19 +77,8 @@ def digest_messages(lang: str, day, data: dict, tz: str = "Asia/Damascus", limit
 
 
 async def _send(bot: Bot, chat_id: int, text: str, kb=None) -> bool | None:
-    """True sent, False permanently unreachable, None transient failure."""
-    try:
-        await bot.send_message(chat_id, text, reply_markup=kb, disable_web_page_preview=True)
-        return True
-    except TelegramRetryAfter as e:
-        await asyncio.sleep(e.retry_after + 1)
-        return None
-    except (TelegramForbiddenError, TelegramBadRequest) as e:
-        log.info("unreachable %s: %s", chat_id, e)
-        return False
-    except Exception as e:
-        log.warning("send %s failed: %s", chat_id, e)
-        return None
+    """True sent, False permanently unreachable, None transient failure (see app/tg.py)."""
+    return await tg.send(bot, chat_id, text, kb)
 
 
 async def _alert_missing(bot: Bot, day, lang: str = "ar") -> None:
@@ -137,8 +125,8 @@ async def _reload() -> None:
         """SELECT d.user_id, d.send_time, d.tz, d.sign, d.last_sent, u.lang
            FROM daily_prefs d JOIN users u ON u.id=d.user_id WHERE d.subscribed AND NOT u.blocked""")
     chats = await db.pool().fetch("SELECT * FROM broadcast_chats WHERE active")
-    _sched["users"] = [dict(r) for r in users]
-    _sched["chats"] = [dict(r) for r in chats]
+    _sched["users"] = [dict(r, _prev=r["last_sent"]) for r in users]
+    _sched["chats"] = [dict(r, _prev=r["last_sent"]) for r in chats]
     _sched["loaded"] = datetime.now(ZoneInfo("UTC"))
     _sched["dirty"] = False
 
@@ -154,57 +142,125 @@ async def _content(day, lang: str = "ar"):
     return _content_cache[key]
 
 
-async def dispatch_users(bot: Bot) -> None:
-    sent, blocked = [], []
-    for r in _sched["users"]:
+CHUNK = 15            # users claimed and sent together; one chunk per second keeps us under ~30 msg/s
+
+
+async def _claim(table: str, key: str, ids: list[int], day) -> set[int]:
+    """Mark today's send as taken *before* sending, so a restart, a second instance or an error halfway
+    through can never send the same forecast twice (at-most-once per day)."""
+    rows = await db.pool().fetch(
+        f"""UPDATE {table} SET last_sent=$2 WHERE {key} = ANY($1::bigint[])
+            AND (last_sent IS NULL OR last_sent < $2) RETURNING {key}""", ids, day)
+    return {r[key] for r in rows}
+
+
+async def _release(table: str, key: str, ids: list[int], day, previous: dict) -> None:
+    """A transient failure: give the claim back so the next tick retries."""
+    for i in ids:
+        await db.pool().execute(f"UPDATE {table} SET last_sent=$3 WHERE {key}=$1 AND last_sent=$2",
+                                i, day, previous.get(i))
+
+
+def _due_rows(rows: list[dict]) -> dict:
+    """Group due rows by (local day, lang) so content is looked up once per group."""
+    groups: dict = {}
+    for r in rows:
         due, now = _due(r["send_time"], r["tz"], r["last_sent"])
-        if not due:
-            continue
-        day = now.date()
-        data = await _content(day, r["lang"])
+        if due:
+            groups.setdefault((now.date(), _lang(r["lang"])), []).append(r)
+    return groups
+
+
+async def _send_user(bot: Bot, r: dict, day, data) -> bool | None:
+    msgs = user_messages(r["lang"], r["sign"], day, data, r["tz"])
+    ok: bool | None = True
+    for i, m in enumerate(msgs):
+        ok = await _send(bot, r["user_id"], m, daily_keyboard(r["lang"]) if i == len(msgs) - 1 else None)
+        if not ok:
+            break
+    return ok
+
+
+async def dispatch_users(bot: Bot) -> None:
+    sent = blocked = retry = 0
+    t0 = datetime.now(ZoneInfo("UTC"))
+    for (day, lang), rows in _due_rows(_sched["users"]).items():
+        data = await _content(day, lang)
         if not data:
-            await _alert_missing(bot, day, _lang(r["lang"]))
+            await _alert_missing(bot, day, lang)
             continue
-        msgs = user_messages(r["lang"], r["sign"], day, data, r["tz"])
-        ok = True
-        for i, m in enumerate(msgs):
-            ok = await _send(bot, r["user_id"], m, daily_keyboard(r["lang"]) if i == len(msgs) - 1 else None)
-            if not ok:
-                break
-        if ok:
-            r["last_sent"] = day
-            sent.append((r["user_id"], day))
-        elif ok is False:
-            r["last_sent"] = day  # stop retrying in memory; the row leaves the cache on reload
-            blocked.append(r["user_id"])
-        await asyncio.sleep(0.05)
-    if sent:
-        await db.pool().executemany("UPDATE daily_prefs SET last_sent=$2 WHERE user_id=$1", sent)
-    if blocked:
-        await db.pool().executemany("UPDATE users SET blocked=TRUE WHERE id=$1", [(u,) for u in blocked])
+        for i in range(0, len(rows), CHUNK):
+            chunk = rows[i:i + CHUNK]
+            started = asyncio.get_running_loop().time()
+            try:
+                mine = await _claim("daily_prefs", "user_id", [r["user_id"] for r in chunk], day)
+            except Exception:
+                log.exception("daily claim failed")
+                return
+            todo = [r for r in chunk if r["user_id"] in mine]
+            for r in chunk:
+                r["last_sent"] = day           # claimed by us or someone else: not due again today
+            results = await asyncio.gather(*[_send_user(bot, r, day, data) for r in todo], return_exceptions=True)
+            back, gone = [], []
+            for r, ok in zip(todo, results):
+                if ok is True:
+                    sent += 1
+                elif ok is False:
+                    gone.append(r["user_id"])
+                else:                                   # None or an exception: try again next tick
+                    if isinstance(ok, Exception):
+                        log.warning("daily send to %s raised: %s", r["user_id"], ok)
+                    back.append(r)
+            try:
+                if gone:
+                    blocked += len(gone)
+                    await db.pool().execute("UPDATE users SET blocked=TRUE WHERE id = ANY($1::bigint[])", gone)
+                if back:
+                    retry += len(back)
+                    prev = {r["user_id"]: r.get("_prev") for r in back}
+                    await _release("daily_prefs", "user_id", [r["user_id"] for r in back], day, prev)
+                    for r in back:
+                        r["last_sent"] = r.get("_prev")
+            except Exception:
+                log.exception("daily bookkeeping failed")
+            spent = asyncio.get_running_loop().time() - started
+            if spent < 1:
+                await asyncio.sleep(1 - spent)
+    if sent or blocked or retry:
+        secs = (datetime.now(ZoneInfo("UTC")) - t0).total_seconds()
+        log.info("daily dispatch: sent=%d blocked=%d retry=%d in %.1fs", sent, blocked, retry, secs)
 
 
 async def dispatch_chats(bot: Bot) -> None:
-    for r in _sched["chats"]:
-        due, now = _due(r["send_time"], r["tz"], r["last_sent"])
-        if not due:
-            continue
-        day = now.date()
-        data = await _content(day, r["lang"])
+    for (day, lang), rows in _due_rows(_sched["chats"]).items():
+        data = await _content(day, lang)
         if not data:
-            await _alert_missing(bot, day, _lang(r["lang"]))
+            await _alert_missing(bot, day, lang)
             continue
-        okall = True
-        for msg in digest_messages(r["lang"], day, data, r["tz"], ref_link=r.get("ref_link")):
-            ok = await _send(bot, r["chat_id"], msg)
-            if ok is False:
-                await db.pool().execute("UPDATE broadcast_chats SET active=FALSE WHERE chat_id=$1", r["chat_id"])
+        for r in rows:
+            try:
+                if not await _claim("broadcast_chats", "chat_id", [r["chat_id"]], day):
+                    r["last_sent"] = day
+                    continue
+                prev = r.get("_prev")
                 r["last_sent"] = day
-            okall = okall and bool(ok)
-            await asyncio.sleep(0.3)
-        if okall:
-            r["last_sent"] = day
-            await db.pool().execute("UPDATE broadcast_chats SET last_sent=$2 WHERE chat_id=$1", r["chat_id"], day)
+                okall: bool | None = True
+                for msg in digest_messages(r["lang"], day, data, r["tz"], ref_link=r.get("ref_link")):
+                    ok = await _send(bot, r["chat_id"], msg)
+                    if ok is False:
+                        await db.pool().execute("UPDATE broadcast_chats SET active=FALSE WHERE chat_id=$1",
+                                                r["chat_id"])
+                        okall = False
+                        break
+                    if ok is None:
+                        okall = None
+                        break
+                    await asyncio.sleep(0.3)
+                if okall is None:
+                    await _release("broadcast_chats", "chat_id", [r["chat_id"]], day, {r["chat_id"]: prev})
+                    r["last_sent"] = prev
+            except Exception:
+                log.exception("channel dispatch to %s failed", r.get("chat_id"))
 
 
 async def tick(bot: Bot) -> None:
@@ -256,6 +312,23 @@ async def run_reminders(bot: Bot) -> None:
         log.exception("expiry reminders failed")
 
 
+async def six_hourly(bot: Bot) -> None:
+    """Referral activations and expiry reminders together, so the database wakes once, not twice."""
+    await run_referrals(bot)
+    await run_reminders(bot)
+
+
+async def nightly(bot: Bot) -> None:
+    from . import backup
+    await backup.nightly(bot)
+    try:
+        n = await db.roll_up_events(90)
+        if n:
+            log.info("rolled up %d old events", n)
+    except Exception:
+        log.exception("event roll-up failed")
+
+
 async def keepalive() -> None:
     """Render free instances sleep after 15 idle minutes; an inbound hit every 13 keeps us up."""
     if not settings.public_url:
@@ -271,14 +344,12 @@ def start(bot: Bot) -> AsyncIOScheduler:
     s = AsyncIOScheduler(timezone="UTC")
     s.add_job(tick, "interval", minutes=1, args=[bot], id="tick", max_instances=1, coalesce=True)
     s.add_job(pull_content, "interval", minutes=30, id="pull", next_run_time=datetime.now(ZoneInfo("UTC")))
-    s.add_job(run_referrals, "interval", hours=6, args=[bot], id="referrals")
+    s.add_job(six_hourly, "interval", hours=6, args=[bot], id="six_hourly",
+              next_run_time=datetime.now(ZoneInfo("UTC")) + timedelta(minutes=10))
     from . import announce
     s.add_job(announce.maybe_auto, "interval", minutes=30, args=[bot], id="monthly_announce",
               next_run_time=datetime.now(ZoneInfo("UTC")) + timedelta(minutes=5))
-    s.add_job(run_reminders, "interval", hours=6, args=[bot], id="reminders",
-              next_run_time=datetime.now(ZoneInfo("UTC")) + timedelta(minutes=10))
-    from . import backup
-    s.add_job(backup.nightly, "cron", hour=3, minute=7, timezone=ZoneInfo("Asia/Damascus"), args=[bot],
+    s.add_job(nightly, "cron", hour=3, minute=7, timezone=ZoneInfo("Asia/Damascus"), args=[bot],
               id="backup", misfire_grace_time=3 * 3600, coalesce=True)
     s.add_job(keepalive, "interval", minutes=settings.keepalive_minutes, id="keepalive")
     s.start()

@@ -10,7 +10,15 @@ from fastapi import HTTPException
 from .config import settings
 
 _hits: dict[tuple[int, str], deque] = defaultdict(deque)
-LIMITS = {"chart": (12, 60), "view": (40, 60), "synastry": (10, 60), "light": (60, 60)}
+LIMITS = {"chart": (12, 60), "view": (40, 60), "synastry": (10, 60), "light": (60, 60),
+          "send": (4, 600),          # chart images + texts sent to the chat
+          "feedback": (5, 3600),     # each one pings every admin
+          "ip": (120, 60)}           # login-free routes (cities, sky), keyed by IP
+
+
+def check_ip(request, kind: str = "ip") -> None:
+    ip = (request.client.host if request.client else "") or "?"
+    check(hash(ip) & 0x7FFFFFFFFFFF, kind)
 
 
 def check(uid: int, kind: str) -> None:

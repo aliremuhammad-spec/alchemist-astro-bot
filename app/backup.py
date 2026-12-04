@@ -20,7 +20,10 @@ log = logging.getLogger("backup")
 # parents before children, so a restore can insert in this order
 TABLES = ["users", "profiles", "daily_prefs", "broadcast_chats", "subscriptions", "payments",
           "referrals", "founders", "report_log", "notices", "feedback", "kv", "ad_tickets", "ad_events", "erased"]
-SKIP_KV = ("interp", "compat")      # never put kv keys of the private DBs in a file that leaves the server
+# Never put these kv keys in a file that leaves the server: the private DBs, and the salt that keeps the
+# fingerprints of deleted accounts one-way (with it, the fingerprints could be matched to ids).
+SKIP_KV = ("interp", "compat", "erase_salt", "backup_msgs")
+KEEP_DAYS = 30                      # promised in docs/PRIVACY.md
 
 
 async def dump() -> tuple[bytes, dict[str, int]]:
@@ -36,7 +39,41 @@ async def dump() -> tuple[bytes, dict[str, int]]:
             counts[t] = len(items)
     doc = {"app": "alchemist-astro-bot", "version": 1,
            "created_at": datetime.now(timezone.utc).isoformat(), "tables": data}
-    return gzip.compress(json.dumps(doc, ensure_ascii=False, default=str).encode(), 9), counts
+    from starlette.concurrency import run_in_threadpool
+    raw = await run_in_threadpool(lambda: gzip.compress(json.dumps(doc, ensure_ascii=False, default=str).encode(), 9))
+    return raw, counts
+
+
+async def target() -> list[int]:
+    """A private channel set with /backupchat (the bot can delete old files there), else the admins."""
+    ch = await db.kv_get("backup_chat", "")
+    return [int(ch)] if ch else sorted(settings.admin_ids)
+
+
+async def _remember(chat_id: int, message_id: int) -> None:
+    items = json.loads(await db.kv_get("backup_msgs", "[]") or "[]")
+    items.append({"c": chat_id, "m": message_id, "t": int(datetime.now(timezone.utc).timestamp())})
+    await db.kv_set("backup_msgs", json.dumps(items[-200:]))
+
+
+async def prune(bot: Bot) -> int:
+    """Delete backup files older than KEEP_DAYS. Works in a channel where the bot is an admin;
+    in a private chat Telegram only lets a bot delete messages younger than 48 hours."""
+    items = json.loads(await db.kv_get("backup_msgs", "[]") or "[]")
+    cutoff = int(datetime.now(timezone.utc).timestamp()) - KEEP_DAYS * 86400
+    keep, gone = [], 0
+    for it in items:
+        if it["t"] >= cutoff:
+            keep.append(it)
+            continue
+        try:
+            await bot.delete_message(it["c"], it["m"])
+            gone += 1
+        except Exception as e:  # too old for a private chat, or already deleted by hand
+            log.info("backup %s/%s not deleted: %s", it["c"], it["m"], e)
+    if len(keep) != len(items):
+        await db.kv_set("backup_msgs", json.dumps(keep))
+    return gone
 
 
 async def send(bot: Bot, to: list[int] | None = None) -> dict[str, int]:
@@ -45,10 +82,11 @@ async def send(bot: Bot, to: list[int] | None = None) -> dict[str, int]:
     caption = (f"🗄 نسخة احتياطية {stamp} UTC\n"
                f"مستخدمين {counts['users']} · خرائط {counts['profiles']} · اشتراكات {counts['subscriptions']} · "
                f"دفعات {counts['payments']}\nالحجم {len(raw) / 1024:.0f} KB · للاسترجاع: scripts/restore_backup.py")
-    for uid in to or sorted(settings.admin_ids):
+    for uid in to or await target():
         try:
-            await bot.send_document(uid, BufferedInputFile(raw, filename=f"alchemist-backup-{stamp}.json.gz"),
-                                    caption=caption, disable_notification=True)
+            msg = await bot.send_document(uid, BufferedInputFile(raw, filename=f"alchemist-backup-{stamp}.json.gz"),
+                                          caption=caption, disable_notification=True)
+            await _remember(uid, msg.message_id)
         except Exception as e:  # an admin who never opened the bot, etc.
             log.warning("backup to %s failed: %s", uid, e)
     return counts
@@ -57,6 +95,7 @@ async def send(bot: Bot, to: list[int] | None = None) -> dict[str, int]:
 async def nightly(bot: Bot) -> None:
     try:
         await send(bot)
+        await prune(bot)
     except Exception as e:
         log.exception("nightly backup failed")
         for uid in settings.admin_ids:

@@ -11,7 +11,7 @@ from fastapi import Header, HTTPException
 
 from .config import settings
 
-MAX_AGE = 24 * 3600
+MAX_AGE = 12 * 3600          # initData is a bearer token; Telegram signs a fresh one every time the app opens
 
 
 def validate_init_data(init_data: str, bot_token: str, max_age: int = MAX_AGE) -> dict:
@@ -36,7 +36,10 @@ def validate_init_data(init_data: str, bot_token: str, max_age: int = MAX_AGE) -
 async def tg_user(authorization: str = Header(default="")) -> dict:
     """FastAPI dependency: `Authorization: tma <initData>`."""
     if settings.dev_auth and authorization.startswith("dev "):
-        uid = int(authorization[4:] or 1)
+        try:
+            uid = int(authorization[4:] or 1)
+        except ValueError:
+            raise HTTPException(401, "bad dev id")
         return {"user": {"id": uid, "first_name": "Dev", "language_code": "ar"}, "start_param": None}
     if not authorization.startswith("tma "):
         raise HTTPException(401, "missing initData")

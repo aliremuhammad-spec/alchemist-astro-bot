@@ -94,12 +94,17 @@ async def fetch_text(url: str) -> str:
 _last_hash: dict[str, str] = {}
 
 
+_seen_hash: dict[str, str] = {}      # fetched but not stored yet
+
+
 def _unchanged(url: str, text: str) -> bool:
+    """True if this exact file was already stored. The new hash is only remembered once the content is
+    safely in the database (see fetch_feed), so a failed write is retried on the next pull."""
     import hashlib
     h = hashlib.sha256(text.encode()).hexdigest()
     if _last_hash.get(url) == h:
         return True
-    _last_hash[url] = h
+    _seen_hash[url] = h
     return False
 
 
@@ -124,7 +129,11 @@ async def feed_url(key: str) -> str:
 
 async def fetch_feed(kind: str, lang: str, url: str, only_if_changed: bool = False) -> int:
     fn = {"daily": fetch_daily, "weekly": fetch_weekly, "monthly": fetch_monthly}[kind]
-    return await fn(url, only_if_changed=only_if_changed, lang=lang)
+    _seen_hash.pop(url, None)
+    n = await fn(url, only_if_changed=only_if_changed, lang=lang)
+    if url in _seen_hash:                 # stored without error: now it counts as seen
+        _last_hash[url] = _seen_hash.pop(url)
+    return n
 
 
 async def fetch_daily(url: str, only_if_changed: bool = False, lang: str = "ar") -> int:

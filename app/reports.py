@@ -34,10 +34,46 @@ _running: Job | None = None
 _worker: asyncio.Task | None = None
 
 
+PENDING_KEY = "reports_pending"     # who was waiting when the server stopped (the queue lives in memory)
+
+
 def start(bot: Bot) -> None:
     global _queue, _worker
     _queue = asyncio.Queue()
     _worker = asyncio.create_task(_work(bot))
+    from . import jobs
+    jobs.spawn(_tell_interrupted(bot))
+
+
+async def _save_pending() -> None:
+    import json
+    from . import db
+    items = [{"u": j.uid, "l": j.lang} for j in _pending.values()]
+    try:
+        await db.kv_set(PENDING_KEY, json.dumps(items))
+    except Exception:
+        log.warning("could not save pending reports")
+
+
+async def _tell_interrupted(bot: Bot) -> None:
+    """After a restart, tell anyone whose report was still queued to ask again (nothing was charged)."""
+    import json
+    from . import db
+    try:
+        items = json.loads(await db.kv_get(PENDING_KEY, "[]") or "[]")
+        if not items:
+            return
+        await db.kv_set(PENDING_KEY, "[]")
+    except Exception:
+        return
+    for it in items:
+        try:
+            await bot.send_message(it["u"], "⚠️ انعاد تشغيل الخادم قبل ما يخلص تقريرك، وما انحسب عليك. "
+                                            "اطلبه مرة تانية من التطبيق." if it.get("l") != "en" else
+                                   "⚠️ The server restarted before your report was ready; it was not counted. "
+                                   "Please request it again from the app.")
+        except Exception:
+            pass
 
 
 def busy(uid: int) -> bool:
@@ -57,6 +93,7 @@ async def enqueue(job: Job) -> int:
         raise RuntimeError("report_in_progress")
     _pending[job.uid] = job
     await _queue.put(job)
+    await _save_pending()
     return position(job.uid)
 
 
@@ -65,11 +102,18 @@ async def _work(bot: Bot) -> None:
     while True:
         job = await _queue.get()
         _running = job
+        delivered = False
         try:
-            pdf, filename, caption = await run_in_threadpool(job.build)
-            await bot.send_document(job.uid, BufferedInputFile(pdf, filename), caption=caption)
+            from . import heavy
+            pdf, filename, caption = await heavy.run(job.build)
+            del_msg = await bot.send_document(job.uid, BufferedInputFile(pdf, filename), caption=caption)
+            delivered = bool(del_msg)
+            del pdf
             await job.on_done()
         except Exception as e:
+            if delivered:      # the user has the PDF; only the bookkeeping failed, don't tell them it failed
+                log.exception("report %s for %s delivered but on_done failed", job.kind, job.uid)
+                continue
             log.exception("report %s for %s failed", job.kind, job.uid)
             try:
                 await bot.send_message(job.uid, "⚠️ صار خطأ أثناء تجهيز التقرير، وما انحسب عليك. جرّب مرة تانية بعد شوي."
@@ -80,6 +124,9 @@ async def _work(bot: Bot) -> None:
                 pass
             del e
         finally:
+            from . import heavy
+            heavy.release_memory()
             _running = None
             _pending.pop(job.uid, None)
             _queue.task_done()
+            await _save_pending()

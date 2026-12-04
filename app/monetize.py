@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import secrets
 from html import escape
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from aiogram import Bot
 from aiogram.types import LabeledPrice
@@ -11,7 +11,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel
 
-from . import db, paymethods
+from . import db, heavy, paymethods
 from .api import _lang, _load_profile, _profile_birth, current_user
 from .astro.engine import compute
 from .astro.render import indian_svg, synastry_wheel_svg
@@ -156,15 +156,15 @@ async def synastry(body: SynIn, user: dict = Depends(current_user)):
     await _consume_ticket(user["id"], body.ticket)
     lang = _lang(body.lang, user)
     ba, bb = _profile_birth(pa), _profile_birth(pb)
-    s = await run_in_threadpool(compute_synastry, ba, bb)
-    svg = await run_in_threadpool(synastry_wheel_svg, s["_data"], "light" if body.theme == "light" else "dark")
+    s = await heavy.run(compute_synastry, ba, bb)
+    svg = await heavy.run(synastry_wheel_svg, s["_data"], "light" if body.theme == "light" else "dark")
     await db.event(user["id"], "synastry")
     out = {"names": s["names"], "score": s["score"], "aspects": s["aspects"][:30],
            "text": synastry_text(s, lang), "svg": svg.split("?>", 1)[-1], "a": body.a, "b": body.b}
     from .astro import compat
     member = await _is_member(user["id"])
     if compat.ready():
-        r = await run_in_threadpool(_compat_analysis, ba, bb, [pa["name"], pb["name"]], lang, await footer_ctx())
+        r = await heavy.run(_compat_analysis, ba, bb, [pa["name"], pb["name"]], lang, await footer_ctx())
         if member:
             out["compat"] = _slim(r)
         else:
@@ -175,7 +175,7 @@ async def synastry(body: SynIn, user: dict = Depends(current_user)):
     if member:
         if not compat.ready():
             from .astro.synastry_detail import detail
-            d = await run_in_threadpool(detail, ba, bb, s)
+            d = await heavy.run(detail, ba, bb, s)
             d.pop("_charts", None)
             out["detail"] = d
         out["report_quota"] = await synastry_quota(user["id"])
@@ -237,7 +237,7 @@ async def profile_varga(pid: int, n: int, style: str = "north", theme: str = "da
     if n not in (1, 9) and not await db.is_premium(user["id"]):  # D9 is a free taste
         raise HTTPException(402, "premium_required")
     p = await _load_profile(pid, user["id"])
-    c = await run_in_threadpool(compute, _profile_birth(p))
+    c = await heavy.run(compute, _profile_birth(p))
     vc = varga_chart(c, n)
     svg = indian_svg(c, "south" if style == "south" else "north", _lang(lang, user),
                      "light" if theme == "light" else "dark", vc)
@@ -299,21 +299,24 @@ async def premium_invoice(request: Request, body: dict | None = None, user: dict
 
 
 async def record_payment(uid: int, sp) -> None:
-    """Called from the bot's successful_payment handler (first payment and every renewal)."""
+    """Called from the bot's successful_payment handler (first payment and every renewal).
+    Idempotent: Telegram may deliver the same update twice."""
     expires = getattr(sp, "subscription_expiration_date", None)
     if isinstance(expires, int):
         expires = datetime.fromtimestamp(expires, timezone.utc)
-    await db.pool().execute(
-        """INSERT INTO payments(user_id,stars,charge_id,payload,recurring,first_recurring,expires_at)
-           VALUES($1,$2,$3,$4,$5,$6,$7) ON CONFLICT(charge_id) DO NOTHING""",
-        uid, sp.total_amount, sp.telegram_payment_charge_id, sp.invoice_payload,
-        getattr(sp, "is_recurring", None), getattr(sp, "is_first_recurring", None), expires)
     if expires is None:
         from datetime import timedelta
         expires = datetime.now(timezone.utc) + timedelta(seconds=SUB_PERIOD)
-    await db.pool().execute(
-        "INSERT INTO subscriptions(user_id,source,ends_at,charge_id) VALUES($1,'stars',$2,$3)",
-        uid, expires, sp.telegram_payment_charge_id)
+    async with db.pool().acquire() as c, c.transaction():
+        await c.execute(
+            """INSERT INTO payments(user_id,stars,charge_id,payload,recurring,first_recurring,expires_at)
+               VALUES($1,$2,$3,$4,$5,$6,$7) ON CONFLICT(charge_id) DO NOTHING""",
+            uid, sp.total_amount, sp.telegram_payment_charge_id, sp.invoice_payload,
+            getattr(sp, "is_recurring", None), getattr(sp, "is_first_recurring", None), expires)
+        await c.execute(
+            """INSERT INTO subscriptions(user_id,source,ends_at,charge_id) VALUES($1,'stars',$2,$3)
+               ON CONFLICT (charge_id) WHERE charge_id IS NOT NULL DO NOTHING""",
+            uid, expires, sp.telegram_payment_charge_id)
 
 
 async def record_plan_payment(bot: Bot, uid: int, sp) -> dict:
@@ -323,18 +326,20 @@ async def record_plan_payment(bot: Bot, uid: int, sp) -> dict:
     plan = sp.invoice_payload.split(":")[1]
     days = PLANS[plan]["days"]
     p = db.pool()
-    await p.execute(
-        """INSERT INTO payments(user_id,stars,charge_id,payload,recurring,first_recurring,expires_at)
-           VALUES($1,$2,$3,$4,FALSE,FALSE,NULL) ON CONFLICT(charge_id) DO NOTHING""",
-        uid, sp.total_amount, sp.telegram_payment_charge_id, sp.invoice_payload)
-    if await p.fetchval("SELECT 1 FROM subscriptions WHERE charge_id=$1", sp.telegram_payment_charge_id):
-        return {"plan": plan, "until": None, "stopped_renewal": False}     # duplicate update
-    now = datetime.now(timezone.utc)
-    current = await p.fetchval("SELECT max(ends_at) FROM subscriptions WHERE user_id=$1 AND ends_at > now()", uid)
-    start = max(now, current) if current else now
-    until = start + timedelta(days=days)
-    await p.execute("INSERT INTO subscriptions(user_id,source,starts_at,ends_at,charge_id,note) VALUES($1,'stars',$2,$3,$4,$5)",
-                    uid, start, until, sp.telegram_payment_charge_id, f"plan {plan}")
+    async with p.acquire() as c, c.transaction():
+        await c.execute("SELECT pg_advisory_xact_lock(7101, $1::int)", uid % 2_000_000_000)   # one stacking at a time
+        await c.execute(
+            """INSERT INTO payments(user_id,stars,charge_id,payload,recurring,first_recurring,expires_at)
+               VALUES($1,$2,$3,$4,FALSE,FALSE,NULL) ON CONFLICT(charge_id) DO NOTHING""",
+            uid, sp.total_amount, sp.telegram_payment_charge_id, sp.invoice_payload)
+        if await c.fetchval("SELECT 1 FROM subscriptions WHERE charge_id=$1", sp.telegram_payment_charge_id):
+            return {"plan": plan, "until": None, "stopped_renewal": False}     # duplicate update
+        now = datetime.now(timezone.utc)
+        current = await c.fetchval("SELECT max(ends_at) FROM subscriptions WHERE user_id=$1 AND ends_at > now()", uid)
+        start = max(now, current) if current else now
+        until = start + timedelta(days=days)
+        await c.execute("INSERT INTO subscriptions(user_id,source,starts_at,ends_at,charge_id,note) VALUES($1,'stars',$2,$3,$4,$5)",
+                        uid, start, until, sp.telegram_payment_charge_id, f"plan {plan}")
     stopped = False
     rows = await p.fetch(
         """SELECT p.charge_id FROM payments p JOIN subscriptions s ON s.charge_id=p.charge_id
@@ -514,13 +519,33 @@ async def synastry_report_invoice(request: Request, user: dict = Depends(current
 
 
 async def record_report_payment(uid: int, sp) -> None:
-    r = await db.pool().execute(
-        """INSERT INTO payments(user_id,stars,charge_id,payload,recurring,first_recurring,expires_at)
-           VALUES($1,$2,$3,$4,FALSE,FALSE,NULL) ON CONFLICT(charge_id) DO NOTHING""",
-        uid, sp.total_amount, sp.telegram_payment_charge_id, sp.invoice_payload)
-    if not r.endswith(" 0"):
-        col = "report_credits" if sp.invoice_payload.startswith("natrep:") else "syn_report_credits"
-        await db.pool().execute(f"UPDATE users SET {col}={col}+1 WHERE id=$1", uid)
+    async with db.pool().acquire() as c, c.transaction():
+        r = await c.execute(
+            """INSERT INTO payments(user_id,stars,charge_id,payload,recurring,first_recurring,expires_at)
+               VALUES($1,$2,$3,$4,FALSE,FALSE,NULL) ON CONFLICT(charge_id) DO NOTHING""",
+            uid, sp.total_amount, sp.telegram_payment_charge_id, sp.invoice_payload)
+        if not r.endswith(" 0"):
+            col = "report_credits" if sp.invoice_payload.startswith("natrep:") else "syn_report_credits"
+            await c.execute(f"UPDATE users SET {col}={col}+1 WHERE id=$1", uid)
+
+
+async def revoke_period(conn, uid: int, charge_id: str) -> None:
+    """End the premium period a refunded payment bought, and pull every period stacked after it
+    back by the time that was taken away, so a refund never leaves paid days behind."""
+    row = await conn.fetchrow("SELECT id, starts_at, ends_at FROM subscriptions WHERE charge_id=$1", charge_id)
+    if not row:
+        return
+    now = datetime.now(timezone.utc)
+    if row["ends_at"] <= now:
+        return
+    cut_from = max(now, row["starts_at"])
+    removed = row["ends_at"] - cut_from
+    await conn.execute("UPDATE subscriptions SET ends_at=$2 WHERE id=$1", row["id"], cut_from)
+    await conn.execute(
+        """UPDATE subscriptions SET starts_at = GREATEST(starts_at - $3::interval, $4::timestamptz),
+                                    ends_at = GREATEST(ends_at - $3::interval, $4::timestamptz)
+           WHERE user_id=$1 AND id<>$2 AND starts_at >= $5::timestamptz""",
+        uid, row["id"], removed, cut_from, row["ends_at"] - timedelta(seconds=5))
 
 
 # ───────────── invites ─────────────

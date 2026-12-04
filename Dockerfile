@@ -19,6 +19,7 @@ COPY web ./web
 COPY docs ./docs
 COPY content ./content
 
-ENV PYTHONUNBUFFERED=1 PORT=10000
+# MALLOC_ARENA_MAX: fewer glibc arenas = far less memory kept by worker threads (512 MB instance)
+ENV PYTHONUNBUFFERED=1 PORT=10000 MALLOC_ARENA_MAX=2
 EXPOSE 10000
 CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT} --proxy-headers --forwarded-allow-ips='*'"]

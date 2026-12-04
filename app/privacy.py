@@ -4,7 +4,8 @@ What stays, and why (also stated in the privacy policy):
 - payments: Telegram's charge id, amount and date, needed to answer refund requests and Telegram
   disputes; the row keeps only the numeric id, no name or chart.
 - erased: a salted one-way hash of the id, so a deleted account cannot claim the founder gift or an
-  invite gift a second time. It cannot be turned back into the id without the server's salt."""
+  invite gift a second time. It cannot be turned back into the id without the server's salt, which
+  is never written to backups."""
 from __future__ import annotations
 
 import hashlib
@@ -20,7 +21,8 @@ _salt: bytes | None = None
 async def _key() -> bytes:
     global _salt
     if _salt is None:
-        s = await db.kv_get("erase_salt", "")
+        import os
+        s = os.getenv("ERASE_SALT", "") or await db.kv_get("erase_salt", "")
         if not s:
             s = secrets.token_hex(32)
             await db.pool().execute("INSERT INTO kv(key,value) VALUES('erase_salt',$1) ON CONFLICT DO NOTHING", s)

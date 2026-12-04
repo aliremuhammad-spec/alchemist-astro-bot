@@ -53,6 +53,25 @@ async def kv_set(key: str, value: str) -> None:
                          key, value)
 
 
+async def event_total(name: str) -> int:
+    """All-time count: raw recent events plus the daily roll-up of older ones."""
+    return await pool().fetchval(
+        """SELECT (SELECT count(*) FROM events WHERE name=$1)
+                + (SELECT coalesce(sum(n),0) FROM events_daily WHERE name=$1)""", name)
+
+
+async def roll_up_events(keep_days: int = 90) -> int:
+    """Fold events older than keep_days into events_daily and delete them (keeps the table small)."""
+    async with pool().acquire() as c, c.transaction():
+        await c.execute(
+            """INSERT INTO events_daily(day,name,n)
+               SELECT created_at::date, name, count(*) FROM events
+               WHERE created_at < now() - make_interval(days => $1) GROUP BY 1,2
+               ON CONFLICT (day,name) DO UPDATE SET n = events_daily.n + EXCLUDED.n""", keep_days)
+        r = await c.execute("DELETE FROM events WHERE created_at < now() - make_interval(days => $1)", keep_days)
+    return int(r.split()[-1])
+
+
 async def event(uid: int | None, name: str, meta: str | None = None) -> None:
     await pool().execute("INSERT INTO events(user_id,name,meta) VALUES($1,$2,$3)", uid, name, meta)
 

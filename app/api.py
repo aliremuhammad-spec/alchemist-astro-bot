@@ -11,7 +11,8 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field
 
-from . import db
+from . import db, heavy
+from .ratelimit import check, check_ip
 from .astro import geo
 from .astro.engine import BirthInput, compute, sky_now, sun_sign
 from .astro.render import indian_svg, svg_to_png, western_wheel_svg
@@ -115,18 +116,21 @@ async def delete_me(body: dict, user: dict = Depends(current_user)):
 # ───────────── geo ─────────────
 
 @router.get("/geo/continents")
-async def geo_continents(lang: str = "ar"):
+async def geo_continents(request: Request, lang: str = "ar"):
+    check_ip(request)
     return geo.continents(lang)
 
 
 @router.get("/geo/countries")
-async def geo_countries(continent: str):
+async def geo_countries(request: Request, continent: str):
+    check_ip(request)
     return geo.countries_in(continent.upper())
 
 
 @router.get("/geo/cities")
-async def geo_cities(country: str, q: str = ""):
-    return geo.search_cities(country, q)
+async def geo_cities(request: Request, country: str, q: str = ""):
+    check_ip(request)
+    return await run_in_threadpool(geo.search_cities, country[:2], q[:60])   # a cold country file is ~1 MB of JSON
 
 
 # ───────────── charts ─────────────
@@ -179,7 +183,7 @@ async def chart(body: ChartIn, user: dict = Depends(current_user)):
     tm = time(body.hour, body.minute) if body.time_known else None
     style = "south" if body.indian_style == "south" else "north"
     b = _birth(body.name.strip(), d, tm, city, body.country.upper())
-    c = await run_in_threadpool(compute, b)
+    c = await heavy.run(compute, b)
     profile_id = None
     if body.save:
         n = await db.pool().fetchval("SELECT count(*) FROM profiles WHERE user_id=$1", user["id"])
@@ -196,7 +200,7 @@ async def chart(body: ChartIn, user: dict = Depends(current_user)):
             if mine:
                 await set_main(user["id"], profile_id)
     await db.event(user["id"], "chart")
-    out = await run_in_threadpool(_chart_out, c, style, lang, body.theme)
+    out = await heavy.run(_chart_out, c, style, lang, body.theme)
     out["profile_id"] = profile_id
     out["profile_limit_hit"] = body.save and profile_id is None
     out["sun_sign"] = c["western"]["points"]["sun"]["sign"]
@@ -222,8 +226,8 @@ async def profile_chart(pid: int, style: str | None = None, theme: str = "dark",
     check(user["id"], "view")
     p = await _load_profile(pid, user["id"])
     style = style if style in ("north", "south") else p["indian_style"]
-    c = await run_in_threadpool(compute, _profile_birth(p))
-    out = await run_in_threadpool(_chart_out, c, style, _lang(lang, user), theme)
+    c = await heavy.run(compute, _profile_birth(p))
+    out = await heavy.run(_chart_out, c, style, _lang(lang, user), theme)
     out["profile_id"] = pid
     return out
 
@@ -263,13 +267,14 @@ async def make_main(pid: int, user: dict = Depends(current_user)):
 @router.post("/profiles/{pid}/send")
 async def send_profile(pid: int, request: Request, body: dict | None = None, user: dict = Depends(current_user)):
     """Send chart images + full text to the user's private chat with the bot."""
+    check(user["id"], "send")
     bot: Bot = request.app.state.bot
     p = await _load_profile(pid, user["id"])
     lang = _lang((body or {}).get("lang"), user)
     style = (body or {}).get("style") or p["indian_style"]
-    c = await run_in_threadpool(compute, _profile_birth(p))
-    wpng = await run_in_threadpool(svg_to_png, western_wheel_svg(c, "dark"), 1100)
-    ipng = await run_in_threadpool(svg_to_png, indian_svg(c, style, lang, "dark"), 900)
+    c = await heavy.run(compute, _profile_birth(p))
+    wpng = await heavy.run(svg_to_png, western_wheel_svg(c, "dark"), 1100)
+    ipng = await heavy.run(svg_to_png, indian_svg(c, style, lang, "dark"), 900)
     caption = t(lang, "chart_caption", name=escape(p["name"]))
     if wpng and ipng:
         await bot.send_media_group(user["id"], [
@@ -378,12 +383,14 @@ class FeedbackIn(BaseModel):
 
 @router.post("/feedback")
 async def feedback(body: FeedbackIn, request: Request, user: dict = Depends(current_user)):
+    check(user["id"], "feedback")
     await save_feedback(request.app.state.bot, user["id"], user["first_name"], user["username"], body.text)
     return {"ok": True}
 
 
 @router.get("/sky")
-async def sky():
+async def sky(request: Request):
+    check_ip(request)
     return await run_in_threadpool(sky_now)
 
 

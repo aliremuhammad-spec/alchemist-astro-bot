@@ -1,6 +1,6 @@
 # سياسة الخصوصية · الخيميائي للفلك
 
-**آخر تحديث: 29 تشرين الثاني 2026**
+**آخر تحديث: 4 كانون الأول 2026**
 
 هالسياسة بتشرح شو البيانات اللي بيجمعها بوت **الخيميائي للفلك** (@TheAlchemistAstroBot) وتطبيقه المصغّر داخل تلغرام، وليش، ولمين بتوصل، وكيف بتقدر تمسحها. المشغّل: «الخيميائي» (The Alchemist)، والتواصل معنا بيكون من خلال البوت نفسه.
 
@@ -30,7 +30,7 @@
 - **تلغرام**: كل التواصل والدفع بيمرّ من خلاله، وبيطبّق [سياسة خصوصيته](https://telegram.org/privacy).
 - **Render**: استضافة الخادم اللي بيشغّل البوت.
 - **Neon**: قاعدة بيانات PostgreSQL اللي بتنحفظ فيها البيانات.
-- **AdsGram** (أو مزوّد إعلانات مكافِئة مشابه)، فقط إذا اخترت تشوف إعلان: الإعلان بينعرض من خوادمهم وبيخضع لسياستهم.
+- **شبكات الإعلانات المكافِئة**: Adexium وTADS وOnClickA وMonetag وAdsGram. بتتحمّل بس إذا اخترت تشوف إعلان، والإعلان بينعرض من خوادمهم وبيخضع لسياساتهم. متل أي كود بيشتغل جوا التطبيق، تقنياً بتقدر هالشبكات تشوف معلومات حسابك بتلغرام (المعرّف والاسم واللغة) خلال جلسة الإعلان. ما منعطيها نحنا أي خرائط ولا بيانات ولادة. المشتركين المميزين ما بيشوفو إعلانات أبداً.
 - **GitHub وCloudflare**: منها منسحب ملفات التوقعات وفحص تشغيل الخادم، وما بيوصلهن أي بيانات عنك.
 
 هالجهات ممكن تكون خوادمها خارج بلدك.
@@ -38,7 +38,7 @@
 ## 4. قديش منحتفظ فيها
 
 - بياناتك بتضل محفوظة طول ما حسابك موجود، ولحد ما تمسحها.
-- **نسخة احتياطية** يومية بتنبعت للمدير بشكل مشفّر عبر تلغرام، ومنحتفظ فيها **30 يوم كحد أقصى**. يعني بعد ما تمسح بياناتك، ممكن تضل بنسخة احتياطية قديمة لحد 30 يوم، وبعدين بتختفي نهائياً.
+- **نسخة احتياطية** يومية بتنحفظ بقناة خاصة بالمدير على تلغرام، وبتنحذف تلقائياً بعد **30 يوم**. يعني بعد ما تمسح بياناتك، ممكن تضل بنسخة احتياطية قديمة لحد 30 يوم، وبعدين بتختفي نهائياً. النسخ ما فيها مفتاح البصمة (الفقرة 5).
 - ملفات PDF للتقارير بتنبنى وبتنبعتلك وما بتنحفظ عندنا.
 
 ## 5. حقوقك ومسح بياناتك
@@ -47,7 +47,7 @@
 - **مسح كل شي**: من التطبيق (حول ← مسح بياناتي) أو بالأمر **/deletemydata** بالبوت. بعد التأكيد بنمسح فوراً حسابك وخرائطك وإعداداتك واشتراكك ودعواتك ورسائلك وسجل استخدامك. **الاشتراك المميز الحالي بينتهي مع المسح وما بيرجع.**
 - شو بيضل بعد المسح، وليش:
   - **سجل الدفعات** (رقم العملية والمبلغ والتاريخ مع المعرّف الرقمي فقط، بلا اسم ولا خرائط)، لأنه لازم للرد على طلبات الاسترداد ونزاعات الدفع عند تلغرام.
-  - **بصمة مشفّرة باتجاه واحد** لرقم المعرّف، ما فيها تنرجع للرقم الأصلي بدون مفتاح الخادم. وظيفتها الوحيدة تمنع إنو نفس الحساب ياخد هدية العضوية التأسيسية أو هدية الدعوة مرة تانية.
+  - **بصمة مشفّرة باتجاه واحد** لرقم المعرّف، ما فيها تنرجع للرقم الأصلي بدون مفتاح سري بيضل على الخادم وما بيدخل بأي نسخة احتياطية. وظيفتها الوحيدة تمنع إنو نفس الحساب ياخد هدية العضوية التأسيسية أو هدية الدعوة مرة تانية.
 - **نسخة من بياناتك أو أي سؤال**: راسلنا من خلال البوت (/suggest أو /paysupport) ومنرد عليك.
 
 ## 6. الأمان
@@ -78,7 +78,7 @@
 
 # Privacy Policy · The Alchemist Astro
 
-**Last updated: 29 November 2026**
+**Last updated: 4 December 2026**
 
 This policy explains what data **The Alchemist Astro** bot (@TheAlchemistAstroBot) and its Telegram Mini App collect, why, who receives it, and how to delete it. Operator: “The Alchemist”; you can reach us through the bot itself.
 
@@ -108,7 +108,7 @@ We do not sell your data, use it for targeted advertising, or share it with anyo
 - **Telegram**: all messaging and payments go through it, under its [privacy policy](https://telegram.org/privacy).
 - **Render**: hosts the server that runs the bot.
 - **Neon**: the PostgreSQL database where the data is stored.
-- **AdsGram** (or a similar rewarded-ads provider), only if you choose to watch an ad: the ad is served from their servers under their policy.
+- **Rewarded-ad networks**: Adexium, TADS, OnClickA, Monetag and AdsGram. They load only if you choose to watch an ad; the ad is served from their servers under their policies. Like any code running inside the app, these networks can technically see your Telegram account info (ID, name, language) during the ad session. We never give them charts or birth data. Premium members never see ads.
 - **GitHub and Cloudflare**: used to pull forecast files and to keep the server awake; they receive no data about you.
 
 These providers' servers may be outside your country.
@@ -116,7 +116,7 @@ These providers' servers may be outside your country.
 ## 4. How long we keep it
 
 - Your data is kept while your account exists, until you delete it.
-- A daily **backup** is sent to the administrator through Telegram's encrypted connection and kept for **at most 30 days**. After you delete your data it can survive in an older backup for up to 30 days, then it is gone for good.
+- A daily **backup** is stored in the administrator's private Telegram channel and deleted automatically after **30 days**. After you delete your data it can survive in an older backup for up to 30 days, then it is gone for good. Backups never contain the fingerprint key (section 5).
 - Report PDFs are built, sent to you, and not stored by us.
 
 ## 5. Your rights and deleting your data
@@ -125,7 +125,7 @@ These providers' servers may be outside your country.
 - **Delete everything**: in the app (About → Delete my data) or with **/deletemydata** in the bot. After you confirm, we immediately delete your account, charts, settings, subscription, invites, messages and usage history. **Any active Premium ends with the deletion and is not refunded.**
 - What remains after deletion, and why:
   - **Payment records** (charge ID, amount and date, with the numeric ID only, no name or charts), needed to handle refund requests and Telegram payment disputes.
-  - **A one-way encrypted fingerprint** of your numeric ID, which cannot be turned back into the ID without the server's key. Its only purpose is to stop the same account from claiming the founder gift or invite gift twice.
+  - **A one-way encrypted fingerprint** of your numeric ID, which cannot be turned back into the ID without a secret key that stays on the server and is never included in any backup. Its only purpose is to stop the same account from claiming the founder gift or invite gift twice.
 - **A copy of your data, or any question**: message us through the bot (/suggest or /paysupport).
 
 ## 6. Security

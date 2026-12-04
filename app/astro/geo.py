@@ -25,7 +25,7 @@ def countries_in(continent: str) -> list[dict]:
     return [{"iso": c["iso"], "name": c["name"]} for c in countries() if c["continent"] == continent]
 
 
-@lru_cache(maxsize=24)
+@lru_cache(maxsize=40)
 def _cities(cc: str) -> list[list]:
     p = GEO_DIR / "cities" / f"{cc.upper()}.json"
     if not cc.isalpha() or len(cc) != 2 or not p.exists():

@@ -188,3 +188,35 @@ CREATE TABLE IF NOT EXISTS content_monthly (
   fetched_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   PRIMARY KEY (month, lang)
 );
+
+-- 2026-12: one subscription row per Telegram charge (duplicate updates can't add days twice)
+DELETE FROM subscriptions a USING subscriptions b
+  WHERE a.charge_id IS NOT NULL AND a.charge_id = b.charge_id AND a.id > b.id;
+CREATE UNIQUE INDEX IF NOT EXISTS subs_charge_uniq ON subscriptions(charge_id) WHERE charge_id IS NOT NULL;
+
+-- 2026-12: events stay fast as they grow; rows older than 90 days are rolled up into daily counts
+CREATE INDEX IF NOT EXISTS events_name_time ON events(name, created_at);
+CREATE INDEX IF NOT EXISTS events_user ON events(user_id);
+CREATE INDEX IF NOT EXISTS ad_events_time ON ad_events(created_at);
+CREATE INDEX IF NOT EXISTS payments_user ON payments(user_id, created_at);
+CREATE INDEX IF NOT EXISTS users_created ON users(created_at);
+CREATE TABLE IF NOT EXISTS events_daily (
+  day  DATE NOT NULL,
+  name TEXT NOT NULL,
+  n    INT  NOT NULL,
+  PRIMARY KEY (day, name)
+);
+
+-- 2026-12: long sends (announcements, broadcasts) survive restarts and resume where they stopped
+CREATE TABLE IF NOT EXISTS jobs (
+  id           BIGSERIAL PRIMARY KEY,
+  kind         TEXT NOT NULL,
+  payload      JSONB NOT NULL DEFAULT '{}'::jsonb,
+  cursor_id    BIGINT NOT NULL DEFAULT 0,
+  ok           INT NOT NULL DEFAULT 0,
+  fail         INT NOT NULL DEFAULT 0,
+  status       TEXT NOT NULL DEFAULT 'running',
+  report_to    BIGINT,
+  locked_until TIMESTAMPTZ,
+  created_at   TIMESTAMPTZ NOT NULL DEFAULT now()
+);
