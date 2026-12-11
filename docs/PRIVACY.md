@@ -1,6 +1,6 @@
 # سياسة الخصوصية · الخيميائي للفلك
 
-**آخر تحديث: 4 كانون الأول 2026**
+**آخر تحديث: 11 كانون الأول 2026**
 
 هالسياسة بتشرح شو البيانات اللي بيجمعها بوت **الخيميائي للفلك** (@TheAlchemistAstroBot) وتطبيقه المصغّر داخل تلغرام، وليش، ولمين بتوصل، وكيف بتقدر تمسحها. المشغّل: «الخيميائي» (The Alchemist)، والتواصل معنا بيكون من خلال البوت نفسه.
 
@@ -81,11 +81,21 @@
 - إذا بعتت بيانات ولادتك، منستعملها للقراءة بس.
 - الشروط الكاملة: [شروط الخدمة](/terms).
 
+## 12. لعبة «شوف توافقك مع حدا»
+
+- **رسالة الدعوة** فيها اسمك الأول بتلغرام ونوع التوافق، وبتوصل لكل حدا بتبعتله ياها أو لكل أعضاء الغروب اللي بتحطها فيه.
+- **شو منحفظ عن الدعوة**: نوع التوافق، الخارطة اللي اخترتها، ووقت انتهاء الدعوة (7 أيام لدعوة شخص، و3 أيام لدعوة غروب). إذا كانت الدعوة لغروب، منحفظ كمان معرّف الغروب واسمه.
+- **شو منحفظ عن النتيجة**: لما حدا يقبل، بيختار وحدة من خرائطه أو بيضيف خارطة، ومنحفظ مين الطرفين، والخارطتين المستعملتين، ونسبة التوافق وتفاصيلها، والاسمين الأولين بتلغرام.
+- **بطاقة النتيجة** فيها الاسمين الأولين بتلغرام (مو اسم الخارطة)، ونوع التوافق والنسبة، وبتنبعت للطرفين. بدعوة الغروب، بطاقة كل عضو بيشارك بتنبعت كمان للغروب، وبيشوفها كل أعضاؤه.
+- **ما حدا بيوصله تاريخ أو وقت أو مكان ولادة التاني.** تقرير التوافق الكامل (PDF) بينبعت للطرفين بس وما بينبعت لأي غروب، وفيه تحليل الخارطتين (مواقع الكواكب والبيوت) بدون تاريخ أو وقت أو مكان الولادة.
+- **إذا رفضت الدعوة**، صاحبها بيوصله إنك فضّلت ما تشارك، مع اسمك الأول.
+- **المسح**: الدعوات والنتايج بتضل محفوظة لحد ما تمسح بياناتك. لما أي طرف يمسح بياناته، بتنمسح النتيجة من عندنا للطرفين، ومتل باقي البيانات ممكن تضل بنسخة احتياطية لحد 30 يوم. البطاقات والتقارير اللي وصلت قبل المسح بتضل بمحادثات تلغرام عند الطرف التاني وبالغروب، وما منمسحها من هناك.
+
 ---
 
 # Privacy Policy · The Alchemist Astro
 
-**Last updated: 4 December 2026**
+**Last updated: 11 December 2026**
 
 This policy explains what data **The Alchemist Astro** bot (@TheAlchemistAstroBot) and its Telegram Mini App collect, why, who receives it, and how to delete it. Operator: “The Alchemist”; you can reach us through the bot itself.
 
@@ -165,3 +175,13 @@ If we change this policy we update the date above, and we notify you through the
 - The bot does not store message contents, only who is chatting with whom; that routing is deleted when you delete your data.
 - Birth details you send are used for the reading only.
 - Full terms: [Terms of Service](/terms).
+
+## 12. The “See your match with someone” game
+
+- **The invite message** shows your Telegram first name and the kind of match, and reaches everyone you send it to, or every member of the group you post it in.
+- **What we keep about an invite**: the kind of match, the chart you picked, and when the invite expires (7 days for a person, 3 days for a group). For a group invite we also keep the group's ID and title.
+- **What we keep about a result**: when someone accepts, they pick one of their charts or add one, and we keep who the two people are, the two charts used, the score and its breakdown, and both Telegram first names.
+- **The result card** shows both Telegram first names (not chart labels), the kind of match and the score, and is sent to both people. In a group game, each member's card is also posted in the group, where all its members can see it.
+- **Neither person ever receives the other's birth date, time or place.** The full compatibility report (PDF) goes only to the two people, never to a group, and contains an analysis of both charts (planet and house positions) without birth date, time or place.
+- **If you decline an invite**, the person who sent it is told that you preferred not to take part, with your first name.
+- **Deleting**: invites and results are kept until you delete your data. When either person deletes their data, the result is deleted from our side for both, and like all other data it can survive in a backup for up to 30 days. Cards and reports already delivered stay in the other person's Telegram chat and in the group; we don't remove them from there.
