@@ -58,6 +58,9 @@ async def erase(uid: int) -> dict:
         for t in ("feedback", "events", "ad_events", "ad_tickets", "report_log", "notices"):
             await c.execute(f"DELETE FROM {t} WHERE user_id=$1", uid)
         await c.execute("UPDATE broadcast_chats SET added_by=NULL WHERE added_by=$1", uid)
+        # declined game invites leave kv keys match_no:<token>:<uid> (app/match.py decline)
+        await c.execute("DELETE FROM kv WHERE split_part(key, ':', 1)='match_no' AND split_part(key, ':', 3)=$1",
+                        str(uid))
         # profiles, daily_prefs, subscriptions, referrals, founders go with the user (ON DELETE CASCADE)
         await c.execute("DELETE FROM users WHERE id=$1", uid)
     await db.event(None, "data_erased")

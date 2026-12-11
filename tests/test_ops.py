@@ -400,6 +400,9 @@ def test_match_decline_tells_inviter_once():
         assert await match.decline(b, token, 902, "Sam")
         assert await match.decline(b, token, 902, "Sam")
         assert [c for c, *_ in b.sent] == [901]
+        from app import privacy
+        await privacy.erase(902)                       # deleting their data removes the decline record
+        assert not await db.kv_get(f"match_no:{token}:902")
         await db.close()
     run(go())
 
