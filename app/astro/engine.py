@@ -211,6 +211,16 @@ def relocated(b: BirthInput, lat: float, lng: float) -> dict:
     return {"asc": _pt(w.ascendant, False), "mc": _pt(w.medium_coeli, False), "points": pts}
 
 
+def relocated_chart(b: BirthInput, lat: float, lng: float, city: str = "-", country: str = "-") -> dict:
+    """The full western chart relocated to another place (same moment, new angles and houses), with the
+    subject the wheel drawer needs (render.western_wheel_svg reads chart["_subjects"]["western_data"])."""
+    w = _subject(replace(b, lat=lat, lng=lng, city=city or "-", country=country or "-"), False, b.hour, b.minute)
+    pts = {k: _pt(getattr(w, k), True) for k in WESTERN_POINTS if getattr(w, k, None) is not None}
+    return {"asc": _pt(w.ascendant, False), "mc": _pt(w.medium_coeli, False), "points": pts,
+            "houses": [round(getattr(w, f"{n.lower()}_house").abs_pos, 4) for n in _HOUSE_NUM],
+            "_subjects": {"western_data": ChartDataFactory.create_natal_chart_data(w)}}
+
+
 def _day_range_warnings(b: BirthInput) -> list[str]:
     """When birth time is unknown, flag Moon sign / nakshatra changes during that day."""
     out = []

@@ -10,7 +10,8 @@ interp.acg (category acg_line, k1 planet, k2 angle). Without them the screens st
 from __future__ import annotations
 
 import logging
-from datetime import datetime, timezone
+import re
+from datetime import datetime, timedelta, timezone
 from functools import lru_cache
 from html import escape, unescape
 from zoneinfo import ZoneInfo
@@ -24,9 +25,9 @@ from pydantic import BaseModel, Field
 from . import db, heavy, interp
 from .api import _lang, _profile_birth, current_user
 from .astro import acg, acgmap, ephem, geo
-from .astro.engine import relocated
+from .astro.engine import relocated_chart
 from .astro.names import PLANETS, SIGN_KEYS, SIGNS
-from .astro.render import svg_to_png
+from .astro.render import svg_to_png, western_wheel_svg
 from .config import settings
 from .ratelimit import check
 
@@ -44,11 +45,12 @@ THEME_NAMES = {"ar": {"overall": "بشكل عام", "love": "للحب", "career"
 # ───────────── who may see it ─────────────
 
 async def is_public() -> bool:
-    return await db.kv_get(FLAG, "") == "1"
+    """On for every Premium member unless an admin switched it off from the dashboard (12 Dec 2026, Ali)."""
+    return await db.kv_get(FLAG, "") != "0"
 
 
 async def set_public(on: bool) -> None:
-    await db.kv_set(FLAG, "1" if on else "")
+    await db.kv_set(FLAG, "1" if on else "0")
 
 
 async def access(uid: int) -> tuple[dict | None, str | None]:
@@ -137,35 +139,101 @@ def _line_row(planet: str, angle: str, km: float, lang: str, with_text: bool = T
 # ───────────── readings ─────────────
 
 def city_reading(p: dict, city: dict, lang: str) -> dict:
-    """What changes for «خارطتي» in one city: the lines within reach, and the chart relocated there."""
+    """The planet lines within reach of one city. The relocated chart is its own reading (relocated_reading)."""
     eq, gst = sky(p)
     near = [_line_row(r["planet"], r["angle"], r["km"], lang) for r in acg.near(city["lat"], city["lng"], eq, gst)]
     out = {"city": {"id": city["id"], "name": city["ar"] if _L(lang) == "ar" and city.get("ar") else city["name"],
                     "cc": city.get("cc", ""), "lat": city["lat"], "lng": city["lng"]},
-           "near": near, "relocated": None}
-    if abs(city["lat"]) >= 66.0:      # houses aren't defined past the polar circles
-        return out
-    b = _profile_birth(p)
-    try:
-        home, there = relocated(b, b.lat, b.lng), relocated(b, city["lat"], city["lng"])
-    except Exception as e:            # an odd place the house system can't handle: lines only
-        log.info("relocation failed: %s", e)
-        return out
-    L = _L(lang)
-    asc = there["asc"]["sign"]
-    moved = []
-    for k in ("sun", "moon", "mercury", "venus", "mars", "jupiter", "saturn"):
-        a, z = home["points"].get(k), there["points"].get(k)
-        if a and z and a["house"] and z["house"] and a["house"] != z["house"]:
-            moved.append({"planet": k, "name": PLANETS[k][1 if L == "ar" else 2], "from": a["house"], "to": z["house"],
-                          "text": _entry(interp.get("western", "planet_in_house", k, z["house"]), lang)})
-    out["relocated"] = {
-        "asc": {"sign": asc, "name": SIGNS[L][asc], "home": home["asc"]["sign"],
-                "text": _entry(interp.get("western", "ascendant_in_sign", SIGN_KEYS[asc]), lang)},
-        "mc": {"sign": there["mc"]["sign"], "name": SIGNS[L][there["mc"]["sign"]], "home": home["mc"]["sign"]},
-        "moved": moved,
-    }
+           "near": near}
+    out["polar"] = abs(city["lat"]) >= POLAR     # no houses there, so no relocated chart
     return out
+
+
+# ───────────── the relocated chart (15 different cities per 30 days) ─────────────
+
+RELOC_LIMIT, RELOC_DAYS = 15, 30
+POLAR = 66.0
+BOTH_CHARTS = {
+    "ar": ("خارطة ولادتك ما بتتغير: نفس الكواكب بنفس الأبراج، وبتضل معك وين ما رحت، وهي الأساس لشخصيتك. "
+           "لما تعيش بمدينة تانية أو تقضي فيها وقت طويل، الطالع ووسط السماء والبيوت بيتغيروا حسب المكان الجديد، "
+           "فبتصير تحت تأثير الخارطتين سوا: الأصلية بتضل جذرك، والمنقولة بتحدد أي مجالات من حياتك بتنشط أكتر هون. "
+           "وكل ما طوّلت بالمكان، كل ما صار تأثير المنقولة أوضح."),
+    "en": ("Your birth chart never changes: the same planets in the same signs go with you wherever you are, and it "
+           "stays the foundation of who you are. When you live in another city or spend a long time there, the "
+           "Ascendant, Midheaven and houses shift to the new place, so you live under both charts together: the birth "
+           "chart remains your root, and the relocated chart shows which areas of life come alive there. The longer "
+           "you stay, the clearer the relocated chart's influence becomes."),
+}
+
+
+class RelocLimit(Exception):
+    def __init__(self, next_at: str):
+        super().__init__(next_at)
+        self.next_at = next_at
+
+
+def _ckey(cc: str, city_id: int) -> str:
+    return f"{cc.upper()}:{int(city_id)}"
+
+
+async def reloc_quota(uid: int, conn=None) -> dict:
+    """{limit, left, next_at, exempt, window_days, opened: ["CC:id", ...]}: a city opened again within
+    the window is free; a new city takes one of the 15."""
+    c = conn or db.pool()
+    rows = await c.fetch(
+        "SELECT cc, city_id, min(at) AS first_at FROM relocations WHERE user_id=$1 "
+        "AND at > now() - make_interval(days => $2) GROUP BY cc, city_id ORDER BY 3", uid, RELOC_DAYS)
+    exempt = uid in settings.admin_ids
+    used = len(rows)
+    next_at = None
+    if used >= RELOC_LIMIT and not exempt:
+        next_at = (rows[used - RELOC_LIMIT]["first_at"] + timedelta(days=RELOC_DAYS)).isoformat()
+    return {"limit": RELOC_LIMIT, "window_days": RELOC_DAYS, "left": max(0, RELOC_LIMIT - used),
+            "next_at": next_at, "exempt": exempt, "opened": [_ckey(r["cc"], r["city_id"]) for r in rows]}
+
+
+async def reloc_take(uid: int, cc: str, city_id: int) -> dict:
+    """Count this city against the quota (once per window); raises RelocLimit when none are left."""
+    async with db.pool().acquire() as c:
+        async with c.transaction():
+            await c.execute("SELECT pg_advisory_xact_lock(7103, $1)", uid % 2_000_000_000)
+            q = await reloc_quota(uid, c)
+            if _ckey(cc, city_id) in q["opened"]:
+                return q
+            if q["left"] <= 0 and not q["exempt"]:
+                raise RelocLimit(q["next_at"] or "")
+            await c.execute("INSERT INTO relocations(user_id, cc, city_id) VALUES($1,$2,$3)", uid, cc.upper(), int(city_id))
+            return await reloc_quota(uid, c)
+
+
+def relocated_reading(p: dict, city: dict, lang: str, theme: str = "dark") -> dict:
+    """«خارطتي» cast for another city: the wheel, the new Ascendant and Midheaven, and where each planet's
+    house moves, with the natal texts for the new placements and the "both charts together" note."""
+    L = _L(lang)
+    b = _profile_birth(p)
+    name = city["ar"] if L == "ar" and city.get("ar") else city["name"]
+    home = relocated_chart(b, b.lat, b.lng)
+    there = relocated_chart(b, city["lat"], city["lng"], name, city.get("cc", ""))
+    wheel = re.sub(r"^\s*<\?xml[^>]*>\s*", "", western_wheel_svg(there, theme))
+    planets = []
+    for k in ephem.ACG_PLANETS:
+        a, z = home["points"].get(k), there["points"].get(k)
+        if not (a and z and z["house"]):
+            continue
+        planets.append({"planet": k, "name": PLANETS[k][1 if L == "ar" else 2], "sign": z["sign"],
+                        "sign_name": SIGNS[L][z["sign"]], "from": a["house"], "to": z["house"],
+                        "moved": a["house"] != z["house"],
+                        "text": _entry(interp.get("western", "planet_in_house", k, z["house"]), lang)})
+    asc, mc = there["asc"]["sign"], there["mc"]["sign"]
+    return {
+        "city": {"id": city["id"], "name": name, "cc": city.get("cc", ""), "lat": city["lat"], "lng": city["lng"]},
+        "both": BOTH_CHARTS[L],
+        "wheel": wheel,
+        "asc": {"sign": asc, "name": SIGNS[L][asc], "home": home["asc"]["sign"], "home_name": SIGNS[L][home["asc"]["sign"]],
+                "text": _entry(interp.get("western", "ascendant_in_sign", SIGN_KEYS[asc]), lang)},
+        "mc": {"sign": mc, "name": SIGNS[L][mc], "home": home["mc"]["sign"], "home_name": SIGNS[L][home["mc"]["sign"]]},
+        "planets": planets,
+    }
 
 
 def best(p: dict, theme: str, lang: str, n: int = 10) -> list[dict]:
@@ -198,7 +266,7 @@ async def overview(lang: str | None = None, user: dict = Depends(current_user)):
     check(user["id"], "view")
     ln = lines_for(p)
     out.update({"name": p["name"], "home": {"lat": p["lat"], "lng": p["lng"], "city": p["city"]},
-                "lines": acgmap.line_paths(ln)})
+                "lines": acgmap.line_paths(ln), "reloc": await reloc_quota(user["id"])})
     return out
 
 
@@ -218,6 +286,29 @@ async def city(country: str, city_id: int, lang: str | None = None, user: dict =
     c = _find_city(country, city_id)
     out = await heavy.run(city_reading, p, c, _lang(lang, user))
     await db.event(user["id"], "places_city")
+    return out
+
+
+@router.get("/relocated")
+async def relocated(country: str, city_id: int, lang: str | None = None, theme: str = "dark",
+                    user: dict = Depends(current_user)):
+    """The relocated chart for one city. A new city takes one of 15 per 30 days; reopening one is free.
+    The quota is checked before the work and taken after it, so a failure costs nothing."""
+    uid = user["id"]
+    p = await _need(uid)
+    check(uid, "view")
+    c = _find_city(country, city_id)
+    if abs(c["lat"]) >= POLAR:
+        raise HTTPException(422, "places:polar")
+    q = await reloc_quota(uid)
+    if _ckey(c["cc"], city_id) not in q["opened"] and q["left"] <= 0 and not q["exempt"]:
+        raise HTTPException(429, f"reloc_limit:{q['next_at'] or ''}")
+    out = await heavy.run(relocated_reading, p, c, _lang(lang, user), "light" if theme == "light" else "dark")
+    try:
+        out["quota"] = await reloc_take(uid, c["cc"], city_id)
+    except RelocLimit as e:          # two cities opened at the same moment with one left
+        raise HTTPException(429, f"reloc_limit:{e.next_at}")
+    await db.event(uid, "places_reloc")
     return out
 
 

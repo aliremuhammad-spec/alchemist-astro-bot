@@ -71,6 +71,8 @@ async def roll_up_events(keep_days: int = 90) -> int:
         r = await c.execute("DELETE FROM events WHERE created_at < now() - make_interval(days => $1)", keep_days)
         # «خارطتي» change log: only the last 30 days matter (app/mainchart.py)
         await c.execute("DELETE FROM main_changes WHERE at < now() - interval '60 days'")
+        # relocated-chart log: only the last 30 days matter (app/places.py)
+        await c.execute("DELETE FROM relocations WHERE at < now() - interval '60 days'")
     return int(r.split()[-1])
 
 

@@ -66,7 +66,7 @@
       ch_why_h: "شو بتستفيد؟", ch_why: ["محتوى يومي جاهز ومجاني بينشر لحاله بالوقت واللغة اللي بتختارها", "الأوقات بالمنشور محوّلة لتوقيت جمهورك", "منشور ثابت كل يوم بيحافظ على تفاعل قناتك", "💰 عمولة 20% من النجوم اللي بيدفعها كل متابع بيدخل من رابطك، لمدة 3 شهور، وتلغرام بيحوّلها لرصيدك مباشرة"],
       ch_aff_h: "كيف تاخد عمولة 20%؟", ch_aff_steps: ["افتح بروفايل البوت بتلغرام ← «برنامج الإحالة» (أو الإعدادات ← نجومي ← اربح نجوم)", "انضم بقناتك وانسخ رابط الإحالة", "الصقه هون بإعدادات القناة، وكل منشور يومي بيحمل رابطك"],
       ch_ref: "رابط الإحالة تبعك (t.me/…?start=_tgr_…)", ch_ref_bad: "الرابط لازم يكون رابط إحالة البوت من تلغرام",
-      prem_contact: "💬 تواصل مع الإدارة", prem_or_invite: "أو اربح أيام مميز مجاناً: كل صديق نشط = 3 أيام", interp_h: "قاعدة التفسيرات", interp_n: "مدخلات محمّلة", interp_up: "رفع ملف قاعدة (تفسيرات أو توافق أو خرائط فلكية: .sqlite أو .json أو .json.gz)، البوت بيتعرّف عليها لحاله", compat_db: "قاعدة التوافق", acg_db: "قاعدة الخرائط الفلكية", acg_on: "شغّل «أفضل أماكنك» لكل المميزين (قبلها بتشوفها الإدارة بس)", interp_ok: "تم الاستيراد: {n} مدخل", send: "ابعتها عالمحادثة", sent: "بعتنا الخارطة عالمحادثة مع البوت",
+      prem_contact: "💬 تواصل مع الإدارة", prem_or_invite: "أو اربح أيام مميز مجاناً: كل صديق نشط = 3 أيام", interp_h: "قاعدة التفسيرات", interp_n: "مدخلات محمّلة", interp_up: "رفع ملف قاعدة (تفسيرات أو توافق أو خرائط فلكية: .sqlite أو .json أو .json.gz)، البوت بيتعرّف عليها لحاله", compat_db: "قاعدة التوافق", acg_db: "قاعدة الخرائط الفلكية", acg_on: "«أفضل أماكنك» شغّالة لكل المميزين (شيل الإشارة لتخفيها عنهم)", interp_ok: "تم الاستيراد: {n} مدخل", send: "ابعتها عالمحادثة", sent: "بعتنا الخارطة عالمحادثة مع البوت",
       share: "شارك", del: "حذف", deleted: "انحذفت الخارطة",
       delc_h: "حذف الخارطة", delc_body: "رح تنحذف خارطة «{n}» نهائياً من خرائطك.", delc_main: "هي «خارطتي»، فبعد الحذف بتصير أقدم خارطة باقية هي خارطتك وبرجك اليومي بيتبعها. وهاد بينحسب من التغييرين المسموحين كل شهر.",
       delc_main0: "وبما إنك غيّرت «خارطتي» مرتين هالشهر، ما رح يكون عندك «خارطتي» لحتى {d}.",
@@ -78,7 +78,7 @@
       pl_no_texts: "تفسيرات الخطوط لسا عم تنجهّز، هلق بتشوف أسماء الخطوط بس.",
       pl_best_h: "أفضل المدن إلك", pl_th_overall: "عام", pl_th_love: "حب", pl_th_career: "شغل", pl_th_home: "بيت",
       pl_best_none: "ما في مدينة كبيرة قريبة من خط مفيد لهالموضوع. جرّب موضوع تاني أو اقرا مدينة بعينها.",
-      pl_city_h: "اقرا أي مدينة", pl_city_sub: "اختار مدينة لتشوف الخطوط اللي بتوصلها وكيف بتتغير خارطتك إذا عشت فيها.",
+      pl_city_h: "اقرا أي مدينة", pl_city_sub: "اختار مدينة لتشوف الخطوط اللي بتوصلها، وخارطتك المنقولة إذا عشت فيها.",
       pl_send: "ابعت الخريطة لمحادثتي", pl_sent: "بعتنا الخريطة عالمحادثة مع البوت", pl_share: "شارك", pl_share_city: "✈️ شارك هالمدينة مع صديق", km: "كم",
       pl_a_asc: "الطالع", pl_a_dsc: "الغارب", pl_a_mc: "وسط السماء", pl_a_ic: "قاع السماء",
       pl_a_note_asc: "خط الطالع: هون طاقة الكوكب بتبيّن عليك وعلى حضورك وطريقة تعامل الناس معك.",
@@ -86,11 +86,11 @@
       pl_a_note_mc: "خط وسط السماء: هون الكوكب بيأثر عالشغل والسمعة والطموح.",
       pl_a_note_ic: "خط قاع السماء: هون الكوكب بيأثر عالبيت والعيلة والإحساس بالانتماء.",
       pl_near_h: "الخطوط اللي بتوصل لهون", pl_near_none: "ما في خط كوكب قريب من هالمدينة (أبعد من 800 كم)، فتأثيرها هادي ومحايد.",
-      pl_away: "على بعد {n} كم", pl_reloc_h: "خارطتك إذا عشت هون",
-      pl_reloc_asc: "طالعك بيصير {s} (بمكان ولادتك {h}).", pl_reloc_mc: "وسط السماء بيصير {s}.",
-      pl_moved: "بينتقل من البيت {a} للبيت {b}", pl_moved_none: "الكواكب الشخصية بتضل بنفس بيوتها تقريباً.",
+      pl_away: "على بعد {n} كم", pl_reloc_h: "خارطتك المنقولة لهالمدينة", pl_reloc_sub: "شوف كيف بيتغير طالعك وبيوت كواكبك إذا عشت هون، مع شرح لكل تغيير.", pl_reloc_btn: "🧭 شوف خارطتي المنقولة (باقيلك {n} من {m})", pl_reloc_open: "🧭 شوف خارطتي المنقولة", pl_reloc_ask_h: "خارطة منقولة جديدة", pl_reloc_ask: "رح نحسب «خارطتي» لمدينة {c}. فيك تشوف الخارطة المنقولة لـ{m} مدينة مختلفة كل 30 يوم، وإذا رجعت لنفس المدينة ما بتنحسب مرة تانية.", pl_reloc_left: "باقيلك {n} مدن هالفترة.", pl_reloc_last: "هاي آخر مدينة إلك هالفترة.", pl_reloc_yes: "احسبها", pl_reloc_lim_h: "خلصت المدن لهالفترة", pl_reloc_lim: "شفت الخارطة المنقولة لـ{m} مدينة خلال آخر 30 يوم. فيك تفتح أي وحدة منهم من جديد، ومدينة جديدة بتصير متاحة بـ{d}.", pl_both_h: "🌗 الخارطتين سوا", pl_reloc_moved_h: "الكواكب اللي بتغيّر بيتها", pl_reloc_same: "بيضلوا بنفس البيت", pl_reloc_quota: "باقيلك {n} من {m} مدن جديدة خلال الـ30 يوم.",
+      pl_reloc_asc: "طالعك بيصير {s} (بمكان ولادتك {h}).", pl_reloc_mc: "وسط السماء بيصير {s} (بمكان ولادتك {h}).",
+      pl_moved: "بينتقل من البيت {a} للبيت {b}", pl_moved_none: "كل الكواكب بتضل بنفس بيوتها هون.",
       pl_reloc_none: "هالمدينة قريبة من القطب، والبيوت ما بتنحسب هونيك.",
-      pl_entry: "🌍 خريطة أماكنك: وين بالعالم إلك أفضل حظ؟", pl_perk_b: "🌍 خريطة الأماكن وأفضل المدن", pl_perk_s: "خطوط كواكب «خارطتي» عالعالم، قراءة لأي مدينة، وأفضل المدن للحب والشغل والبيت، مع مشاركة مع الأصدقاء",
+      pl_entry: "🌍 خريطة أماكنك: وين بالعالم إلك أفضل حظ؟", pl_perk_b: "🌍 خريطة الأماكن وأفضل المدن", pl_perk_s: "خطوط كواكب «خارطتي» عالعالم، قراءة لأي مدينة، خارطتك المنقولة لـ15 مدينة بالشهر، وأفضل المدن للحب والشغل والبيت، مع مشاركة مع الأصدقاء",
       mc_h: "تغيير «خارطتي»", mc_body: "بتقدر تغيّر «خارطتي» مرتين بس كل شهر (30 يوم)، لأن برجك اليومي والعبورات والمزايا الشخصية بتنحسب على أساسها. خليها لخارطتك إنت.",
       mc_left2: "باقيلك تغييرين هالشهر.", mc_left1: "هاد آخر تغيير إلك هالشهر.", mc_ok: "أكّد التغيير", mc_admin: "إنت أدمن، فما في حد عليك.",
       mc_limit_h: "خلصت تغييرات هالشهر", mc_limit: "غيّرت «خارطتي» مرتين خلال آخر 30 يوم. بتقدر تغيّرها مرة تانية من {d}.", mc_okay: "تمام",
@@ -234,7 +234,7 @@
       ch_why_h: "What you get", ch_why: ["Free daily content posted automatically at your time and language", "Times in posts are converted to your audience's zone", "A steady daily post keeps your channel engaged", "💰 20% of the Stars spent by everyone who joins through your link, for 3 months, paid by Telegram to your balance"],
       ch_aff_h: "How to earn the 20%", ch_aff_steps: ["Open the bot's profile in Telegram → Affiliate program (or Settings → My Stars → Earn Stars)", "Join with your channel and copy the referral link", "Paste it here in the channel settings so every daily post carries it"],
       ch_ref: "Your referral link (t.me/…?start=_tgr_…)", ch_ref_bad: "Use the bot's Telegram referral link",
-      prem_contact: "💬 Contact the team", prem_or_invite: "Or earn Premium days for free: each active friend = 3 days", interp_h: "Interpretation database", interp_n: "entries loaded", interp_up: "Upload a database (interpretations, compatibility or astrocartography: .sqlite, .json or .json.gz); detected automatically", compat_db: "Compatibility database", acg_db: "Astrocartography database", acg_on: "Turn on «Your best places» for all Premium users (until then only admins see it)", interp_ok: "Imported: {n} entries", send: "Send to chat", sent: "Chart sent to your chat with the bot",
+      prem_contact: "💬 Contact the team", prem_or_invite: "Or earn Premium days for free: each active friend = 3 days", interp_h: "Interpretation database", interp_n: "entries loaded", interp_up: "Upload a database (interpretations, compatibility or astrocartography: .sqlite, .json or .json.gz); detected automatically", compat_db: "Compatibility database", acg_db: "Astrocartography database", acg_on: "«Your best places» is on for all Premium users (untick to hide it from them)", interp_ok: "Imported: {n} entries", send: "Send to chat", sent: "Chart sent to your chat with the bot",
       share: "Share", del: "Delete", deleted: "Chart deleted",
       delc_h: "Delete chart", delc_body: "The chart “{n}” will be permanently removed from your charts.", delc_main: "This is “My chart”; after deleting, your oldest remaining chart becomes your chart and your daily horoscope follows it. That counts as one of your two changes this month.",
       delc_main0: "You’ve already changed “My chart” twice this month, so you won’t have one until {d}.",
@@ -246,7 +246,7 @@
       pl_no_texts: "The line interpretations are still being prepared; for now you see the line names only.",
       pl_best_h: "Your best cities", pl_th_overall: "Overall", pl_th_love: "Love", pl_th_career: "Career", pl_th_home: "Home",
       pl_best_none: "No big city sits near a helpful line for this theme. Try another theme or read a city of your choice.",
-      pl_city_h: "Read any city", pl_city_sub: "Pick a city to see the lines that reach it and how your chart changes if you live there.",
+      pl_city_h: "Read any city", pl_city_sub: "Pick a city to see the lines that reach it, and your relocated chart if you lived there.",
       pl_send: "Send the map to my chat", pl_sent: "Map sent to your chat with the bot", pl_share: "Share", pl_share_city: "✈️ Share this city with a friend", km: "km",
       pl_a_asc: "Rising", pl_a_dsc: "Setting", pl_a_mc: "Midheaven", pl_a_ic: "Lower heaven",
       pl_a_note_asc: "Rising line: here the planet shows in you, your presence and how people meet you.",
@@ -254,11 +254,11 @@
       pl_a_note_mc: "Midheaven line: here the planet colours your career, reputation and ambitions.",
       pl_a_note_ic: "Lower-heaven line: here the planet colours home, family and belonging.",
       pl_near_h: "Lines that reach this city", pl_near_none: "No planet line comes near this city (over 800 km away), so its influence is calm and neutral.",
-      pl_away: "{n} km away", pl_reloc_h: "Your chart if you lived here",
-      pl_reloc_asc: "Your ascendant becomes {s} (at birth: {h}).", pl_reloc_mc: "Your midheaven becomes {s}.",
-      pl_moved: "moves from house {a} to house {b}", pl_moved_none: "Your personal planets stay in about the same houses.",
+      pl_away: "{n} km away", pl_reloc_h: "Your relocated chart for this city", pl_reloc_sub: "See how your Ascendant and your planets' houses change if you live here, with what each change means.", pl_reloc_btn: "🧭 See my relocated chart ({n} of {m} left)", pl_reloc_open: "🧭 See my relocated chart", pl_reloc_ask_h: "A new relocated chart", pl_reloc_ask: "We'll cast “My chart” for {c}. You can see relocated charts for {m} different cities every 30 days; opening the same city again doesn't count twice.", pl_reloc_left: "You have {n} cities left for now.", pl_reloc_last: "This is your last city for now.", pl_reloc_yes: "Cast it", pl_reloc_lim_h: "No new cities left for now", pl_reloc_lim: "You've opened relocated charts for {m} cities in the last 30 days. You can reopen any of them, and a new city becomes available on {d}.", pl_both_h: "🌗 Both charts together", pl_reloc_moved_h: "Planets that change house", pl_reloc_same: "Stay in the same house", pl_reloc_quota: "{n} of {m} new cities left in this 30-day window.",
+      pl_reloc_asc: "Your ascendant becomes {s} (at birth: {h}).", pl_reloc_mc: "Your midheaven becomes {s} (at birth: {h}).",
+      pl_moved: "moves from house {a} to house {b}", pl_moved_none: "Every planet stays in the same house here.",
       pl_reloc_none: "This city is close to the pole, where houses can't be worked out.",
-      pl_entry: "🌍 Your places map: where in the world are you luckiest?", pl_perk_b: "🌍 Places map and best cities", pl_perk_s: "The planet lines of “My chart” across the world, a reading for any city, and your best cities for love, career and home, to share with friends",
+      pl_entry: "🌍 Your places map: where in the world are you luckiest?", pl_perk_b: "🌍 Places map and best cities", pl_perk_s: "The planet lines of “My chart” across the world, a reading for any city, your relocated chart for 15 cities a month, and your best cities for love, career and home, to share with friends",
       mc_h: "Change “My chart”", mc_body: "You can change “My chart” only twice a month (30 days), because your daily horoscope, transits and personal features are worked out from it. Keep it for your own chart.",
       mc_left2: "You have 2 changes left this month.", mc_left1: "This is your last change this month.", mc_ok: "Confirm change", mc_admin: "You’re an admin, so there’s no limit for you.",
       mc_limit_h: "No changes left this month", mc_limit: "You’ve changed “My chart” twice in the last 30 days. You can change it again from {d}.", mc_okay: "OK",
@@ -1563,6 +1563,55 @@
     } catch (e) { toast(T("err") + e.message); }
   }
 
+  const plRQ = () => (S.plData && S.plData.reloc) || { limit: 15, left: 15, opened: [], exempt: false, window_days: 30 };
+  const plSeen = (c) => plRQ().opened.includes(`${String(c.cc).toUpperCase()}:${c.id}`);
+  function plRelocLabel(c) {
+    const q = plRQ();
+    if (q.exempt || plSeen(c)) return T("pl_reloc_open");
+    return T("pl_reloc_btn").replace("{n}", q.left).replace("{m}", q.limit);
+  }
+  function plRelocLimit(iso) {
+    sheet(`<h3>${T("pl_reloc_lim_h")}</h3><p class="small">${T("pl_reloc_lim").replace("{m}", plRQ().limit).replace("{d}", mainDay(iso || plRQ().next_at))}</p>
+      <button class="btn block" data-close>${T("mc_okay")}</button>`, (e, close) => { if (e.target.closest("[data-close]")) close(); });
+  }
+  function plRelocAsk(c) {
+    const q = plRQ();
+    if (q.exempt || plSeen(c)) return plRelocated(c);
+    if (q.left <= 0) return plRelocLimit(q.next_at);
+    sheet(`<h3>${T("pl_reloc_ask_h")}</h3><p class="small">${T("pl_reloc_ask").replace("{c}", esc(c.name)).replace("{m}", q.limit)}</p>
+      <p class="small warn">${T(q.left === 1 ? "pl_reloc_last" : "pl_reloc_left").replace("{n}", q.left)}</p>
+      <button class="btn block" data-go>${T("pl_reloc_yes")}</button>
+      <button class="btn ghost block" data-close>${T("cancel")}</button>`, (e, close) => {
+      if (e.target.closest("[data-close]")) return close();
+      if (e.target.closest("[data-go]")) { close(); plRelocated(c); }
+    });
+  }
+  async function plRelocated(c) {
+    const box = $("#pl-reloc-box"); if (!box) return;
+    const go = $("#pl-reloc-go"); if (go) go.disabled = true;
+    box.innerHTML = skeleton(4);
+    try {
+      const r = await api(`/api/places/relocated?country=${c.cc}&city_id=${c.id}&lang=${S.lang}&theme=${S.theme}`);
+      if (r.quota && S.plData) S.plData.reloc = r.quota;
+      if (go) { go.textContent = plRelocLabel(c); go.hidden = true; }
+      const tx = (t) => t && (t.summary || t.text) ? `<br><small class="muted">${esc(t.summary || t.text)}</small>` : "";
+      const moved = r.planets.filter((x) => x.moved), same = r.planets.filter((x) => !x.moved);
+      box.innerHTML = `<div class="pl-both mt8"><b>${T("pl_both_h")}</b><p class="small">${esc(r.both)}</p></div>
+        <div class="wheel">${r.wheel}</div>
+        <p class="small mt8">${T("pl_reloc_asc").replace("{s}", `${GLYPHS[r.asc.sign]} ${esc(r.asc.name)}`).replace("{h}", esc(r.asc.home_name))}${tx(r.asc.text)}</p>
+        <p class="small">${T("pl_reloc_mc").replace("{s}", `${GLYPHS[r.mc.sign]} ${esc(r.mc.name)}`).replace("{h}", esc(r.mc.home_name))}</p>
+        <h4>${T("pl_reloc_moved_h")}</h4>
+        ${moved.length ? `<ul class="pl-moved">${moved.map((m) => `<li><b>${PL[m.planet][0]} ${esc(m.name)}</b>: ${T("pl_moved").replace("{a}", m.from).replace("{b}", m.to)}${tx(m.text)}</li>`).join("")}</ul>`
+          : `<p class="small muted">${T("pl_moved_none")}</p>`}
+        ${same.length ? `<p class="small muted">${T("pl_reloc_same")}: ${same.map((m) => `${PL[m.planet][0]} ${esc(m.name)}`).join(S.lang === "ar" ? "، " : ", ")}</p>` : ""}
+        ${plRQ().exempt ? "" : `<p class="small muted">${T("pl_reloc_quota").replace("{n}", plRQ().left).replace("{m}", plRQ().limit)}</p>`}`;
+    } catch (e) {
+      if (go) go.disabled = false;
+      const m = /^reloc_limit:(.*)$/.exec(e.message);
+      if (m) { box.innerHTML = ""; return plRelocLimit(m[1]); }
+      box.innerHTML = `<p class="warn">${T("err")}${esc(e.message)}</p>`;
+    }
+  }
   async function plReading(cc, id) {
     const box = $("#pl-reading"); if (!box) return;
     box.innerHTML = skeleton(4); box.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -1574,18 +1623,14 @@
           ${l.text ? `${l.text.summary ? `<p><b>${esc(l.text.summary)}</b></p>` : ""}${l.text.text ? `<p class="small">${esc(l.text.text)}</p>` : ""}${l.text.advice ? `<p class="small warn">${esc(l.text.advice)}</p>` : ""}`
             : `<p class="small muted">${T("pl_a_note_" + l.angle)}</p>`}</details>`).join("")
         : `<p class="small muted">${T("pl_near_none")}</p>`;
-      const rl = r.relocated;
-      const reloc = rl ? `<h4>${T("pl_reloc_h")}</h4>
-          <p class="small">${T("pl_reloc_asc").replace("{s}", `${GLYPHS[rl.asc.sign]} ${esc(rl.asc.name)}`).replace("{h}", sn(rl.asc.home))}</p>
-          ${rl.asc.text && (rl.asc.text.summary || rl.asc.text.text) ? `<p class="small muted">${esc(rl.asc.text.summary || rl.asc.text.text)}</p>` : ""}
-          <p class="small">${T("pl_reloc_mc").replace("{s}", `${GLYPHS[rl.mc.sign]} ${esc(rl.mc.name)}`)}</p>
-          ${rl.moved.length ? `<ul class="pl-moved">${rl.moved.map((m) => `<li><b>${PL[m.planet][0]} ${esc(m.name)}</b>: ${T("pl_moved").replace("{a}", m.from).replace("{b}", m.to)}
-            ${m.text && (m.text.summary || m.text.text) ? `<br><small class="muted">${esc(m.text.summary || m.text.text)}</small>` : ""}</li>`).join("")}</ul>` : `<p class="small muted">${T("pl_moved_none")}</p>`}`
-        : `<p class="small muted">${T("pl_reloc_none")}</p>`;
+      const reloc = r.polar ? `<p class="small muted">${T("pl_reloc_none")}</p>`
+        : `<h4>${T("pl_reloc_h")}</h4><p class="small">${T("pl_reloc_sub")}</p>
+          <button class="btn small block mt8" id="pl-reloc-go">${plRelocLabel(r.city)}</button><div id="pl-reloc-box"></div>`;
       box.innerHTML = `<section class="card"><h3>📍 ${esc(r.city.name)} <small class="muted">${esc(countryName(r.city.cc))}</small></h3>
         <h4>${T("pl_near_h")}</h4>${near}${reloc}
         <button class="btn small ghost mt8" id="pl-share-city">${T("pl_share_city")}</button></section>`;
       $("#pl-share-city").onclick = () => plShare({ cc: r.city.cc, id: r.city.id });
+      const go = $("#pl-reloc-go"); if (go) go.onclick = () => { haptic(); plRelocAsk(r.city); };
     } catch (e) {
       box.innerHTML = `<p class="warn">${T("err")}${esc(e.message)}</p>`;
     }

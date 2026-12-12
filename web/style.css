@@ -460,3 +460,5 @@ html.light .btn.ghost.danger-text { color: var(--danger); }
 .pl-teaser { position: relative; overflow: hidden; border-radius: 12px; margin: 10px 0; }
 .pl-blur { filter: blur(3px) saturate(.9); opacity: .8; pointer-events: none; }
 .places-cta { margin-top: 10px; }
+.pl-both { background: var(--panel, rgba(226,184,102,.08)); border: 1px solid rgba(226,184,102,.35); border-radius: 12px; padding: 10px 12px; }
+.pl-both p { margin: 6px 0 0; }

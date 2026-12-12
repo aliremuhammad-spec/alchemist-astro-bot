@@ -177,6 +177,17 @@ UPDATE profiles SET is_main=TRUE WHERE id IN (
   SELECT min(id) FROM profiles GROUP BY user_id HAVING NOT bool_or(is_main))
   AND user_id NOT IN (SELECT user_id FROM main_changes WHERE at > now() - interval '30 days');
 
+-- 2026-12: relocated charts (astrocartography): at most 15 different cities per 30 days (app/places.py);
+-- one row per city the first time it is opened in the window; rows kept 60 days
+CREATE TABLE IF NOT EXISTS relocations (
+  id       BIGSERIAL PRIMARY KEY,
+  user_id  BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  cc       TEXT NOT NULL,
+  city_id  BIGINT NOT NULL,
+  at       TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS relocations_user ON relocations(user_id, at);
+
 -- English forecast files live in their own tables (same shape as the Arabic ones)
 CREATE TABLE IF NOT EXISTS content_daily_en (LIKE content_daily INCLUDING ALL);
 CREATE TABLE IF NOT EXISTS content_weekly_en (LIKE content_weekly INCLUDING ALL);

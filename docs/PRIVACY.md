@@ -93,7 +93,8 @@
 
 ## 13. «أفضل أماكنك» (الخرائط الفلكية)
 
-- **شو منستعمل**: تاريخ ووقت ومكان الولادة بـ«خارطتي» بس، لنحسب خطوط الكواكب على خريطة العالم وقراءة أي مدينة بتختارها. الحساب بيصير على خادمنا وما منحفظ نتيجته، وما منحفظ المدن اللي بتفتحها؛ منسجّل بس إنك استعملت الميزة، متل باقي سجل الاستخدام.
+- **شو منستعمل**: تاريخ ووقت ومكان الولادة بـ«خارطتي» بس، لنحسب خطوط الكواكب على خريطة العالم وقراءة أي مدينة بتختارها. الحساب بيصير على خادمنا وما منحفظ نتيجته، وما منحفظ المدن اللي بتقرا خطوطها؛ منسجّل بس إنك استعملت الميزة، متل باقي سجل الاستخدام.
+- **الخارطة المنقولة**: لما تفتح الخارطة المنقولة لمدينة، منحفظ أي مدينة كانت ووقتها، لأنه مسموح 15 مدينة مختلفة كل 30 يوم، ومنمسح هالسجل بعد 60 يوم أو لما تمسح بياناتك.
 - **«ابعتها عالمحادثة»** بتبعت صورة الخريطة وأفضل المدن لمحادثتك أنت مع البوت بس.
 - **مشاركة «أفضل مدينة إلي»**: أنت بتختار الشخص أو الغروب من تلغرام، والرسالة فيها اسم المدينة وجملة «أنا عرفت أفضل مدينة إلي، تسافر معي؟» وزر. ما فيها شي من خارطتك: لا تاريخ ولا وقت ولا مكان ولادة ولا خطوط كواكب. الرسالة بتطلع باسمك بتلغرام متل أي رسالة بتبعتها، وبيشوفها كل حدا بالمحادثة أو الغروب.
 - **الزر** فيه رابط للبوت مع رمز مربوط برقم حسابك بتلغرام، متل رابط الدعوة، لنعرف إنو الصديق وصل من عندك. إذا كان جديد، بتنحسب دعوة حسب قواعد الدعوات (القسم 1)، وما بيوصله أي شي عنك غير اللي بالرسالة.
@@ -195,7 +196,8 @@ If we change this policy we update the date above, and we notify you through the
 
 ## 13. “Your best places” (astrocartography)
 
-- **What we use**: only the birth date, time and place of “My chart”, to work out the planet lines on the world map and the reading for any city you pick. The calculation runs on our server and we don't store its result or the cities you open; we only log that you used the feature, like the rest of the usage history.
+- **What we use**: only the birth date, time and place of “My chart”, to work out the planet lines on the world map and the reading for any city you pick. The calculation runs on our server and we don't store its result or the cities whose lines you read; we only log that you used the feature, like the rest of the usage history.
+- **Relocated charts**: when you open the relocated chart for a city, we keep which city it was and when, because you can open 15 different cities per 30 days; that log is deleted after 60 days, or when you delete your data.
 - **“Send to chat”** sends the map image and the best cities only to your own chat with the bot.
 - **Sharing “my best city”**: you choose the person or group in Telegram. The message holds the city's name, the line “I found my best city. Will you travel with me?” and a button. It contains nothing from your chart: no birth date, time or place, and no planet lines. It is sent under your Telegram name like any message you send, and everyone in that chat or group can see it.
 - **The button** opens the bot with a code tied to your Telegram account number, like an invite link, so we know the friend came from you. If they are new, it counts as an invite under the invite rules (section 1), and they receive nothing about you beyond what is in the message.
