@@ -55,6 +55,9 @@ async def access(uid: int) -> tuple[dict | None, str | None]:
     """(«خارطتي» profile, None) when the user may use it, else (profile or None, reason).
     Reasons, in the order the user meets them: soon, premium, no_main, no_time."""
     admin = uid in settings.admin_ids
+    if not ephem.available():          # no ephemeris library in this image: keep the feature hidden
+        log.warning("places: no ephemeris library")
+        return None, "soon"
     if not admin and not await is_public():
         return None, "soon"
     p = await db.pool().fetchrow("SELECT * FROM profiles WHERE user_id=$1 AND is_main", uid)

@@ -1,7 +1,9 @@
 """Astrocartography: the planet lines sit where the sky says they should, and best cities behave."""
 from datetime import datetime, timezone
 
-import swisseph as swe
+import pytest
+
+swe = pytest.importorskip("swisseph")   # only for the independent horizon check
 
 from app.astro import acg, acgmap, ephem
 
