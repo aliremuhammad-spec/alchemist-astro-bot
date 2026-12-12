@@ -60,7 +60,13 @@ async def session(user: dict = Depends(current_user)):
         "meta": meta(),
         "match": await _match_on(user["id"]),
         "main_quota": await _main_quota(user["id"]),
+        "places_on": user["id"] in settings.admin_ids or await _places_public(),
     }
+
+
+async def _places_public() -> bool:
+    from . import places
+    return await places.is_public()
 
 
 async def _main_quota(uid: int) -> dict:

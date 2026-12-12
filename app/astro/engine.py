@@ -1,7 +1,7 @@
 """Chart computation: western (tropical, Placidus) and vedic (sidereal Lahiri, whole sign)."""
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
@@ -196,6 +196,19 @@ def compute(b: BirthInput) -> dict:
         "warnings": warnings,
         "_subjects": {"western": w, "vedic": v, "western_data": wdata},
     }
+
+
+def relocated(b: BirthInput, lat: float, lng: float) -> dict:
+    """Western chart for the same birth moment cast for another place (astrocartography's
+    relocated chart): the angles and houses move, the planets' signs stay. Needs a known birth time.
+    Same local clock and the same zone as the birth = the same moment."""
+    w = _subject(replace(b, lat=lat, lng=lng, city="-", country="-"), False, b.hour, b.minute)
+    pts = {}
+    for key in WESTERN_POINTS:
+        pt = getattr(w, key, None)
+        if pt is not None:
+            pts[key] = _pt(pt, True)
+    return {"asc": _pt(w.ascendant, False), "mc": _pt(w.medium_coeli, False), "points": pts}
 
 
 def _day_range_warnings(b: BirthInput) -> list[str]:

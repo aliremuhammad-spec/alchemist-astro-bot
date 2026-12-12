@@ -432,3 +432,31 @@ html.light .btn.ghost.danger-text { color: var(--danger); }
 .rp-sum b { font: 700 20px var(--display); display: block; }
 .rp-sum small { color: var(--fog); }
 .ctext { white-space: pre-wrap; font: 13px/1.6 var(--body, inherit); }
+
+/* places (astrocartography) */
+.pl-wrap { position: relative; margin-top: 8px; }
+.pl-map { display: block; width: 100%; height: auto; border-radius: 12px; touch-action: none; direction: ltr; }
+.pl-sea { fill: #0f1629; } html.light .pl-sea { fill: #eef2f7; }
+.pl-land { fill: #22305a; stroke: #33427a; stroke-width: .25; } html.light .pl-land { fill: #d9d1bf; stroke: #c2b89f; }
+.pl-map path[stroke] { fill: none; stroke-width: .8; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.pl-line { stroke-width: 1.6px !important; }
+.pl-hit { stroke: transparent; stroke-width: 14px !important; vector-effect: non-scaling-stroke; fill: none; cursor: pointer; }
+.pl-pin { fill: var(--brass); stroke: #0f1629; stroke-width: .5; } .pl-pin.city { fill: var(--verdigris); }
+.pl-zoom { position: absolute; inset-inline-end: 8px; bottom: 8px; display: flex; gap: 6px; }
+.pl-zoom .btn { min-width: 36px; background: color-mix(in srgb, var(--ink-2) 85%, transparent); }
+.pl-chip { border-color: color-mix(in srgb, var(--c) 55%, transparent); } .pl-chip span { color: var(--c); }
+.pl-legend .ln { display: inline-block; width: 16px; border-top: 2px solid currentColor; vertical-align: middle; margin-inline-start: 6px; }
+.pl-legend .ln.ic { border-top-style: dashed; } .pl-legend .ln.dsc { border-top-style: dotted; }
+.pl-themes { display: flex; width: 100%; } .pl-themes button { flex: 1; padding: 7px 6px; }
+.pl-best { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; counter-reset: pl; }
+.pl-best li { display: flex; gap: 8px; align-items: center; background: var(--ink-3); border-radius: var(--r-s); padding: 10px; counter-increment: pl; }
+.pl-best li::before { content: counter(pl); font-weight: 700; color: var(--brass); min-width: 16px; text-align: center; }
+.pl-city { flex: 1; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; padding: 0; }
+.pl-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.pl-tags .pill { border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); }
+.pl-near { border-top: 1px solid var(--line); padding: 8px 0; } .pl-near summary { cursor: pointer; }
+.pl-near .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-inline-end: 6px; }
+.pl-moved { padding-inline-start: 18px; margin: 6px 0; } .pl-moved li { margin: 4px 0; font-size: 13.5px; }
+.pl-teaser { position: relative; overflow: hidden; border-radius: 12px; margin: 10px 0; }
+.pl-blur { filter: blur(3px) saturate(.9); opacity: .8; pointer-events: none; }
+.places-cta { margin-top: 10px; }

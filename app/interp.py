@@ -36,8 +36,11 @@ def _norm(v):
 
 
 def kind_of(payload: dict) -> str:
-    """'compat' for the compatibility database, 'natal' for the chart-interpretation database."""
+    """'compat' for the compatibility database, 'acg' for the astrocartography texts,
+    'natal' for the chart-interpretation database."""
     name = str((payload.get("meta") or {}).get("name", "")).lower()
+    if "astrocartography" in name or any(e.get("category") == "acg_line" for e in payload["entries"][:400]):
+        return "acg"
     if "compat" in name or any(e.get("category") == "syn_aspect" for e in payload["entries"][:400]):
         return "compat"
     return "natal"
@@ -177,16 +180,19 @@ class Store:
 
 natal = Store("interp_entries", "interp")
 compat = Store("compat_entries", "compat")
+acg = Store("acg_entries", "acgdb")       # astrocartography lines: category acg_line, k1 planet, k2 angle
+STORES = {"natal": natal, "compat": compat, "acg": acg}
 _index, _meta, _reference = natal.index, natal.meta, natal.reference
 
 
 async def import_payload(payload: dict) -> int:
-    return await (compat if kind_of(payload) == "compat" else natal).import_payload(payload)
+    return await STORES[kind_of(payload)].import_payload(payload)
 
 
 async def load() -> int:
     n = await natal.load()
     await compat.load()
+    await acg.load()
     return n
 
 
@@ -214,4 +220,4 @@ def offsets_for(aspector: str) -> list[int]:
 
 
 def load_for_tests(payload: dict) -> None:
-    (compat if kind_of(payload) == "compat" else natal).load_payload(payload)
+    STORES[kind_of(payload)].load_payload(payload)

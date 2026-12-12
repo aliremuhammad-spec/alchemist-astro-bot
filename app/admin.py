@@ -238,9 +238,23 @@ async def fetch_now(_: dict = Depends(admin_user)):
 
 # ───────────── interpretation database (private, uploaded once) ─────────────
 
+async def _interp_all() -> dict:
+    from . import places
+    return {**interp.status(), "compat": interp.compat.status(), "acg": interp.acg.status(),
+            "acg_on": await places.is_public()}
+
+
 @router.get("/interp")
 async def interp_status(_: dict = Depends(admin_user)):
-    return {**interp.status(), "compat": interp.compat.status()}
+    return await _interp_all()
+
+
+@router.post("/places/public")
+async def places_public(body: dict, _: dict = Depends(admin_user)):
+    """Astrocartography goes live for members (admins always see it)."""
+    from . import places
+    await places.set_public(bool(body.get("on")))
+    return await _interp_all()
 
 
 @router.post("/interp/upload")
@@ -254,7 +268,7 @@ async def interp_upload(file: UploadFile = File(...), _: dict = Depends(admin_us
         raise HTTPException(400, f"cannot read file: {ex}")
     kind = interp.kind_of(payload)
     n = await interp.import_payload(payload)
-    return {"ok": True, "imported": n, "kind": kind, **interp.status(), "compat": interp.compat.status()}
+    return {"ok": True, "imported": n, "kind": kind, **(await _interp_all())}
 
 
 # ───────────── Stars resellers ("other payment methods") & backup ─────────────

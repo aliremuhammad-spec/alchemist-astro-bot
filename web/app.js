@@ -66,10 +66,31 @@
       ch_why_h: "شو بتستفيد؟", ch_why: ["محتوى يومي جاهز ومجاني بينشر لحاله بالوقت واللغة اللي بتختارها", "الأوقات بالمنشور محوّلة لتوقيت جمهورك", "منشور ثابت كل يوم بيحافظ على تفاعل قناتك", "💰 عمولة 20% من النجوم اللي بيدفعها كل متابع بيدخل من رابطك، لمدة 3 شهور، وتلغرام بيحوّلها لرصيدك مباشرة"],
       ch_aff_h: "كيف تاخد عمولة 20%؟", ch_aff_steps: ["افتح بروفايل البوت بتلغرام ← «برنامج الإحالة» (أو الإعدادات ← نجومي ← اربح نجوم)", "انضم بقناتك وانسخ رابط الإحالة", "الصقه هون بإعدادات القناة، وكل منشور يومي بيحمل رابطك"],
       ch_ref: "رابط الإحالة تبعك (t.me/…?start=_tgr_…)", ch_ref_bad: "الرابط لازم يكون رابط إحالة البوت من تلغرام",
-      prem_contact: "💬 تواصل مع الإدارة", prem_or_invite: "أو اربح أيام مميز مجاناً: كل صديق نشط = 3 أيام", interp_h: "قاعدة التفسيرات", interp_n: "مدخلات محمّلة", interp_up: "رفع ملف قاعدة (تفسيرات أو توافق: .sqlite أو .json أو .json.gz)، البوت بيتعرّف عليها لحاله", compat_db: "قاعدة التوافق", interp_ok: "تم الاستيراد: {n} مدخل", send: "ابعتها عالمحادثة", sent: "بعتنا الخارطة عالمحادثة مع البوت",
+      prem_contact: "💬 تواصل مع الإدارة", prem_or_invite: "أو اربح أيام مميز مجاناً: كل صديق نشط = 3 أيام", interp_h: "قاعدة التفسيرات", interp_n: "مدخلات محمّلة", interp_up: "رفع ملف قاعدة (تفسيرات أو توافق أو خرائط فلكية: .sqlite أو .json أو .json.gz)، البوت بيتعرّف عليها لحاله", compat_db: "قاعدة التوافق", acg_db: "قاعدة الخرائط الفلكية", acg_on: "شغّل «أفضل أماكنك» لكل المميزين (قبلها بتشوفها الإدارة بس)", interp_ok: "تم الاستيراد: {n} مدخل", send: "ابعتها عالمحادثة", sent: "بعتنا الخارطة عالمحادثة مع البوت",
       share: "شارك", del: "حذف", deleted: "انحذفت الخارطة",
       delc_h: "حذف الخارطة", delc_body: "رح تنحذف خارطة «{n}» نهائياً من خرائطك.", delc_main: "هي «خارطتي»، فبعد الحذف بتصير أقدم خارطة باقية هي خارطتك وبرجك اليومي بيتبعها. وهاد بينحسب من التغييرين المسموحين كل شهر.",
       delc_main0: "وبما إنك غيّرت «خارطتي» مرتين هالشهر، ما رح يكون عندك «خارطتي» لحتى {d}.",
+      pl_title: "خريطة أماكنك", pl_sub: "وين بالعالم كواكب «خارطتي» بتكون أقوى: للحب، للشغل، وللبيت. فلك غربي (Astrocartography).",
+      pl_soon: "خريطة الأماكن رح تنزل قريباً.", pl_lock_prem: "خريطة الأماكن وأفضل المدن للمشتركين المميزين، وبتنحسب على «خارطتي» بس.",
+      pl_lock_main: "حدّد «خارطتي» أول (خارطتك إنت)، وبعدها بتطلعلك الخريطة.", pl_lock_time: "الخريطة بدها وقت الولادة بالدقيقة، و«خارطتي» محفوظة بدون وقت. ضيف خارطتك مع الوقت وخليها «خارطتي».",
+      pl_get_prem: "⭐ اشترك بالمميز", pl_go_chart: "روح عالخرائط", pl_all: "الكل", pl_mine: "«خارطتي»",
+      pl_l_mc: "وسط السماء", pl_l_ic: "قاع السماء", pl_l_asc: "الطالع", pl_l_dsc: "الغارب", pl_tap: "اضغط على أي خط لتقرا معناه. الدائرة الصفرا مكان ولادتك.",
+      pl_no_texts: "تفسيرات الخطوط لسا عم تنجهّز، هلق بتشوف أسماء الخطوط بس.",
+      pl_best_h: "أفضل المدن إلك", pl_th_overall: "عام", pl_th_love: "حب", pl_th_career: "شغل", pl_th_home: "بيت",
+      pl_best_none: "ما في مدينة كبيرة قريبة من خط مفيد لهالموضوع. جرّب موضوع تاني أو اقرا مدينة بعينها.",
+      pl_city_h: "اقرا أي مدينة", pl_city_sub: "اختار مدينة لتشوف الخطوط اللي بتوصلها وكيف بتتغير خارطتك إذا عشت فيها.",
+      pl_send: "ابعت الخريطة لمحادثتي", pl_sent: "بعتنا الخريطة عالمحادثة مع البوت", pl_share: "شارك", pl_share_city: "✈️ شارك هالمدينة مع صديق", km: "كم",
+      pl_a_asc: "الطالع", pl_a_dsc: "الغارب", pl_a_mc: "وسط السماء", pl_a_ic: "قاع السماء",
+      pl_a_note_asc: "خط الطالع: هون طاقة الكوكب بتبيّن عليك وعلى حضورك وطريقة تعامل الناس معك.",
+      pl_a_note_dsc: "خط الغارب: هون الكوكب بيوصلك عن طريق الناس: الشراكات والعلاقات والحب.",
+      pl_a_note_mc: "خط وسط السماء: هون الكوكب بيأثر عالشغل والسمعة والطموح.",
+      pl_a_note_ic: "خط قاع السماء: هون الكوكب بيأثر عالبيت والعيلة والإحساس بالانتماء.",
+      pl_near_h: "الخطوط اللي بتوصل لهون", pl_near_none: "ما في خط كوكب قريب من هالمدينة (أبعد من 800 كم)، فتأثيرها هادي ومحايد.",
+      pl_away: "على بعد {n} كم", pl_reloc_h: "خارطتك إذا عشت هون",
+      pl_reloc_asc: "طالعك بيصير {s} (بمكان ولادتك {h}).", pl_reloc_mc: "وسط السماء بيصير {s}.",
+      pl_moved: "بينتقل من البيت {a} للبيت {b}", pl_moved_none: "الكواكب الشخصية بتضل بنفس بيوتها تقريباً.",
+      pl_reloc_none: "هالمدينة قريبة من القطب، والبيوت ما بتنحسب هونيك.",
+      pl_entry: "🌍 خريطة أماكنك: وين بالعالم إلك أفضل حظ؟", pl_perk_b: "🌍 خريطة الأماكن وأفضل المدن", pl_perk_s: "خطوط كواكب «خارطتي» عالعالم، قراءة لأي مدينة، وأفضل المدن للحب والشغل والبيت، مع مشاركة مع الأصدقاء",
       mc_h: "تغيير «خارطتي»", mc_body: "بتقدر تغيّر «خارطتي» مرتين بس كل شهر (30 يوم)، لأن برجك اليومي والعبورات والمزايا الشخصية بتنحسب على أساسها. خليها لخارطتك إنت.",
       mc_left2: "باقيلك تغييرين هالشهر.", mc_left1: "هاد آخر تغيير إلك هالشهر.", mc_ok: "أكّد التغيير", mc_admin: "إنت أدمن، فما في حد عليك.",
       mc_limit_h: "خلصت تغييرات هالشهر", mc_limit: "غيّرت «خارطتي» مرتين خلال آخر 30 يوم. بتقدر تغيّرها مرة تانية من {d}.", mc_okay: "تمام",
@@ -213,10 +234,31 @@
       ch_why_h: "What you get", ch_why: ["Free daily content posted automatically at your time and language", "Times in posts are converted to your audience's zone", "A steady daily post keeps your channel engaged", "💰 20% of the Stars spent by everyone who joins through your link, for 3 months, paid by Telegram to your balance"],
       ch_aff_h: "How to earn the 20%", ch_aff_steps: ["Open the bot's profile in Telegram → Affiliate program (or Settings → My Stars → Earn Stars)", "Join with your channel and copy the referral link", "Paste it here in the channel settings so every daily post carries it"],
       ch_ref: "Your referral link (t.me/…?start=_tgr_…)", ch_ref_bad: "Use the bot's Telegram referral link",
-      prem_contact: "💬 Contact the team", prem_or_invite: "Or earn Premium days for free: each active friend = 3 days", interp_h: "Interpretation database", interp_n: "entries loaded", interp_up: "Upload a database (interpretations or compatibility: .sqlite, .json or .json.gz); detected automatically", compat_db: "Compatibility database", interp_ok: "Imported: {n} entries", send: "Send to chat", sent: "Chart sent to your chat with the bot",
+      prem_contact: "💬 Contact the team", prem_or_invite: "Or earn Premium days for free: each active friend = 3 days", interp_h: "Interpretation database", interp_n: "entries loaded", interp_up: "Upload a database (interpretations, compatibility or astrocartography: .sqlite, .json or .json.gz); detected automatically", compat_db: "Compatibility database", acg_db: "Astrocartography database", acg_on: "Turn on «Your best places» for all Premium users (until then only admins see it)", interp_ok: "Imported: {n} entries", send: "Send to chat", sent: "Chart sent to your chat with the bot",
       share: "Share", del: "Delete", deleted: "Chart deleted",
       delc_h: "Delete chart", delc_body: "The chart “{n}” will be permanently removed from your charts.", delc_main: "This is “My chart”; after deleting, your oldest remaining chart becomes your chart and your daily horoscope follows it. That counts as one of your two changes this month.",
       delc_main0: "You’ve already changed “My chart” twice this month, so you won’t have one until {d}.",
+      pl_title: "Your places map", pl_sub: "Where in the world the planets of “My chart” are strongest: for love, career and home. Western astrology (astrocartography).",
+      pl_soon: "The places map is coming soon.", pl_lock_prem: "The places map and best cities are for Premium members, for “My chart” only.",
+      pl_lock_main: "Set “My chart” first (your own chart), then your map appears.", pl_lock_time: "The map needs the birth time to the minute, and “My chart” has none. Add your chart with the time and make it “My chart”.",
+      pl_get_prem: "⭐ Get Premium", pl_go_chart: "Go to charts", pl_all: "All", pl_mine: "“My chart”",
+      pl_l_mc: "Midheaven", pl_l_ic: "Lower heaven", pl_l_asc: "Rising", pl_l_dsc: "Setting", pl_tap: "Tap any line to read what it means. The gold dot is where you were born.",
+      pl_no_texts: "The line interpretations are still being prepared; for now you see the line names only.",
+      pl_best_h: "Your best cities", pl_th_overall: "Overall", pl_th_love: "Love", pl_th_career: "Career", pl_th_home: "Home",
+      pl_best_none: "No big city sits near a helpful line for this theme. Try another theme or read a city of your choice.",
+      pl_city_h: "Read any city", pl_city_sub: "Pick a city to see the lines that reach it and how your chart changes if you live there.",
+      pl_send: "Send the map to my chat", pl_sent: "Map sent to your chat with the bot", pl_share: "Share", pl_share_city: "✈️ Share this city with a friend", km: "km",
+      pl_a_asc: "Rising", pl_a_dsc: "Setting", pl_a_mc: "Midheaven", pl_a_ic: "Lower heaven",
+      pl_a_note_asc: "Rising line: here the planet shows in you, your presence and how people meet you.",
+      pl_a_note_dsc: "Setting line: here the planet reaches you through other people: partners, relationships, love.",
+      pl_a_note_mc: "Midheaven line: here the planet colours your career, reputation and ambitions.",
+      pl_a_note_ic: "Lower-heaven line: here the planet colours home, family and belonging.",
+      pl_near_h: "Lines that reach this city", pl_near_none: "No planet line comes near this city (over 800 km away), so its influence is calm and neutral.",
+      pl_away: "{n} km away", pl_reloc_h: "Your chart if you lived here",
+      pl_reloc_asc: "Your ascendant becomes {s} (at birth: {h}).", pl_reloc_mc: "Your midheaven becomes {s}.",
+      pl_moved: "moves from house {a} to house {b}", pl_moved_none: "Your personal planets stay in about the same houses.",
+      pl_reloc_none: "This city is close to the pole, where houses can't be worked out.",
+      pl_entry: "🌍 Your places map: where in the world are you luckiest?", pl_perk_b: "🌍 Places map and best cities", pl_perk_s: "The planet lines of “My chart” across the world, a reading for any city, and your best cities for love, career and home, to share with friends",
       mc_h: "Change “My chart”", mc_body: "You can change “My chart” only twice a month (30 days), because your daily horoscope, transits and personal features are worked out from it. Keep it for your own chart.",
       mc_left2: "You have 2 changes left this month.", mc_left1: "This is your last change this month.", mc_ok: "Confirm change", mc_admin: "You’re an admin, so there’s no limit for you.",
       mc_limit_h: "No changes left this month", mc_limit: "You’ve changed “My chart” twice in the last 30 days. You can change it again from {d}.", mc_okay: "OK",
@@ -684,6 +726,7 @@
     return `<section class="stage">
       <p class="name">${esc(m.name)}</p><p class="when"><span class="num">${esc(m.local)}</span> · ${esc(place)}</p>
       ${mainBadge()}
+      ${S.session.places_on && m.time_known && (S.session.profiles.find((x) => x.id === S.profileId) || {}).is_main ? `<button class="card invite-cta places-cta" data-nav="places">${T("pl_entry")}</button>` : ""}
       ${bigThree(c)}
       <div class="row between">
         <div class="seg" id="sys"><button data-v="western" aria-pressed="${!ved}">${T("western")}</button><button data-v="vedic" aria-pressed="${ved}">${T("vedic")}</button></div>
@@ -1370,11 +1413,245 @@
   };
 
   /* ───────────── premium ───────────── */
+  /* ───────────── places (astrocartography) ───────────── */
+  const PL_ORDER = ["sun", "moon", "mercury", "venus", "mars", "jupiter", "saturn", "uranus", "neptune", "pluto"];
+  const PL_COLOR = {
+    dark: { sun: "#f2c14e", moon: "#d7dde8", mercury: "#9fd36b", venus: "#f59ac0", mars: "#ef6a5b", jupiter: "#b085f5",
+            saturn: "#c9a27a", uranus: "#4fd6e0", neptune: "#5aa9f5", pluto: "#a3acc2" },
+    light: { sun: "#c48a00", moon: "#6b7686", mercury: "#4f8a1f", venus: "#c2407a", mars: "#c62f22", jupiter: "#6c3fc4",
+             saturn: "#8a5b2e", uranus: "#00838f", neptune: "#1565c0", pluto: "#59607a" },
+  };
+  const PL_DASH = { mc: "", ic: "3 2", asc: "", dsc: "1.2 1.6" };
+  const plCol = (p) => PL_COLOR[S.theme === "light" ? "light" : "dark"][p];
+  let worldLand = null;
+  async function landPath() {
+    if (!worldLand) worldLand = (await fetch("/static/world-land.json?v=1").then((r) => r.json())).d;
+    return worldLand;
+  }
+  const plXY = (lat, lng) => [lng + 180, 80 - Math.max(-80, Math.min(80, lat))];
+
+  function placesMap(d, land) {
+    const P = S.pl, only = P.only;
+    const lines = d.lines.filter((l) => !only || l.planet === only).map((l, i) =>
+      `<path d="${l.d}" stroke="${plCol(l.planet)}" ${PL_DASH[l.angle] ? `stroke-dasharray="${PL_DASH[l.angle]}"` : ""} class="pl-line" data-i="${d.lines.indexOf(l)}"/>` +
+      `<path d="${l.d}" class="pl-hit" data-i="${d.lines.indexOf(l)}"/>`).join("");
+    const [hx, hy] = plXY(d.home.lat, d.home.lng);
+    const pin = P.city ? (() => { const [x, y] = plXY(P.city.lat, P.city.lng); return `<circle cx="${x}" cy="${y}" r="1.8" class="pl-pin city"/>`; })() : "";
+    return `<svg viewBox="${P.vb.join(" ")}" class="pl-map" id="pl-map" role="img" aria-label="${T("pl_title")}">
+      <rect x="-360" y="-160" width="1080" height="480" class="pl-sea"/>
+      <path d="${land}" class="pl-land"/>
+      ${lines}
+      <circle cx="${hx}" cy="${hy}" r="1.6" class="pl-pin"/>${pin}
+    </svg>`;
+  }
+
+  function plLocked(why) {
+    const k = { soon: "pl_soon", premium: "pl_lock_prem", no_main: "pl_lock_main", no_time: "pl_lock_time" }[why] || "pl_soon";
+    const btn = why === "premium" ? `<button class="btn block" data-nav="premium">${T("pl_get_prem")}</button>
+        <button class="card invite-cta" data-nav="invite">${T("prem_or_invite")}</button>`
+      : why === "no_main" || why === "no_time" ? `<button class="btn block" data-nav="chart">${T("pl_go_chart")}</button>` : "";
+    return `<section class="prem-hero"><div class="star" aria-hidden="true">🌍</div><h2>${T("pl_title")}</h2><p class="muted">${T("pl_sub")}</p></section>
+      ${why === "premium" ? `<div class="pl-teaser" aria-hidden="true"><div class="pl-blur" id="pl-demo"></div></div>` : ""}
+      <p class="warn">${T(k)}</p>${btn}`;
+  }
+
+  VIEWS.places = async function renderPlaces() {
+    S.pl = S.pl || { theme: "overall", only: null, vb: [0, 0, 360, 160], city: null };
+    $("#view").innerHTML = skeleton(4);
+    let d;
+    try { d = await api(`/api/places?lang=${S.lang}`); } catch (e) { $("#view").innerHTML = `<p class="warn">${T("err")}${esc(e.message)}</p>`; return; }
+    if (S.tab !== "places") return;
+    if (d.locked) {
+      $("#view").innerHTML = plLocked(d.locked);
+      const demo = $("#pl-demo");
+      if (demo) landPath().then((land) => { demo.innerHTML = `<svg viewBox="0 0 360 160" class="pl-map"><rect width="360" height="160" class="pl-sea"/><path d="${land}" class="pl-land"/>
+        ${PL_ORDER.map((p, i) => `<path d="M${20 + i * 34} 0L${20 + i * 34} 160" stroke="${plCol(p)}"/><path d="M${i * 30} 160C${60 + i * 30} 120 ${100 + i * 20} 30 ${180 + i * 15} 0" stroke="${plCol(p)}" fill="none" stroke-dasharray="${i % 2 ? "1.2 1.6" : ""}"/>`).join("")}</svg>`; }).catch(() => {});
+      return;
+    }
+    S.plData = d;
+    const land = await landPath();
+    if (S.tab !== "places") return;
+    const P = S.pl;
+    const chips = `<button class="chip" data-only="" aria-pressed="${!P.only}">${T("pl_all")}</button>` +
+      PL_ORDER.map((p) => `<button class="chip pl-chip" data-only="${p}" aria-pressed="${P.only === p}" style="--c:${plCol(p)}"><span>${PL[p][0]}</span> ${pn(p)}</button>`).join("");
+    $("#view").innerHTML = `<section class="stage"><p class="name">🌍 ${T("pl_title")}</p><p class="when">${esc(d.name)} · ${T("pl_mine")}</p>
+        <div class="pl-wrap">${placesMap(d, land)}
+          <div class="pl-zoom"><button class="btn small ghost" data-z="in" aria-label="+">+</button><button class="btn small ghost" data-z="out" aria-label="−">−</button></div></div>
+        <div class="chips" id="pl-only">${chips}</div>
+        <p class="small muted pl-legend"><span class="ln"></span> ${T("pl_l_mc")} <span class="ln ic"></span> ${T("pl_l_ic")} <span class="ln"></span> ${T("pl_l_asc")} <span class="ln dsc"></span> ${T("pl_l_dsc")}</p>
+        <p class="small muted">${T("pl_tap")}</p>
+      </section>
+      ${d.texts ? "" : `<p class="small warn">${T("pl_no_texts")}</p>`}
+      <section class="card"><h3>${T("pl_best_h")}</h3>
+        <div class="seg pl-themes" id="pl-theme">${d.themes.map((t) => `<button data-v="${t}" aria-pressed="${P.theme === t}">${T("pl_th_" + t)}</button>`).join("")}</div>
+        <div id="pl-best" class="mt8">${skeleton(3)}</div></section>
+      <section class="card form"><h3>${T("pl_city_h")}</h3><p class="small muted">${T("pl_city_sub")}</p>
+        <div class="grid2"><select id="pl-cont" aria-label="${T("continent")}"><option value="">${T("continent")}</option></select>
+          <select id="pl-country" aria-label="${T("country")}" disabled><option value="">${T("country")}</option></select></div>
+        <input id="pl-city" placeholder="${T("city_ph")}" autocomplete="off" disabled class="mt8">
+        <div class="cities" id="pl-cities" role="listbox"></div></section>
+      <div id="pl-reading"></div>
+      <button class="btn ghost block" id="pl-send">${T("pl_send")}</button>`;
+    bindPlaces(d, land);
+    plBest();
+  };
+
+  function plRedrawMap() {
+    const box = $(".pl-wrap"); if (!box || !S.plData) return;
+    landPath().then((land) => { box.querySelector("svg").outerHTML = placesMap(S.plData, land); bindMap(); });
+  }
+
+  function bindMap() {
+    const svg = $("#pl-map"); if (!svg) return;
+    const P = S.pl;
+    svg.onclick = (e) => {
+      const hit = e.target.closest("[data-i]"); if (!hit) return;
+      const l = S.plData.lines[+hit.dataset.i]; haptic(); plLineSheet(l.planet, l.angle);
+    };
+    // drag to pan when zoomed in
+    let start = null;
+    svg.onpointerdown = (e) => { if (P.vb[2] >= 360) return; start = { x: e.clientX, y: e.clientY, vb: P.vb.slice() }; };
+    svg.onpointermove = (e) => {
+      if (!start) return;
+      const k = P.vb[2] / svg.clientWidth;
+      P.vb[0] = Math.max(0, Math.min(360 - P.vb[2], start.vb[0] - (e.clientX - start.x) * k));
+      P.vb[1] = Math.max(0, Math.min(160 - P.vb[3], start.vb[1] - (e.clientY - start.y) * k));
+      svg.setAttribute("viewBox", P.vb.join(" "));
+    };
+    svg.onpointerup = svg.onpointerleave = () => { start = null; };
+  }
+
+  function plZoom(dir, cx, cy) {
+    const P = S.pl, w = dir === "in" ? Math.max(60, P.vb[2] / 2) : Math.min(360, P.vb[2] * 2), h = w * 160 / 360;
+    const mx = cx ?? P.vb[0] + P.vb[2] / 2, my = cy ?? P.vb[1] + P.vb[3] / 2;
+    P.vb = [Math.max(0, Math.min(360 - w, mx - w / 2)), Math.max(0, Math.min(160 - h, my - h / 2)), w, h];
+    const svg = $("#pl-map"); if (svg) svg.setAttribute("viewBox", P.vb.join(" "));
+  }
+
+  function plLineSheet(planet, angle) {
+    const row = (S.plLineTexts || {})[planet + angle];
+    const show = (t) => sheet(`<h3><span style="color:${plCol(planet)}">${PL[planet][0]}</span> ${pn(planet)} · ${T("pl_a_" + angle)}</h3>
+      ${t ? `${t.summary ? `<p><b>${esc(t.summary)}</b></p>` : ""}${t.text ? `<p class="small">${esc(t.text)}</p>` : ""}${t.advice ? `<p class="small warn">${esc(t.advice)}</p>` : ""}`
+        : `<p class="small muted">${T("pl_a_note_" + angle)}</p>`}
+      <button class="btn ghost block" data-close>${T("cancel")}</button>`, (e, close) => { if (e.target.closest("[data-close]")) close(); });
+    if (row !== undefined) return show(row);
+    api(`/api/places/line?planet=${planet}&angle=${angle}&lang=${S.lang}`).then((r) => {
+      S.plLineTexts = S.plLineTexts || {}; S.plLineTexts[planet + angle] = r.text; show(r.text);
+    }).catch(() => show(null));
+  }
+
+  async function plBest() {
+    const box = $("#pl-best"); if (!box) return;
+    box.innerHTML = skeleton(3);
+    try {
+      const r = await api(`/api/places/best?theme=${S.pl.theme}&lang=${S.lang}`);
+      if (S.tab !== "places" || r.theme !== S.pl.theme) return;
+      S.plBestRows = r.cities;
+      box.innerHTML = r.cities.length ? `<ol class="pl-best">${r.cities.map((c, i) => `<li>
+          <button class="pl-city" data-ci="${i}"><b>${esc(c.name)}</b> <small class="muted">${esc(countryName(c.cc))}</small>
+            <span class="pl-tags">${c.lines.map((l) => `<span class="pill" style="--c:${plCol(l.planet)}">${PL[l.planet][0]} ${T("pl_a_" + l.angle)} · <span class="num">${fmtNum(l.km)}</span> ${T("km")}</span>`).join("")}</span></button>
+          <button class="btn small ghost pl-share" data-share="${i}" aria-label="${T("pl_share")}">${T("pl_share")}</button></li>`).join("")}</ol>`
+        : `<p class="small muted">${T("pl_best_none")}</p>`;
+    } catch (e) { box.innerHTML = `<p class="small warn">${T("err")}${esc(e.message)}</p>`; }
+  }
+
+  async function plShare(c) {
+    try {
+      const r = await post("/api/places/share", { country: c.cc, city_id: c.id, lang: S.lang }); haptic("medium");
+      if (r.prepared_id && tg && tg.shareMessage) return tg.shareMessage(r.prepared_id, () => {});
+      openTg(`https://t.me/share/url?url=${encodeURIComponent(r.link)}&text=${encodeURIComponent(r.text)}`);
+    } catch (e) { toast(T("err") + e.message); }
+  }
+
+  async function plReading(cc, id) {
+    const box = $("#pl-reading"); if (!box) return;
+    box.innerHTML = skeleton(4); box.scrollIntoView({ behavior: "smooth", block: "start" });
+    try {
+      const r = await api(`/api/places/city?country=${cc}&city_id=${id}&lang=${S.lang}`);
+      S.pl.city = r.city; plRedrawMap();
+      const near = r.near.length ? r.near.map((l) => `<details class="pl-near"><summary><span class="dot" style="background:${plCol(l.planet)}"></span>
+          <b>${PL[l.planet][0]} ${esc(l.name)}</b> <small class="muted">${T("pl_away").replace("{n}", fmtNum(l.km))}</small></summary>
+          ${l.text ? `${l.text.summary ? `<p><b>${esc(l.text.summary)}</b></p>` : ""}${l.text.text ? `<p class="small">${esc(l.text.text)}</p>` : ""}${l.text.advice ? `<p class="small warn">${esc(l.text.advice)}</p>` : ""}`
+            : `<p class="small muted">${T("pl_a_note_" + l.angle)}</p>`}</details>`).join("")
+        : `<p class="small muted">${T("pl_near_none")}</p>`;
+      const rl = r.relocated;
+      const reloc = rl ? `<h4>${T("pl_reloc_h")}</h4>
+          <p class="small">${T("pl_reloc_asc").replace("{s}", `${GLYPHS[rl.asc.sign]} ${esc(rl.asc.name)}`).replace("{h}", sn(rl.asc.home))}</p>
+          ${rl.asc.text && (rl.asc.text.summary || rl.asc.text.text) ? `<p class="small muted">${esc(rl.asc.text.summary || rl.asc.text.text)}</p>` : ""}
+          <p class="small">${T("pl_reloc_mc").replace("{s}", `${GLYPHS[rl.mc.sign]} ${esc(rl.mc.name)}`)}</p>
+          ${rl.moved.length ? `<ul class="pl-moved">${rl.moved.map((m) => `<li><b>${PL[m.planet][0]} ${esc(m.name)}</b>: ${T("pl_moved").replace("{a}", m.from).replace("{b}", m.to)}
+            ${m.text && (m.text.summary || m.text.text) ? `<br><small class="muted">${esc(m.text.summary || m.text.text)}</small>` : ""}</li>`).join("")}</ul>` : `<p class="small muted">${T("pl_moved_none")}</p>`}`
+        : `<p class="small muted">${T("pl_reloc_none")}</p>`;
+      box.innerHTML = `<section class="card"><h3>📍 ${esc(r.city.name)} <small class="muted">${esc(countryName(r.city.cc))}</small></h3>
+        <h4>${T("pl_near_h")}</h4>${near}${reloc}
+        <button class="btn small ghost mt8" id="pl-share-city">${T("pl_share_city")}</button></section>`;
+      $("#pl-share-city").onclick = () => plShare({ cc: r.city.cc, id: r.city.id });
+    } catch (e) {
+      box.innerHTML = `<p class="warn">${T("err")}${esc(e.message)}</p>`;
+    }
+  }
+
+  async function bindPlaces(d) {
+    bindMap();
+    $("#pl-only").onclick = (e) => {
+      const b = e.target.closest("[data-only]"); if (!b) return; haptic();
+      S.pl.only = b.dataset.only || null;
+      $("#pl-only").querySelectorAll("[data-only]").forEach((x) => x.setAttribute("aria-pressed", x === b));
+      plRedrawMap();
+    };
+    document.querySelector(".pl-zoom").onclick = (e) => { const b = e.target.closest("[data-z]"); if (b) { haptic(); plZoom(b.dataset.z); } };
+    $("#pl-theme").onclick = (e) => {
+      const b = e.target.closest("button[data-v]"); if (!b) return; haptic();
+      S.pl.theme = b.dataset.v; $("#pl-theme").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b));
+      plBest();
+    };
+    $("#pl-best").onclick = (e) => {
+      const sh = e.target.closest("[data-share]");
+      if (sh) { haptic(); return plShare(S.plBestRows[+sh.dataset.share]); }
+      const c = e.target.closest("[data-ci]");
+      if (c) { haptic(); const row = S.plBestRows[+c.dataset.ci]; plReading(row.cc, row.id); }
+    };
+    $("#pl-send").onclick = async () => {
+      const b = $("#pl-send"); b.disabled = true;
+      try { await post("/api/places/send", { lang: S.lang, theme: S.pl.theme, planets: S.pl.only ? [S.pl.only] : [] }); haptic("medium"); toast(T("pl_sent")); }
+      catch (e) { toast(T("err") + e.message); }
+      b.disabled = false;
+    };
+    // city picker (same geo endpoints as the chart form)
+    const cont = $("#pl-cont"), country = $("#pl-country"), city = $("#pl-city"), list = $("#pl-cities");
+    try {
+      const conts = await api(`/api/geo/continents?lang=${S.lang}`);
+      cont.innerHTML += conts.map((c) => `<option value="${c.code}">${esc(c.name)}</option>`).join("");
+    } catch (e) { return; }
+    let timer;
+    const load = async () => {
+      if (!country.value) return;
+      const rows = await api(`/api/geo/cities?country=${country.value}&q=${encodeURIComponent(city.value.trim())}`);
+      list.innerHTML = rows.map((c) => `<button type="button" data-id="${c.id}"><span>${esc(S.lang === "ar" && c.ar ? c.ar : c.name)}</span><small class="num">${fmtNum(c.pop)}</small></button>`).join("");
+      list.classList.toggle("open", rows.length > 0);
+    };
+    cont.onchange = async () => {
+      country.disabled = !cont.value; city.disabled = true; city.value = ""; list.innerHTML = ""; list.classList.remove("open");
+      if (!cont.value) return;
+      const cs = (await api(`/api/geo/countries?continent=${cont.value}`)).map((c) => ({ ...c, local: countryName(c.iso) })).sort((a, b) => a.local.localeCompare(b.local, S.lang));
+      country.innerHTML = `<option value="">${T("country")}</option>` + cs.map((c) => `<option value="${c.iso}">${esc(c.local)}</option>`).join("");
+    };
+    country.onchange = () => { city.value = ""; city.disabled = !country.value; load(); };
+    city.oninput = () => { clearTimeout(timer); timer = setTimeout(load, 250); };
+    city.onfocus = () => { if (country.value) load(); };
+    list.onclick = (e) => {
+      const b = e.target.closest("button[data-id]"); if (!b) return; haptic();
+      city.value = b.querySelector("span").textContent; list.classList.remove("open");
+      plReading(country.value, +b.dataset.id);
+    };
+  }
+
   VIEWS.premium = async function renderPremium() {
     $("#view").innerHTML = skeleton(4);
     const info = await api("/api/premium");
     if (S.tab !== "premium") return;
-    const perks = T("prem_perks").map(([b, s], i) => `<li class="${i === 4 ? "soon" : ""}"><b>${b}</b><span>${s}</span></li>`).join("");
+    const perks = T("prem_perks").map(([b, s], i) => `<li class="${i === 4 ? "soon" : ""}"><b>${b}</b><span>${s}</span></li>`).join("")
+      + (S.session.places_on ? `<li><b>${T("pl_perk_b")}</b><span>${T("pl_perk_s")}</span></li>` : "");
     const fd = S.session.founders || {};
     $("#view").innerHTML = `<section class="prem-hero"><div class="star" aria-hidden="true">✦</div><h2>${T("prem_title")}</h2><p class="muted">${T("prem_sub")}</p>
       ${fd.claimed ? `<p class="pill gold">🌟 ${T("fd_badge").replace("{n}", fd.number)}</p>` : ""}</section>${foundersBanner()}
@@ -1510,6 +1787,8 @@
     $("#admin").innerHTML = `<section class="card form"><h3>${T("interp_h")}</h3>
       <p class="${ip.entries ? "" : "warn"}"><b class="num">${ip.entries}</b> ${T("interp_n")}${ip.version ? ` · <span class="num">v${esc(ip.version)}</span>` : ""}</p>
       <p class="${ip.compat && ip.compat.entries ? "" : "warn"}">${T("compat_db")}: <b class="num">${(ip.compat || {}).entries || 0}</b> ${T("interp_n")}${ip.compat && ip.compat.version ? ` · <span class="num">v${esc(ip.compat.version)}</span>` : ""}</p>
+      <p class="${ip.acg && ip.acg.entries ? "" : "warn"}">${T("acg_db")}: <b class="num">${(ip.acg || {}).entries || 0}</b> ${T("interp_n")}${ip.acg && ip.acg.version ? ` · <span class="num">v${esc(ip.acg.version)}</span>` : ""}</p>
+      <label class="switch mt8"><input type="checkbox" id="acgon" ${ip.acg_on ? "checked" : ""}> ${T("acg_on")}</label>
       <label for="ipf">${T("interp_up")}</label><input id="ipf" type="file" accept=".sqlite,.db,.json,.gz">
       <button class="btn mt8" id="ipu">${T("save")}</button></section>
       <p class="warn ${c.has_today ? "ok" : ""}">${c.has_today ? "✅ " + T("today_ok") : "⚠️ " + T("today_missing")}</p>
@@ -1537,8 +1816,13 @@
       try {
         const r = await fetch("/api/admin/interp/upload", { method: "POST", body: fd, headers });
         const d = await r.json(); if (!r.ok) throw new Error(d.detail || r.status);
-        toast(T("interp_ok").replace("{n}", d.imported) + (d.kind === "compat" ? " · " + T("compat_db") : "")); adContent();
+        toast(T("interp_ok").replace("{n}", d.imported) + (d.kind === "compat" ? " · " + T("compat_db") : d.kind === "acg" ? " · " + T("acg_db") : "")); adContent();
       } catch (e) { toast(T("err") + e.message); b.disabled = false; b.textContent = T("save"); }
+    };
+    $("#acgon").onchange = async (e) => {
+      const on = e.target.checked;
+      try { await post("/api/admin/places/public", { on }); toast(T("saved")); }
+      catch (err) { e.target.checked = !on; toast(T("err") + err.message); }
     };
     $("#rss").onclick = async () => {
       try { const r = await post("/api/admin/resellers", { items: JSON.parse($("#rsj").value) }); $("#rsj").value = JSON.stringify(r.items, null, 1); toast(T("saved")); }

@@ -220,6 +220,16 @@ async def start(m: Message, command: CommandObject):
     row = await db.upsert_user(u.id, u.first_name, u.username, u.language_code, command.args)
     lang = row["lang"]
     from .. import referral
+    if command.args and command.args.startswith("bc") and referral.inviter_from(command.args):
+        # a friend shared "I found my best city": count it as their invite, then open the map screen
+        from ..places import START_TEXT
+        if await referral.attach(u.id, command.args):
+            await m.answer(await welcome_text(lang, u), reply_markup=main_keyboard(lang),
+                           disable_web_page_preview=True)
+            await m.answer(t(lang, "ref_gift"))
+        await m.answer(START_TEXT["en" if lang == "en" else "ar"],
+                       reply_markup=InlineKeyboardMarkup(inline_keyboard=[[app_button(lang, "#places")]]))
+        return
     if referral.inviter_from(command.args) and await referral.attach(u.id, command.args):
         await m.answer(await welcome_text(lang, u), reply_markup=main_keyboard(lang),
                        disable_web_page_preview=True)

@@ -23,7 +23,7 @@ TABLES = ["users", "profiles", "daily_prefs", "broadcast_chats", "subscriptions"
           "match_invites", "matches", "main_changes"]
 # Never put these kv keys in a file that leaves the server: the private DBs, and the salt that keeps the
 # fingerprints of deleted accounts one-way (with it, the fingerprints could be matched to ids).
-SKIP_KV = ("interp", "compat", "erase_salt", "backup_msgs")
+SKIP_KV = ("interp", "compat", "acgdb", "erase_salt", "backup_msgs")
 KEEP_DAYS = 30                      # promised in docs/PRIVACY.md
 
 

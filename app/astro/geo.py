@@ -53,3 +53,12 @@ def city_by_id(cc: str, city_id: int) -> dict | None:
         if r[0] == city_id:
             return _row(r)
     return None
+
+
+@lru_cache(maxsize=1)
+def big_cities() -> list[dict]:
+    """The world's big cities (population ≥ 300k) plus each country's largest; empty on an old image."""
+    p = GEO_DIR / "big.json"
+    if not p.exists():
+        return []
+    return [{**_row(r), "cc": r[7]} for r in json.loads(p.read_text())]
