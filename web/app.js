@@ -1529,14 +1529,14 @@
   }
 
   function plLineSheet(planet, angle) {
-    const row = (S.plLineTexts || {})[planet + angle];
+    const row = (S.plLineTexts || {})[S.lang + planet + angle];
     const show = (t) => sheet(`<h3><span style="color:${plCol(planet)}">${PL[planet][0]}</span> ${pn(planet)} · ${T("pl_a_" + angle)}</h3>
       ${t ? `${t.summary ? `<p><b>${esc(t.summary)}</b></p>` : ""}${t.text ? `<p class="small">${esc(t.text)}</p>` : ""}${t.advice ? `<p class="small warn">${esc(t.advice)}</p>` : ""}`
         : `<p class="small muted">${T("pl_a_note_" + angle)}</p>`}
       <button class="btn ghost block" data-close>${T("cancel")}</button>`, (e, close) => { if (e.target.closest("[data-close]")) close(); });
     if (row !== undefined) return show(row);
     api(`/api/places/line?planet=${planet}&angle=${angle}&lang=${S.lang}`).then((r) => {
-      S.plLineTexts = S.plLineTexts || {}; S.plLineTexts[planet + angle] = r.text; show(r.text);
+      S.plLineTexts = S.plLineTexts || {}; S.plLineTexts[S.lang + planet + angle] = r.text; show(r.text);
     }).catch(() => show(null));
   }
 
