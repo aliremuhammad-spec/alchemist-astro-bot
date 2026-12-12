@@ -1,6 +1,6 @@
 # سياسة الخصوصية · الخيميائي للفلك
 
-**آخر تحديث: 11 كانون الأول 2026**
+**آخر تحديث: 12 كانون الأول 2026**
 
 هالسياسة بتشرح شو البيانات اللي بيجمعها بوت **الخيميائي للفلك** (@TheAlchemistAstroBot) وتطبيقه المصغّر داخل تلغرام، وليش، ولمين بتوصل، وكيف بتقدر تمسحها. المشغّل: «الخيميائي» (The Alchemist)، والتواصل معنا بيكون من خلال البوت نفسه.
 
@@ -8,7 +8,7 @@
 
 - **بيانات حسابك بتلغرام** اللي بيبعتها تلغرام تلقائياً لأي بوت: رقم المعرّف (ID)، الاسم الأول، اسم المستخدم إن وجد، ولغة تطبيقك. ما منوصل لرقم تلفونك ولا لجهات اتصالك ولا لرسائلك مع غيرنا.
 - **بيانات الولادة** اللي بتدخلها بإيدك لحساب الخرائط: الاسم أو التسمية اللي بتختارها، تاريخ ووقت ومكان الولادة، والإحداثيات والمنطقة الزمنية المحسوبة منها. ممكن تكون لك أو لأشخاص تانيين بتضيفهم (مثلاً للتوافق)، فلا تضيف بيانات شخص بدون علمه.
-- **إعداداتك**: الاشتراك بالأبراج اليومية ووقتها ومنطقتك الزمنية، اللغة، و«خارطتي».
+- **إعداداتك**: الاشتراك بالأبراج اليومية ووقتها ومنطقتك الزمنية، اللغة، و«خارطتي». ومنسجّل وقت كل تغيير لـ«خارطتي» وأي خارطة صارت هي، لأنه مسموح تغييرها مرتين بس كل 30 يوم، ومنمسح هالسجل بعد 60 يوم.
 - **القنوات والمجموعات** اللي بتضيف البوت عليها: معرّفها واسمها ووقت النشر ورابط الإحالة إذا حطيته.
 - **الدفعات بنجوم تلغرام**: رقم العملية اللي بيعطينا ياه تلغرام، عدد النجوم، التاريخ ومدة الاشتراك. ما منشوف ولا منخزّن أي بيانات بطاقة أو حساب بنكي؛ الدفع كله بيصير عند تلغرام.
 - **الدعوات والعضوية التأسيسية**: مين دعاك ومين دعيت، والأيام المجانية والتقارير اللي ربحتها.
@@ -95,7 +95,7 @@
 
 # Privacy Policy · The Alchemist Astro
 
-**Last updated: 11 December 2026**
+**Last updated: 12 December 2026**
 
 This policy explains what data **The Alchemist Astro** bot (@TheAlchemistAstroBot) and its Telegram Mini App collect, why, who receives it, and how to delete it. Operator: “The Alchemist”; you can reach us through the bot itself.
 
@@ -103,7 +103,7 @@ This policy explains what data **The Alchemist Astro** bot (@TheAlchemistAstroBo
 
 - **Your Telegram account data** that Telegram sends to every bot: your numeric ID, first name, username (if any) and app language. We never see your phone number, contacts or other chats.
 - **Birth data** you enter to cast charts: the name or label you choose, birth date, time and place, and the coordinates and time zone derived from it. It may be about you or about people you add (for compatibility, for example), so please don't add someone's data without their knowledge.
-- **Your settings**: daily horoscope subscription and time, time zone, language and “My chart”.
+- **Your settings**: daily horoscope subscription and time, time zone, language and “My chart”. We also log when you change “My chart” and which chart it became, because it can change only twice per 30 days; that log is deleted after 60 days.
 - **Channels and groups** you add the bot to: their ID, title, posting time and your affiliate link if you set one.
 - **Telegram Stars payments**: the charge ID Telegram gives us, the number of Stars, the date and the subscription period. We never see or store card or bank details; payment happens entirely inside Telegram.
 - **Invites and founding membership**: who invited you, whom you invited, and the free days and reports you earned.

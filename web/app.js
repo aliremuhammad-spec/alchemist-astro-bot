@@ -68,7 +68,13 @@
       ch_ref: "رابط الإحالة تبعك (t.me/…?start=_tgr_…)", ch_ref_bad: "الرابط لازم يكون رابط إحالة البوت من تلغرام",
       prem_contact: "💬 تواصل مع الإدارة", prem_or_invite: "أو اربح أيام مميز مجاناً: كل صديق نشط = 3 أيام", interp_h: "قاعدة التفسيرات", interp_n: "مدخلات محمّلة", interp_up: "رفع ملف قاعدة (تفسيرات أو توافق: .sqlite أو .json أو .json.gz)، البوت بيتعرّف عليها لحاله", compat_db: "قاعدة التوافق", interp_ok: "تم الاستيراد: {n} مدخل", send: "ابعتها عالمحادثة", sent: "بعتنا الخارطة عالمحادثة مع البوت",
       share: "شارك", del: "حذف", deleted: "انحذفت الخارطة",
-      delc_h: "حذف الخارطة", delc_body: "رح تنحذف خارطة «{n}» نهائياً من خرائطك.", delc_main: "هي «خارطتي»، فبعد الحذف بتصير أقدم خارطة باقية هي خارطتك، وبرجك اليومي بيتبعها.", saved_charts: "خرائطك",
+      delc_h: "حذف الخارطة", delc_body: "رح تنحذف خارطة «{n}» نهائياً من خرائطك.", delc_main: "هي «خارطتي»، فبعد الحذف بتصير أقدم خارطة باقية هي خارطتك وبرجك اليومي بيتبعها. وهاد بينحسب من التغييرين المسموحين كل شهر.",
+      delc_main0: "وبما إنك غيّرت «خارطتي» مرتين هالشهر، ما رح يكون عندك «خارطتي» لحتى {d}.",
+      mc_h: "تغيير «خارطتي»", mc_body: "بتقدر تغيّر «خارطتي» مرتين بس كل شهر (30 يوم)، لأن برجك اليومي والعبورات والمزايا الشخصية بتنحسب على أساسها. خليها لخارطتك إنت.",
+      mc_left2: "باقيلك تغييرين هالشهر.", mc_left1: "هاد آخر تغيير إلك هالشهر.", mc_ok: "أكّد التغيير", mc_admin: "إنت أدمن، فما في حد عليك.",
+      mc_limit_h: "خلصت تغييرات هالشهر", mc_limit: "غيّرت «خارطتي» مرتين خلال آخر 30 يوم. بتقدر تغيّرها مرة تانية من {d}.", mc_okay: "تمام",
+      mc_mine_off: "ما فيك تخلي هي الخارطة «خارطتي» هلق لأنك غيّرتها مرتين هالشهر. بترجع تقدر من {d}.",
+      mc_locked: "انحفظت الخارطة، بس ما صارت «خارطتي» لأنك غيّرتها مرتين هالشهر. بتقدر تخليها خارطتك من {d}.", saved_charts: "خرائطك",
       limit: "الخطة المجانية بتحفظ {n} خرائط. الخارطة انحسبت بس ما انحفظت.",
       need_city: "اختار المدينة من القائمة", need_date: "التاريخ غير صحيح",
       big_sun: "الشمس", big_moon: "القمر", big_asc: "الطالع",
@@ -209,7 +215,13 @@
       ch_ref: "Your referral link (t.me/…?start=_tgr_…)", ch_ref_bad: "Use the bot's Telegram referral link",
       prem_contact: "💬 Contact the team", prem_or_invite: "Or earn Premium days for free: each active friend = 3 days", interp_h: "Interpretation database", interp_n: "entries loaded", interp_up: "Upload a database (interpretations or compatibility: .sqlite, .json or .json.gz); detected automatically", compat_db: "Compatibility database", interp_ok: "Imported: {n} entries", send: "Send to chat", sent: "Chart sent to your chat with the bot",
       share: "Share", del: "Delete", deleted: "Chart deleted",
-      delc_h: "Delete chart", delc_body: "The chart “{n}” will be permanently removed from your charts.", delc_main: "This is “My chart”; after deleting, your oldest remaining chart becomes your chart and your daily horoscope follows it.", saved_charts: "Your charts",
+      delc_h: "Delete chart", delc_body: "The chart “{n}” will be permanently removed from your charts.", delc_main: "This is “My chart”; after deleting, your oldest remaining chart becomes your chart and your daily horoscope follows it. That counts as one of your two changes this month.",
+      delc_main0: "You’ve already changed “My chart” twice this month, so you won’t have one until {d}.",
+      mc_h: "Change “My chart”", mc_body: "You can change “My chart” only twice a month (30 days), because your daily horoscope, transits and personal features are worked out from it. Keep it for your own chart.",
+      mc_left2: "You have 2 changes left this month.", mc_left1: "This is your last change this month.", mc_ok: "Confirm change", mc_admin: "You’re an admin, so there’s no limit for you.",
+      mc_limit_h: "No changes left this month", mc_limit: "You’ve changed “My chart” twice in the last 30 days. You can change it again from {d}.", mc_okay: "OK",
+      mc_mine_off: "You can’t make this “My chart” right now because you’ve changed it twice this month. You can again from {d}.",
+      mc_locked: "Chart saved, but it isn’t “My chart” yet because you’ve changed it twice this month. You can make it yours from {d}.", saved_charts: "Your charts",
       limit: "Free plan keeps {n} charts. This one was calculated but not saved.",
       need_city: "Choose a city from the list", need_date: "Invalid date",
       big_sun: "Sun", big_moon: "Moon", big_asc: "Rising",
@@ -506,8 +518,8 @@
       <div class="cities" id="cities" role="listbox"></div>
       <label>${T("indian_style")}</label>
       <div class="seg" id="f-style"><button type="button" data-v="north" aria-pressed="${S.style === "north"}">${T("north")}</button><button type="button" data-v="south" aria-pressed="${S.style === "south"}">${T("south")}</button></div>
-      <label class="switch mt8"><input type="checkbox" id="f-mine" ${S.session.profiles.some((p) => p.is_main) ? "" : "checked"}> ${T("is_mine")}</label>
-      <p class="muted small">${T("is_mine_note")}</p>
+      <label class="switch mt8"><input type="checkbox" id="f-mine" ${mainBlocked() ? "disabled" : S.session.profiles.some((p) => p.is_main) ? "" : "checked"}> ${T("is_mine")}</label>
+      <p class="muted small">${mainBlocked() ? T("mc_mine_off").replace("{d}", mainDay(mainQ().next_at)) : T("is_mine_note")}</p>
       <button class="btn block" id="f-go">${T("calc")}</button>
     </form>`;
   }
@@ -556,6 +568,10 @@
       const d = new Date(f.year, f.month - 1, f.day);
       if (d.getMonth() !== f.month - 1) return toast(T("need_date"));
       if (!f.city_id) return toast(T("need_city"));
+      if ($("#f-mine").checked) return confirmMain(send);
+      send();
+    };
+    async function send() {
       const go = $("#f-go"); go.disabled = true; go.innerHTML = `<span class="spinner"></span> ${T("calculating")}`;
       try {
         const res = await post("/api/chart", { name: f.name, day: f.day, month: f.month, year: f.year, hour: f.hour, minute: f.minute,
@@ -569,9 +585,11 @@
         await refreshSession(); haptic("medium");
         if (S.matchToken) return setTab("match");
         VIEWS.chart();
-        if (res.profile_id && (S.session.profiles.find((p) => p.id === res.profile_id) || {}).is_main) toast(T("main_set"));
+        if (res.main_locked != null) sheet(`<p class="small">${T("mc_locked").replace("{d}", mainDay(res.main_locked))}</p>
+          <button class="btn block" data-close>${T("mc_okay")}</button>`, (e, close) => { if (e.target.closest("[data-close]")) close(); });
+        else if (res.profile_id && (S.session.profiles.find((p) => p.id === res.profile_id) || {}).is_main) toast(T("main_set"));
       } catch (err) { toast(T("err") + err.message); go.disabled = false; go.textContent = T("calc"); }
-    };
+    }
   }
 
   function mainBadge() {
@@ -580,6 +598,28 @@
     if (!p) return "";
     return p.is_main ? `<p class="mine-badge">⭐ ${T("my_chart")}</p>`
       : `<button class="btn small ghost mine-set" id="set-main">⭐ ${T("make_main")}</button>`;
+  }
+
+  /* «خارطتي» may change twice per 30 days (server: app/mainchart.py) */
+  const mainQ = () => (S.session && S.session.main_quota) || { limit: 2, left: 2, next_at: null, exempt: false };
+  const mainDay = (iso) => { try { return new Date(iso).toLocaleDateString(S.lang === "ar" ? "ar-SY" : "en-GB", { day: "numeric", month: "long" }); } catch (e) { return ""; } };
+  const mainBlocked = () => { const q = mainQ(); return !q.exempt && q.left <= 0; };
+  function mainLimitSheet(iso) {
+    sheet(`<h3>${T("mc_limit_h")}</h3><p class="small">${T("mc_limit").replace("{d}", mainDay(iso || mainQ().next_at))}</p>
+      <button class="btn block" data-close>${T("mc_okay")}</button>`, (e, close) => { if (e.target.closest("[data-close]")) close(); });
+  }
+  // Ask before a change that counts. The first ever "My chart" is free, so no question then.
+  function confirmMain(onYes) {
+    const q = mainQ();
+    if (!S.session.profiles.some((p) => p.is_main) && q.left >= q.limit) return onYes();
+    if (mainBlocked()) return mainLimitSheet(q.next_at);
+    sheet(`<h3>${T("mc_h")}</h3><p class="small">${T("mc_body")}</p>
+      <p class="small warn">${q.exempt ? T("mc_admin") : T(q.left >= 2 ? "mc_left2" : "mc_left1")}</p>
+      <button class="btn block" data-go>${T("mc_ok")}</button>
+      <button class="btn ghost block" data-close>${T("cancel")}</button>`, (e, close) => {
+      if (e.target.closest("[data-close]")) return close();
+      if (e.target.closest("[data-go]")) { close(); onYes(); }
+    });
   }
 
   function bigThree(c) {
@@ -716,11 +756,15 @@
     };
     document.querySelectorAll("[data-invite]").forEach((b) => b.onclick = () => setTab("invite"));
     const sm = $("#set-main");
-    if (sm) sm.onclick = async () => {
+    if (sm) sm.onclick = () => confirmMain(async () => {
       sm.disabled = true;
       try { await post(`/api/profiles/${S.profileId}/main`); await refreshSession(); haptic("medium"); toast(T("main_set")); VIEWS.chart(); }
-      catch (e) { toast(T("err") + e.message); sm.disabled = false; }
-    };
+      catch (e) {
+        sm.disabled = false;
+        if (e.message.startsWith("main_limit")) { await refreshSession(); return mainLimitSheet(e.message.split(":").slice(1).join(":")); }
+        toast(T("err") + e.message);
+      }
+    });
     $("#share").onclick = () => {
       const url = `https://t.me/${S.session.meta.bot}`;
       const text = S.lang === "ar" ? "احسب خارطتك الفلكية الغربية والفيدية مجاناً مع بوت الخيميائي ✨" : "Cast your Western & Vedic birth chart for free ✨";
@@ -733,7 +777,7 @@
   function deleteChart(pid) {
     const p = S.session.profiles.find((x) => x.id === pid) || {};
     sheet(`<h3>${T("delc_h")}</h3><p class="small">${T("delc_body").replace("{n}", esc(p.name || ""))}</p>
-      ${p.is_main ? `<p class="small warn">${T("delc_main")}</p>` : ""}
+      ${p.is_main ? `<p class="small warn">${T("delc_main")}${mainBlocked() ? " " + T("delc_main0").replace("{d}", mainDay(mainQ().next_at)) : ""}</p>` : ""}
       <button class="btn solid-danger block" data-go>${T("del")}</button>
       <button class="btn ghost block" data-close>${T("cancel")}</button>`, async (e, close) => {
       if (e.target.closest("[data-close]")) return close();

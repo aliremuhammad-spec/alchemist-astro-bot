@@ -452,3 +452,35 @@ def test_booking_chat_relay():
         assert await db.pool().fetchval("SELECT topic FROM booking_chats WHERE user_id=1301") == "قراءة الخارطة الولادية"
         await db.close()
     run(go())
+
+
+# ───────────── «خارطتي»: twice per 30 days ─────────────
+
+def test_main_chart_changes_are_limited():
+    from app import mainchart as mc
+
+    async def go():
+        db = await fresh_db()
+        await add_user(db, 501)
+        p = db.pool()
+        ids = [await p.fetchval("""INSERT INTO profiles(user_id,name,birth_date,lat,lng,tz)
+                                   VALUES(501,$1,'1990-01-01',1,1,'UTC') RETURNING id""", f"p{i}") for i in range(5)]
+        await mc.change(501, ids[0])                                  # the first "My chart" is free
+        assert (await mc.quota(501))["left"] == 2
+        assert await mc.change(501, ids[0]) is None                   # already: no change
+        await mc.change(501, ids[1]); await mc.change(501, ids[2])
+        q = await mc.quota(501)
+        assert q["left"] == 0 and q["next_at"]
+        with pytest.raises(mc.MainLimit):
+            await mc.change(501, ids[3])
+        await p.execute("UPDATE profiles SET is_main=FALSE WHERE user_id=501")   # no free reset by losing it
+        with pytest.raises(mc.MainLimit):
+            await mc.change(501, ids[3])
+        await db.init(DSN)                                            # nor by a reboot's backfill
+        assert not await p.fetchval("SELECT 1 FROM profiles WHERE user_id=501 AND is_main")
+        await p.execute("""UPDATE main_changes SET at=now()-interval '31 days'
+                           WHERE id=(SELECT min(id) FROM main_changes WHERE user_id=501 AND counted)""")
+        assert (await mc.quota(501))["left"] == 1                     # the oldest one aged out
+        await mc.change(501, ids[3])
+        assert await p.fetchval("SELECT count(*) FROM profiles WHERE user_id=501 AND is_main") == 1
+    run(go())

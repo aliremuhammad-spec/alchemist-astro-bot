@@ -163,8 +163,19 @@ CREATE TABLE IF NOT EXISTS notices (
 -- "My chart": the one profile that personal features (daily sign, transits, personal forecasts) follow
 ALTER TABLE daily_prefs ADD COLUMN IF NOT EXISTS follow_main BOOLEAN NOT NULL DEFAULT FALSE;
 CREATE UNIQUE INDEX IF NOT EXISTS profiles_one_main ON profiles(user_id) WHERE is_main;
+-- 2026-12: «خارطتي» can change at most twice per 30 days (app/mainchart.py); rows kept 60 days
+CREATE TABLE IF NOT EXISTS main_changes (
+  id         BIGSERIAL PRIMARY KEY,
+  user_id    BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  profile_id BIGINT,
+  counted    BOOLEAN NOT NULL DEFAULT TRUE,
+  at         TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS main_changes_user ON main_changes(user_id, at);
+-- Backfill a missing "My chart", except for users who just used up their changes (no free reset on reboot)
 UPDATE profiles SET is_main=TRUE WHERE id IN (
-  SELECT min(id) FROM profiles GROUP BY user_id HAVING NOT bool_or(is_main));
+  SELECT min(id) FROM profiles GROUP BY user_id HAVING NOT bool_or(is_main))
+  AND user_id NOT IN (SELECT user_id FROM main_changes WHERE at > now() - interval '30 days');
 
 -- English forecast files live in their own tables (same shape as the Arabic ones)
 CREATE TABLE IF NOT EXISTS content_daily_en (LIKE content_daily INCLUDING ALL);

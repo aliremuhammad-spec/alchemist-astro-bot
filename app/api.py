@@ -59,7 +59,13 @@ async def session(user: dict = Depends(current_user)):
         "daily": _daily_out(daily),
         "meta": meta(),
         "match": await _match_on(user["id"]),
+        "main_quota": await _main_quota(user["id"]),
     }
+
+
+async def _main_quota(uid: int) -> dict:
+    from . import mainchart
+    return await mainchart.quota(uid)
 
 
 async def _match_on(uid: int) -> bool:
@@ -191,6 +197,7 @@ async def chart(body: ChartIn, user: dict = Depends(current_user)):
     b = _birth(body.name.strip(), d, tm, city, body.country.upper())
     c = await heavy.run(compute, b)
     profile_id = None
+    main_locked = None
     if body.save:
         n = await db.pool().fetchval("SELECT count(*) FROM profiles WHERE user_id=$1", user["id"])
         limit_hit = (n >= settings.free_profiles and user["id"] not in settings.admin_ids
@@ -204,11 +211,16 @@ async def chart(body: ChartIn, user: dict = Depends(current_user)):
                 user["id"], b.name or (user["first_name"] or "—"), d, tm, body.city_id, b.city, b.country,
                 b.lat, b.lng, b.tz, style)
             if mine:
-                await set_main(user["id"], profile_id)
+                from . import mainchart
+                try:
+                    await set_main(user["id"], profile_id)
+                except mainchart.MainLimit as e:   # the chart is saved; it just can't become "My chart" yet
+                    main_locked = e.next_at or ""
     await db.event(user["id"], "chart")
     out = await heavy.run(_chart_out, c, style, lang, body.theme)
     out["profile_id"] = profile_id
     out["profile_limit_hit"] = body.save and profile_id is None
+    out["main_locked"] = main_locked
     out["sun_sign"] = c["western"]["points"]["sun"]["sign"]
     return out
 
@@ -243,31 +255,44 @@ async def delete_profile(pid: int, user: dict = Depends(current_user)):
     was_main = await db.pool().fetchval(
         "DELETE FROM profiles WHERE id=$1 AND user_id=$2 RETURNING is_main", pid, user["id"])
     if was_main:  # "My chart" passes to the oldest remaining chart, so personal features keep working
+        from . import mainchart
         nxt = await db.pool().fetchval("SELECT id FROM profiles WHERE user_id=$1 ORDER BY id LIMIT 1", user["id"])
         if nxt:
-            await set_main(user["id"], nxt)
+            try:   # the hand-over counts as a change; with none left the user simply has no "My chart" for now
+                await set_main(user["id"], nxt, count_always=True)
+            except mainchart.MainLimit:
+                pass
     return {"ok": True}
 
 
-async def set_main(uid: int, pid: int) -> None:
-    """Make one profile "My chart" and re-point everything that follows it (daily sign, later transits)."""
-    async with db.pool().acquire() as c, c.transaction():
-        await c.execute("UPDATE profiles SET is_main=FALSE WHERE user_id=$1 AND is_main AND id<>$2", uid, pid)
-        bd = await c.fetchval("UPDATE profiles SET is_main=TRUE WHERE id=$1 AND user_id=$2 RETURNING birth_date", pid, uid)
-    if bd is None:
+async def set_main(uid: int, pid: int, *, count_always: bool = False) -> bool:
+    """Make one profile "My chart" and re-point everything that follows it (daily sign, later transits).
+    Limited to mainchart.LIMIT changes per 30 days (raises mainchart.MainLimit). True if it changed."""
+    from . import mainchart
+    try:
+        bd = await mainchart.change(uid, pid, count_always=count_always)
+    except LookupError:
         raise HTTPException(404, "profile")
+    if bd is None:
+        return False
     sign = await run_in_threadpool(sun_sign, bd.year, bd.month, bd.day)
     r = await db.pool().execute("UPDATE daily_prefs SET sign=$2 WHERE user_id=$1 AND follow_main", uid, sign)
     if not r.endswith(" 0"):
         from . import scheduler
         scheduler.invalidate()
+    return True
 
 
 @router.post("/profiles/{pid}/main")
 async def make_main(pid: int, user: dict = Depends(current_user)):
-    await set_main(user["id"], pid)
-    await db.event(user["id"], "main_chart_set")
-    return {"ok": True}
+    from . import mainchart
+    try:
+        changed = await set_main(user["id"], pid)
+    except mainchart.MainLimit as e:
+        raise HTTPException(409, "main_limit:" + (e.next_at or ""))
+    if changed:
+        await db.event(user["id"], "main_chart_set")
+    return {"ok": True, "main_quota": await mainchart.quota(user["id"])}
 
 
 @router.post("/profiles/{pid}/send")

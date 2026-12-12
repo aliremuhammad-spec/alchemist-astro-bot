@@ -69,6 +69,8 @@ async def roll_up_events(keep_days: int = 90) -> int:
                WHERE created_at < now() - make_interval(days => $1) GROUP BY 1,2
                ON CONFLICT (day,name) DO UPDATE SET n = events_daily.n + EXCLUDED.n""", keep_days)
         r = await c.execute("DELETE FROM events WHERE created_at < now() - make_interval(days => $1)", keep_days)
+        # «خارطتي» change log: only the last 30 days matter (app/mainchart.py)
+        await c.execute("DELETE FROM main_changes WHERE at < now() - interval '60 days'")
     return int(r.split()[-1])
 
 
