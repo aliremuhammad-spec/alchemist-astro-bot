@@ -20,6 +20,7 @@ from .api import router as api_router
 from .monetize import router as monetize_router
 from .admin import router as admin_router
 from .places import router as places_router
+from .transits import router as transits_router
 from .bot.handlers import router as bot_router
 from .config import settings
 
@@ -192,6 +193,7 @@ async def csp_report(request: Request):
     return {"ok": True}
 app.include_router(api_router)
 app.include_router(places_router)
+app.include_router(transits_router)
 app.include_router(monetize_router)
 app.include_router(admin_router)
 

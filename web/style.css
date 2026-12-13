@@ -462,3 +462,7 @@ html.light .btn.ghost.danger-text { color: var(--danger); }
 .places-cta { margin-top: 10px; }
 .pl-both { background: var(--panel, rgba(226,184,102,.08)); border: 1px solid rgba(226,184,102,.35); border-radius: 12px; padding: 10px 12px; }
 .pl-both p { margin: 6px 0 0; }
+/* my weekly forecast */
+.mt-item summary .mt-when { display: block; font-weight: 400; margin-top: 3px; }
+.mt-item p { margin: 6px 0; line-height: 1.7; }
+.mt-adv { background: rgba(226,184,102,.08); border-radius: 10px; padding: 8px 10px; }

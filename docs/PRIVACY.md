@@ -201,3 +201,10 @@ If we change this policy we update the date above, and we notify you through the
 - **“Send to chat”** sends the map image and the best cities only to your own chat with the bot.
 - **Sharing “my best city”**: you choose the person or group in Telegram. The message holds the city's name, the line “I found my best city. Will you travel with me?” and a button. It contains nothing from your chart: no birth date, time or place, and no planet lines. It is sent under your Telegram name like any message you send, and everyone in that chat or group can see it.
 - **The button** opens the bot with a code tied to your Telegram account number, like an invite link, so we know the friend came from you. If they are new, it counts as an invite under the invite rules (section 1), and they receive nothing about you beyond what is in the message.
+
+## 14. Your weekly forecast (transits and dashas)
+
+- **What we use**: the birth date, time and place of “My chart”. We keep the chart's planet positions (worked out from those details) so we don't recalculate them every week; they are replaced when you change “My chart” and deleted with your data.
+- **When it comes**: once a week, on the weekday you were born, at your daily horoscope time in your timezone. You can turn it off in the app at any time.
+- **What we keep**: each week's forecast (which transits and dasha periods it shows, and their dates), so the app can show it again during the week. Forecasts are deleted after 60 days, or when you delete your data. We log that a forecast was sent, like the rest of the usage history.
+- Nobody else receives it: it goes only to your own chat with the bot.

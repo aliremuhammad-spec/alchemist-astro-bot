@@ -61,7 +61,13 @@ async def session(user: dict = Depends(current_user)):
         "match": await _match_on(user["id"]),
         "main_quota": await _main_quota(user["id"]),
         "places_on": user["id"] in settings.admin_ids or await _places_public(),
+        "transits_on": await _transits_on(user["id"]),
     }
+
+
+async def _transits_on(uid: int) -> bool:
+    from . import transits
+    return transits.ready() and (uid in settings.admin_ids or await transits.is_public())
 
 
 async def _places_public() -> bool:

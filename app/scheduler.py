@@ -109,8 +109,10 @@ RELOAD_EVERY = 6 * 3600
 
 
 def invalidate() -> None:
-    """Call after a user/channel changes their delivery settings."""
+    """Call after a user/channel changes their delivery settings (or «خارطتي»)."""
     _sched["dirty"] = True
+    from . import transits
+    transits.invalidate()
 
 
 def forget_content(day=None) -> None:
@@ -275,6 +277,11 @@ async def tick(bot: Bot) -> None:
             await dispatch_chats(bot)
         except Exception:
             log.exception("dispatch failed")
+        try:
+            from . import transits
+            await transits.dispatch(bot)
+        except Exception:
+            log.exception("weekly transits dispatch failed")
 
 
 _urls: dict = {}

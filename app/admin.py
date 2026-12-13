@@ -240,8 +240,10 @@ async def fetch_now(_: dict = Depends(admin_user)):
 
 async def _interp_all() -> dict:
     from . import places
+    from . import transits
     return {**interp.status(), "compat": interp.compat.status(), "acg": interp.acg.status(),
-            "acg_on": await places.is_public()}
+            "acg_on": await places.is_public(), "timing": interp.timing.status(),
+            "transits_on": await transits.is_public()}
 
 
 @router.get("/interp")
@@ -255,6 +257,21 @@ async def places_public(body: dict, _: dict = Depends(admin_user)):
     from . import places
     await places.set_public(bool(body.get("on")))
     return await _interp_all()
+
+
+@router.post("/transits/public")
+async def transits_public(body: dict, _: dict = Depends(admin_user)):
+    """Weekly personal forecasts go live (admins always see theirs)."""
+    from . import transits
+    await transits.set_public(bool(body.get("on")))
+    return await _interp_all()
+
+
+@router.post("/transits/test")
+async def transits_test(request: Request, user: dict = Depends(admin_user)):
+    """Send the admin their own weekly forecast now, as if today were their day."""
+    from . import transits
+    return await transits.send_test(request.app.state.bot, user["id"])
 
 
 @router.post("/interp/upload")

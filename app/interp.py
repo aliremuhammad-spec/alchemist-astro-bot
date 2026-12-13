@@ -36,9 +36,11 @@ def _norm(v):
 
 
 def kind_of(payload: dict) -> str:
-    """'compat' for the compatibility database, 'acg' for the astrocartography texts,
-    'natal' for the chart-interpretation database."""
+    """'compat' for the compatibility database, 'acg' for the astrocartography texts, 'timing' for the
+    transits-and-dashas database (weekly forecasts), 'natal' for the chart-interpretation database."""
     name = str((payload.get("meta") or {}).get("name", "")).lower()
+    if "timing" in name or any(e.get("category") in ("dasha_pd", "gochara_from_moon") for e in payload["entries"]):
+        return "timing"
     if "astrocartography" in name or any(e.get("category") == "acg_line" for e in payload["entries"][:400]):
         return "acg"
     if "compat" in name or any(e.get("category") == "syn_aspect" for e in payload["entries"][:400]):
@@ -77,8 +79,14 @@ def parse_upload(raw: bytes, filename: str = "") -> dict:
             c = sqlite3.connect(f.name)
             cols = [d[0] for d in c.execute("SELECT * FROM entries LIMIT 1").description]
             entries = [dict(zip(cols, r)) for r in c.execute("SELECT * FROM entries")]
-            reference = {n: json.loads(j) for n, j in c.execute("SELECT name, json FROM reference")}
-            meta = json.loads(c.execute("SELECT json FROM meta").fetchone()[0])
+            mcols = [d[0] for d in c.execute("SELECT * FROM meta LIMIT 1").description]
+            if "key" in mcols:             # timing database: meta(key, value) holds the reference tables too
+                kv = {k: json.loads(v) for k, v in c.execute("SELECT key, value FROM meta")}
+                reference = {k: kv.pop(k) for k in list(kv) if isinstance(kv[k], dict) and k != "disclaimer"}
+                meta = kv
+            else:
+                reference = {n: json.loads(j) for n, j in c.execute("SELECT name, json FROM reference")}
+                meta = json.loads(c.execute("SELECT json FROM meta").fetchone()[0])
             try:
                 bi = c.execute("SELECT json FROM bot_instructions").fetchone()
                 if bi:
@@ -181,7 +189,8 @@ class Store:
 natal = Store("interp_entries", "interp")
 compat = Store("compat_entries", "compat")
 acg = Store("acg_entries", "acgdb")       # astrocartography lines: category acg_line, k1 planet, k2 angle
-STORES = {"natal": natal, "compat": compat, "acg": acg}
+timing = Store("timing_entries", "timingdb")  # transits, gochara and dashas for the weekly forecast
+STORES = {"natal": natal, "compat": compat, "acg": acg, "timing": timing}
 _index, _meta, _reference = natal.index, natal.meta, natal.reference
 
 
@@ -193,6 +202,7 @@ async def load() -> int:
     n = await natal.load()
     await compat.load()
     await acg.load()
+    await timing.load()
     return n
 
 

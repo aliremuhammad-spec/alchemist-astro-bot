@@ -66,7 +66,7 @@
       ch_why_h: "شو بتستفيد؟", ch_why: ["محتوى يومي جاهز ومجاني بينشر لحاله بالوقت واللغة اللي بتختارها", "الأوقات بالمنشور محوّلة لتوقيت جمهورك", "منشور ثابت كل يوم بيحافظ على تفاعل قناتك", "💰 عمولة 20% من النجوم اللي بيدفعها كل متابع بيدخل من رابطك، لمدة 3 شهور، وتلغرام بيحوّلها لرصيدك مباشرة"],
       ch_aff_h: "كيف تاخد عمولة 20%؟", ch_aff_steps: ["افتح بروفايل البوت بتلغرام ← «برنامج الإحالة» (أو الإعدادات ← نجومي ← اربح نجوم)", "انضم بقناتك وانسخ رابط الإحالة", "الصقه هون بإعدادات القناة، وكل منشور يومي بيحمل رابطك"],
       ch_ref: "رابط الإحالة تبعك (t.me/…?start=_tgr_…)", ch_ref_bad: "الرابط لازم يكون رابط إحالة البوت من تلغرام",
-      prem_contact: "💬 تواصل مع الإدارة", prem_or_invite: "أو اربح أيام مميز مجاناً: كل صديق نشط = 3 أيام", interp_h: "قاعدة التفسيرات", interp_n: "مدخلات محمّلة", interp_up: "رفع ملف قاعدة (تفسيرات أو توافق أو خرائط فلكية: .sqlite أو .json أو .json.gz)، البوت بيتعرّف عليها لحاله", compat_db: "قاعدة التوافق", acg_db: "قاعدة الخرائط الفلكية", acg_on: "«أفضل أماكنك» شغّالة لكل المميزين (شيل الإشارة لتخفيها عنهم)", interp_ok: "تم الاستيراد: {n} مدخل", send: "ابعتها عالمحادثة", sent: "بعتنا الخارطة عالمحادثة مع البوت",
+      prem_contact: "💬 تواصل مع الإدارة", prem_or_invite: "أو اربح أيام مميز مجاناً: كل صديق نشط = 3 أيام", interp_h: "قاعدة التفسيرات", interp_n: "مدخلات محمّلة", interp_up: "رفع ملف قاعدة (تفسيرات أو توافق أو خرائط فلكية أو عبورات وداشات: .sqlite أو .json أو .json.gz)، البوت بيتعرّف عليها لحاله", compat_db: "قاعدة التوافق", acg_db: "قاعدة الخرائط الفلكية", acg_on: "«أفضل أماكنك» شغّالة لكل المميزين (شيل الإشارة لتخفيها عنهم)", interp_ok: "تم الاستيراد: {n} مدخل", send: "ابعتها عالمحادثة", sent: "بعتنا الخارطة عالمحادثة مع البوت",
       share: "شارك", del: "حذف", deleted: "انحذفت الخارطة",
       delc_h: "حذف الخارطة", delc_body: "رح تنحذف خارطة «{n}» نهائياً من خرائطك.", delc_main: "هي «خارطتي»، فبعد الحذف بتصير أقدم خارطة باقية هي خارطتك وبرجك اليومي بيتبعها. وهاد بينحسب من التغييرين المسموحين كل شهر.",
       delc_main0: "وبما إنك غيّرت «خارطتي» مرتين هالشهر، ما رح يكون عندك «خارطتي» لحتى {d}.",
@@ -117,6 +117,13 @@
       mo_title: "توقعات الشهر", mo_sub: "برجك هالشهر: الحب والمال والشغل، أسبوع بأسبوع", mo_none: "توقعات هالشهر لسا ما نزلت، جرّب بعد شوي.",
       mo_yours: "برجك", mo_advice: "نصيحة الشهر", mo_sky: "أجواء الشهر العامة",
       mo_cta_h: "عندك سؤال عن برجك؟", mo_cta_sub: "تابعنا على إنستغرام، واترك سؤالك بتعليق على ريلاتنا، ومنرد عليك بالتعليقات أو بريل جديد.",
+      mt_title: "توقعاتي الأسبوعية", mt_sub: "عبورات الكواكب على «خارطتي» والداشا، كل أسبوع بيوم ميلادك", mt_on: "ابعتلي ياها عالمحادثة كل أسبوع",
+      mt_when: "بتوصلك كل {day} على ساعة الأبراج اليومية", mt_west: "🌍 العبورات", mt_vedic: "🕉 الفيدي", mt_quiet: "أسبوع هادي بدون عبورات قوية على خارطتك.",
+      mt_soon: "التوقعات الأسبوعية الشخصية رح تنزل قريباً.", mt_nomain: "التوقعات بتنحسب على «خارطتي». ضيف خارطتك وأشّر عليها بالنجمة.",
+      mt_locked: "التوقعات الكاملة، مع تواريخ كل عبور ونصيحته والداشا اللي عم تعيشها، للمشتركين المميزين.", mt_teaser: "أقوى عبور بأسبوعك",
+      mt_notime: "ساعة ولادتك مش مسجلة، فما حسبنا البيوت والزوايا والداشا.", mt_advice: "نصيحة",
+      weekdays: ["الاتنين", "التلاتا", "الأربعا", "الخميس", "الجمعة", "السبت", "الأحد"],
+      timing_db: "قاعدة العبورات والداشات", transits_on: "التوقعات الأسبوعية الشخصية شغّالة للكل (طافية: بس الأدمن بيشوفها)", transits_test: "ابعتلي تقريري هلأ", transits_sent: "بعتنا تقريرك ({n} فقرات)",
       week_title: "الاختيارات الفلكية الأسبوعية", week_sub: "أفضل الأوقات للبدايات والعقود والسفر، بتوقيتك", week_none: "ما في اختيارات منشورة لهالأسبوع لسا.",
       week_locked: "الاختيارات الأسبوعية للمشتركين المميزين: أفضل نوافذ الأسبوع للبدايات والعقود والسفر، وأوقات يُفضّل تجنّبها، محوّلة لتوقيتك.",
       week_tz: "الأوقات محوّلة لتوقيت: ", go_premium: "اشترك بالمميز", send_time: "وقت الإرسال", tz: "المنطقة الزمنية", sign_pick: "البرج",
@@ -234,7 +241,7 @@
       ch_why_h: "What you get", ch_why: ["Free daily content posted automatically at your time and language", "Times in posts are converted to your audience's zone", "A steady daily post keeps your channel engaged", "💰 20% of the Stars spent by everyone who joins through your link, for 3 months, paid by Telegram to your balance"],
       ch_aff_h: "How to earn the 20%", ch_aff_steps: ["Open the bot's profile in Telegram → Affiliate program (or Settings → My Stars → Earn Stars)", "Join with your channel and copy the referral link", "Paste it here in the channel settings so every daily post carries it"],
       ch_ref: "Your referral link (t.me/…?start=_tgr_…)", ch_ref_bad: "Use the bot's Telegram referral link",
-      prem_contact: "💬 Contact the team", prem_or_invite: "Or earn Premium days for free: each active friend = 3 days", interp_h: "Interpretation database", interp_n: "entries loaded", interp_up: "Upload a database (interpretations, compatibility or astrocartography: .sqlite, .json or .json.gz); detected automatically", compat_db: "Compatibility database", acg_db: "Astrocartography database", acg_on: "«Your best places» is on for all Premium users (untick to hide it from them)", interp_ok: "Imported: {n} entries", send: "Send to chat", sent: "Chart sent to your chat with the bot",
+      prem_contact: "💬 Contact the team", prem_or_invite: "Or earn Premium days for free: each active friend = 3 days", interp_h: "Interpretation database", interp_n: "entries loaded", interp_up: "Upload a database (interpretations, compatibility, astrocartography or transits and dashas: .sqlite, .json or .json.gz); detected automatically", compat_db: "Compatibility database", acg_db: "Astrocartography database", acg_on: "«Your best places» is on for all Premium users (untick to hide it from them)", interp_ok: "Imported: {n} entries", send: "Send to chat", sent: "Chart sent to your chat with the bot",
       share: "Share", del: "Delete", deleted: "Chart deleted",
       delc_h: "Delete chart", delc_body: "The chart “{n}” will be permanently removed from your charts.", delc_main: "This is “My chart”; after deleting, your oldest remaining chart becomes your chart and your daily horoscope follows it. That counts as one of your two changes this month.",
       delc_main0: "You’ve already changed “My chart” twice this month, so you won’t have one until {d}.",
@@ -285,6 +292,13 @@
       mo_title: "Monthly forecast", mo_sub: "Your sign this month: love, money and work, week by week", mo_none: "This month's forecast isn't out yet; try again shortly.",
       mo_yours: "your sign", mo_advice: "Advice of the month", mo_sky: "The month's general atmosphere",
       mo_cta_h: "Got a question about your sign?", mo_cta_sub: "Follow us on Instagram and leave your question as a comment on our reels; we answer in the comments or in a new reel.",
+      mt_title: "My weekly forecast", mt_sub: "Planets moving over “My chart” and your dasha, every week on the day you were born", mt_on: "Send it to my chat every week",
+      mt_when: "Arrives every {day} at your daily horoscope time", mt_west: "🌍 Transits", mt_vedic: "🕉 Vedic", mt_quiet: "A quiet week with no strong transits to your chart.",
+      mt_soon: "Personal weekly forecasts are coming soon.", mt_nomain: "The forecast is worked out from “My chart”. Add your chart and mark it with the star.",
+      mt_locked: "The full forecast, with each transit's dates and advice and your current dasha, is for Premium members.", mt_teaser: "Your strongest transit this week",
+      mt_notime: "Your birth time isn't saved, so houses, angles and the dasha are left out.", mt_advice: "Advice",
+      weekdays: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+      timing_db: "Transits and dashas database", transits_on: "Personal weekly forecasts are on for everyone (off: admins only)", transits_test: "Send me my forecast now", transits_sent: "Sent your forecast ({n} items)",
       week_title: "Weekly electional picks", week_sub: "Best windows for beginnings, contracts and travel, in your time", week_none: "No picks published for this week yet.",
       week_locked: "Weekly picks are for Premium members: the week's best windows for beginnings, contracts and travel, plus times to avoid, in your time zone.",
       week_tz: "Times shown in: ", go_premium: "Go Premium", send_time: "Send at", tz: "Time zone", sign_pick: "Sign",
@@ -1249,6 +1263,7 @@
         ${T("signs").map((s, i) => `<option value="${i}" ${d.sign === i && !d.follow_main ? "selected" : ""}>${GLYPHS[i]} ${s}</option>`).join("")}</select></div></div>
       <label for="d-tz">${T("tz")}</label><select id="d-tz">${tzs.map((z) => `<option ${z === tzOk ? "selected" : ""}>${z}</option>`).join("")}</select>
       <button class="btn block" id="d-save">${T("save")}</button></div>
+      ${S.session.transits_on ? `<button class="card week-link" id="go-mt"><span class="wl-ic" aria-hidden="true">🔭</span><span><b>${T("mt_title")}</b><small class="muted">${T("mt_sub")}</small></span><span aria-hidden="true">‹</span></button>` : ""}
       <button class="card week-link" id="go-month"><span class="wl-ic" aria-hidden="true">🌙</span><span><b>${T("mo_title")}</b><small class="muted">${T("mo_sub")}</small></span><span aria-hidden="true">‹</span></button>
       <button class="card week-link" id="go-week"><span class="wl-ic" aria-hidden="true">🗓</span><span><b>${T("week_title")}</b><small class="muted">${T("week_sub")}</small></span><span aria-hidden="true">‹</span></button>
       <section class="card" id="today"><div class="row between"><h3>${T("today_h")}</h3>
@@ -1263,6 +1278,7 @@
     };
     $("#t-sign").onchange = loadToday; $("#d-tz").onchange = loadToday; loadToday();
     $("#go-week").onclick = () => setTab("weekly");
+    if ($("#go-mt")) $("#go-mt").onclick = () => setTab("mytransits");
     $("#go-month").onclick = () => setTab("monthly");
     $("#d-save").onclick = async () => {
       const sign = $("#d-sign").value;
@@ -1312,6 +1328,49 @@
     ["copy", "cut", "contextmenu", "selectstart", "dragstart"].forEach((ev) => box.addEventListener(ev, (e) => e.preventDefault()));
     bindBack();
     function bindBack() { $("#wk-back").onclick = () => setTab("daily"); }
+  };
+
+  /* ───────────── my weekly forecast: transits + dashas (Premium; free users see a teaser) ───────────── */
+  VIEWS.mytransits = async function renderMyTransits() {
+    $("#view").innerHTML = skeleton(4);
+    let r;
+    try { r = await api(`/api/transits/me?lang=${S.lang}`); } catch (e) { $("#view").innerHTML = `<p class="muted">${T("err")}${esc(e.message)}</p>`; return; }
+    if (S.tab !== "mytransits") return;
+    const head = `<button class="link back" id="mt-back">› ${T("daily_title")}</button><h2>${T("mt_title")}</h2>`;
+    const bindBack = () => { $("#mt-back").onclick = () => setTab("daily"); };
+    if (r.state === "soon" || r.state === "no_main") {
+      $("#view").innerHTML = `${head}<section class="card"><p class="muted">${T(r.state === "soon" ? "mt_soon" : "mt_nomain")}</p>
+        ${r.state === "no_main" ? `<button class="btn block" id="mt-chart">${T("tab_chart")}</button>` : ""}</section>`;
+      bindBack(); if ($("#mt-chart")) $("#mt-chart").onclick = () => setTab("chart"); return;
+    }
+    const dot = { supportive: "🟢", neutral: "🔵", challenging: "🟠" };
+    const on = `<div class="card form"><label class="switch"><input type="checkbox" id="mt-on" ${r.enabled ? "checked" : ""}> ${T("mt_on")}</label>
+      <p class="muted small">${T("mt_when").replace("{day}", T("weekdays")[r.weekday])}</p></div>`;
+    const range = `<p class="muted">«${esc(r.name)}» · ${esc(r.range)}</p>`;
+    if (r.state === "premium") {
+      const t = r.teaser;
+      $("#view").innerHTML = `${head}${range}${t ? `<section class="card"><small class="muted">${T("mt_teaser")}</small><h3>${dot[t.tone] || "🔵"} ${esc(t.title)}</h3><p>${esc(t.summary)}</p></section>` : ""}
+        <section class="card locked"><p>🔒 ${T("mt_locked")}</p><button class="btn block" id="mt-prem">${T("go_premium")}</button></section>${on}`;
+      $("#mt-prem").onclick = () => setTab("premium");
+    } else {
+      const card = (it, open) => `<details class="card wk-day mt-item" ${open ? "open" : ""}><summary>${dot[it.tone] || "🔵"} ${esc(it.title)}${it.when ? `<small class="muted mt-when">📅 ${esc(it.when)}</small>` : ""}</summary>
+        ${it.summary ? `<p class="muted">${esc(it.summary)}</p>` : ""}<p>${esc(it.text)}</p>${it.note ? `<p class="muted small"><i>${esc(it.note)}</i></p>` : ""}
+        ${it.advice ? `<p class="mt-adv">💡 <b>${T("mt_advice")}:</b> ${esc(it.advice)}</p>` : ""}</details>`;
+      const west = r.items.filter((i) => i.group === "western"), ved = r.items.filter((i) => i.group === "vedic");
+      $("#view").innerHTML = `${head}${range}<div class="protected" id="mt">
+        <h3 class="wk-h">${T("mt_west")}</h3>${west.length ? west.map((it, i) => card(it, i === 0)).join("") : `<p class="muted">${T("mt_quiet")}</p>`}
+        ${ved.length ? `<h3 class="wk-h">${T("mt_vedic")}</h3>${ved.map((it) => card(it, false)).join("")}` : ""}
+        ${r.time_known === false ? `<p class="muted small">${T("mt_notime")}</p>` : ""}
+        ${r.disclaimer ? `<p class="muted small">${esc(r.disclaimer)}</p>` : ""}</div>${on}`;
+      const box = $("#mt");
+      ["copy", "cut", "contextmenu", "selectstart", "dragstart"].forEach((ev) => box.addEventListener(ev, (e) => e.preventDefault()));
+    }
+    $("#mt-on").onchange = async (e) => {
+      const v = e.target.checked;
+      try { await post("/api/transits/toggle", { on: v }); toast(T("saved")); haptic(); }
+      catch (err) { e.target.checked = !v; toast(T("err") + err.message); }
+    };
+    bindBack();
   };
 
   /* ───────────── monthly forecast (free) ───────────── */
@@ -1834,6 +1893,9 @@
       <p class="${ip.compat && ip.compat.entries ? "" : "warn"}">${T("compat_db")}: <b class="num">${(ip.compat || {}).entries || 0}</b> ${T("interp_n")}${ip.compat && ip.compat.version ? ` · <span class="num">v${esc(ip.compat.version)}</span>` : ""}</p>
       <p class="${ip.acg && ip.acg.entries ? "" : "warn"}">${T("acg_db")}: <b class="num">${(ip.acg || {}).entries || 0}</b> ${T("interp_n")}${ip.acg && ip.acg.version ? ` · <span class="num">v${esc(ip.acg.version)}</span>` : ""}</p>
       <label class="switch mt8"><input type="checkbox" id="acgon" ${ip.acg_on ? "checked" : ""}> ${T("acg_on")}</label>
+      <p class="${ip.timing && ip.timing.entries ? "" : "warn"}">${T("timing_db")}: <b class="num">${(ip.timing || {}).entries || 0}</b> ${T("interp_n")}${ip.timing && ip.timing.version ? ` · <span class="num">v${esc(ip.timing.version)}</span>` : ""}</p>
+      <label class="switch mt8"><input type="checkbox" id="trson" ${ip.transits_on ? "checked" : ""}> ${T("transits_on")}</label>
+      <button class="btn ghost mt8" id="trtest" ${ip.timing && ip.timing.entries ? "" : "disabled"}>${T("transits_test")}</button>
       <label for="ipf">${T("interp_up")}</label><input id="ipf" type="file" accept=".sqlite,.db,.json,.gz">
       <button class="btn mt8" id="ipu">${T("save")}</button></section>
       <p class="warn ${c.has_today ? "ok" : ""}">${c.has_today ? "✅ " + T("today_ok") : "⚠️ " + T("today_missing")}</p>
@@ -1861,13 +1923,23 @@
       try {
         const r = await fetch("/api/admin/interp/upload", { method: "POST", body: fd, headers });
         const d = await r.json(); if (!r.ok) throw new Error(d.detail || r.status);
-        toast(T("interp_ok").replace("{n}", d.imported) + (d.kind === "compat" ? " · " + T("compat_db") : d.kind === "acg" ? " · " + T("acg_db") : "")); adContent();
+        toast(T("interp_ok").replace("{n}", d.imported) + (d.kind === "compat" ? " · " + T("compat_db") : d.kind === "acg" ? " · " + T("acg_db") : d.kind === "timing" ? " · " + T("timing_db") : "")); adContent();
       } catch (e) { toast(T("err") + e.message); b.disabled = false; b.textContent = T("save"); }
     };
     $("#acgon").onchange = async (e) => {
       const on = e.target.checked;
       try { await post("/api/admin/places/public", { on }); toast(T("saved")); }
       catch (err) { e.target.checked = !on; toast(T("err") + err.message); }
+    };
+    $("#trson").onchange = async (e) => {
+      const on = e.target.checked;
+      try { await post("/api/admin/transits/public", { on }); toast(T("saved")); }
+      catch (err) { e.target.checked = !on; toast(T("err") + err.message); }
+    };
+    $("#trtest").onclick = async () => {
+      const b = $("#trtest"); b.disabled = true; b.innerHTML = `<span class="spinner"></span>`;
+      try { const r = await post("/api/admin/transits/test"); toast(T("transits_sent").replace("{n}", r.items)); } catch (e) { toast(T("err") + e.message); }
+      b.disabled = false; b.textContent = T("transits_test");
     };
     $("#rss").onclick = async () => {
       try { const r = await post("/api/admin/resellers", { items: JSON.parse($("#rsj").value) }); $("#rsj").value = JSON.stringify(r.items, null, 1); toast(T("saved")); }

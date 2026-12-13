@@ -291,3 +291,20 @@ CREATE TABLE IF NOT EXISTS booking_msgs (
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   PRIMARY KEY (admin_chat, admin_msg)
 );
+
+-- Weekly personal forecast (transits + dashas): sent on the birth weekday. natal caches the natal points
+-- of «خارطتي» (natal_key says which version of the chart); enabled = the user's own on/off.
+CREATE TABLE IF NOT EXISTS weekly_transits (
+  user_id    BIGINT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  enabled    BOOLEAN NOT NULL DEFAULT TRUE,
+  last_sent  DATE,
+  natal      JSONB,
+  natal_key  TEXT
+);
+CREATE TABLE IF NOT EXISTS transit_reports (
+  user_id    BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  week_start DATE NOT NULL,
+  data       JSONB NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (user_id, week_start)
+);
