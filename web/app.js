@@ -150,7 +150,8 @@
         ["توافق مفصّل بلا إعلانات", "غربي وفيدي (الأشتاكوتا 36 نقطة) مع 30 تقرير توافق PDF بالشهر (5 بالشهر المجاني للمؤسسين)"],
         ["ملفات غير محدودة", "احفظ خرائط العائلة والأصدقاء بدون حد"],
         ["تقرير فلكي PDF مفصّل", "10 تقارير بالشهر (3 بالشهر المجاني للمؤسسين): تفسير كامل للخارطة الغربية والفيدية مع اليوغات والدشا"],
-        ["قريباً للمشتركين", "اختيارات فلكية أسبوعية مخصصة لخارطتك، العبور اليومي الشخصي، تنبيهات العبور، الحسابات الفيدية المتقدمة (شادبالا وأشتاكافارغا)"]],
+        ["قريباً للمشتركين", "اختيارات فلكية أسبوعية مخصصة لخارطتك، العبور اليومي الشخصي وتنبيهاته، الحسابات الفيدية المتقدمة (شادبالا وأشتاكافارغا)"]],
+      mt_perk_b: "🔭 توقعات أسبوعية شخصية", mt_perk_s: "عبورات الكواكب والداشا على «خارطتي»، بتوصلك كل أسبوع بيوم ميلادك",
       prem_manual: "ما عندك نجوم تلغرام أو ما فيك تشتريها؟",
       pm_btn: "💳 طرق دفع تانية", pm_title: "طرق دفع تانية",
       pm_sub: "تلغرام بيسمح ندفع للخدمات الرقمية بنجوم تلغرام ⭐ بس. هالأزرار بتاخدك لـ<b>وسطاء بيبيعوا النجوم</b>: بتشتري النجوم منهم بالطريقة اللي بتناسبك، بتوصل لحسابك، وبعدها بترجع تدفع فيها هون عادي.",
@@ -325,7 +326,8 @@
         ["Detailed compatibility, no ads", "Western and Vedic (36-point Ashtakoota) with 30 compatibility PDF reports a month (5 in the founders' free month)"],
         ["Unlimited profiles", "Save family and friends without a limit"],
         ["Detailed astrological report PDF", "10 a month (3 in the founders' free month): full Western and Vedic interpretation with yogas and dashas"],
-        ["Coming for members", "Weekly electional picks tailored to your chart, personal daily transits, transit alerts, advanced Vedic strength (Shadbala, Ashtakavarga)"]],
+        ["Coming for members", "Weekly electional picks tailored to your chart, personal daily transits and their alerts, advanced Vedic strength (Shadbala, Ashtakavarga)"]],
+      mt_perk_b: "🔭 Personal weekly forecast", mt_perk_s: "Transits and dashas on “My chart”, every week on the weekday you were born",
       prem_manual: "No Telegram Stars, or can't buy them?",
       pm_btn: "💳 Other payment methods", pm_title: "Other payment methods",
       pm_sub: "Telegram only allows digital services to be paid with Telegram Stars ⭐. These buttons take you to <b>Stars resellers</b>: buy Stars from them with a method that suits you, they land in your account, then come back and pay here as usual.",
@@ -1754,8 +1756,11 @@
     $("#view").innerHTML = skeleton(4);
     const info = await api("/api/premium");
     if (S.tab !== "premium") return;
-    const perks = T("prem_perks").map(([b, s], i) => `<li class="${i === 4 ? "soon" : ""}"><b>${b}</b><span>${s}</span></li>`).join("")
-      + (S.session.places_on ? `<li><b>${T("pl_perk_b")}</b><span>${T("pl_perk_s")}</span></li>` : "");
+    const list = T("prem_perks").slice(), soon = list.pop();
+    if (S.session.places_on) list.push([T("pl_perk_b"), T("pl_perk_s")]);
+    if (S.session.transits_on) list.push([T("mt_perk_b"), T("mt_perk_s")]);
+    const perks = list.map(([b, s]) => `<li><b>${b}</b><span>${s}</span></li>`).join("")
+      + `<li class="soon"><b>${soon[0]}</b><span>${soon[1]}</span></li>`;
     const fd = S.session.founders || {};
     $("#view").innerHTML = `<section class="prem-hero"><div class="star" aria-hidden="true">✦</div><h2>${T("prem_title")}</h2><p class="muted">${T("prem_sub")}</p>
       ${fd.claimed ? `<p class="pill gold">🌟 ${T("fd_badge").replace("{n}", fd.number)}</p>` : ""}</section>${foundersBanner()}
