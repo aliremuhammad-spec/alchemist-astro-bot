@@ -4,8 +4,7 @@ from ..config import settings
 T = {
     "ar": {
         "welcome": (
-            "✨ أهلاً {name}، أنا <b>بوت الخيميائي للفلك</b>.\n"
-            "🧪 <i>هذه نسخة تجريبية (Beta) من تطوير الخيميائي.</i>\n\n"
+            "✨ أهلاً {name}، أنا <b>بوت الخيميائي للفلك</b>، من تطوير الخيميائي.\n\n"
             "مع البوت بتقدر:\n"
             "🔭 تطلع خارطتك الفلكية بالنظامين الغربي والفيدي، بالشكل الهندي الشمالي أو الجنوبي\n"
             "💞 تشوف توافقك مع أي شخص: نسبة التوافق وتحليل العلاقة بالغربي والفيدي\n"
@@ -119,7 +118,7 @@ T = {
             "ℹ️ /about عن البوت والكود المصدري"
         ),
         "about": (
-            "🧪 <b>بوت الخيميائي للفلك</b> · نسخة تجريبية (Beta) من تطوير الخيميائي.\n\n"
+            "✨ <b>بوت الخيميائي للفلك</b> · من تطوير الخيميائي.\n\n"
             "الحسابات بمكتبة Swiss Ephemeris عبر kerykeion. الكود مفتوح المصدر بترخيص AGPL-3.0:\n{source}\n\n"
             "المحتوى للتأمل والترفيه، ولا يغني عن استشارة مختص بالقرارات المهمة."
         ),
@@ -127,8 +126,7 @@ T = {
     },
     "en": {
         "welcome": (
-            "✨ Hi {name}, I'm <b>The Alchemist Astro bot</b>.\n"
-            "🧪 <i>This is a beta version developed by The Alchemist.</i>\n\n"
+            "✨ Hi {name}, I'm <b>The Alchemist Astro bot</b>, developed by The Alchemist.\n\n"
             "Here you can:\n"
             "🔭 Cast your birth chart in Western and Vedic systems (North or South Indian style)\n"
             "💞 Check your compatibility with anyone: a score and a relationship analysis, Western and Vedic\n"
@@ -238,7 +236,7 @@ T = {
         "pay_thanks": "✅ Your message reached the team; we'll reply soon.",
         "help": "✍️ Type @{bot} in any chat: your sign, “Moon in Leo”, or “weekly picks”\n🌙 /month this month's forecast\n🔭 /app open the app\n🎁 /invite invite friends, earn Premium days\n📢 /channel horoscopes for your channel\n💡 /suggest suggest an improvement\n🧾 /paysupport payment support & refunds\n🔐 /privacy privacy policy · /deletemydata delete my data\nℹ️ /about about & source code",
         "about": (
-            "🧪 <b>The Alchemist Astro</b> · beta, developed by The Alchemist.\n\n"
+            "✨ <b>The Alchemist Astro</b> · developed by The Alchemist.\n\n"
             "Calculations use the Swiss Ephemeris via kerykeion. Open source under AGPL-3.0:\n{source}\n\n"
             "Content is for reflection and entertainment, not a substitute for professional advice."
         ),

@@ -1,9 +1,9 @@
-# The Alchemist Astro · بوت الخيميائي للفلك (Beta)
+# The Alchemist Astro · بوت الخيميائي للفلك
 
 Telegram bot + Mini App: Western and Vedic birth charts (North/South Indian), daily horoscopes at the
 user's chosen time, and free daily horoscope digests for channels and groups.
 
-Bot: [@TheAlchemistAstroBot](https://t.me/TheAlchemistAstroBot) · Beta, developed by The Alchemist.
+Bot: [@TheAlchemistAstroBot](https://t.me/TheAlchemistAstroBot) · Developed by The Alchemist.
 
 ## Stack
 

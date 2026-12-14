@@ -108,7 +108,7 @@ def _profile_out(p) -> dict:
 
 def meta() -> dict:
     return {
-        "bot": settings.bot_username, "source": settings.source_url, "beta": True,
+        "bot": settings.bot_username, "source": settings.source_url,
         "instagram_main": settings.instagram_main,
         "instagram_partner": settings.instagram_partner, "instagram_partner_label": settings.instagram_partner_label,
         "add_channel": add_channel_link(), "add_group": add_group_link(),
