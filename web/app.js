@@ -4,395 +4,42 @@
   const qs = new URLSearchParams(location.search);
   const DEV = qs.get("dev"); // local preview only (server must run with DEV_AUTH=1)
 
-  /* ───────────── text ───────────── */
-  const I18N = {
-    ar: {
-      rd_entry: "🔮 احجز قراءة شخصية معنا", bo_title: "احجز قراءة شخصية معنا", bo_sub: "قراءات بالعربي من فلكي الخيميائي. اختار القراءة، ورح تنفتحلك محادثة معنا بالبوت لنتفق على التفاصيل.",
-      bo_book: "💬 احجز", bo_ask: "💬 عندي سؤال أول", bo_note: "الأسعار بالدولار، والدفع منتفق عليه بالمحادثة. القراءات محتوى رمزي ترفيهي.", bo_terms: "شروط الخدمة",
-      m_title: "شوف توافقك مع حدا", m_sub: "اختار نوع التوافق وابعت دعوة. لما يوافق الشخص التاني ويدخل خارطته، بتوصلكم النتيجة لتنينكم بنفس اللحظة.",
-      m_kind: "نوع التوافق", m_kinds: { friend: "🤝 صداقة", love: "💞 عاطفي", work: "💼 مهني" }, m_mychart: "خارطتي",
-      m_send: "📨 ابعت دعوة لشخص", m_group: "👥 اعرف توافقك مع أعضاء غروب", m_out: "🔗 شارك الرابط برا تلغرام",
-      m_group_tip: "اختار الغروب من القائمة، والبوت بينضاف وبينشر الدعوة هناك. ملخص كل توافق بينبعت عالغروب، والتقارير لا.",
-      m_copied: "انسخ الرابط ✅", m_need_chart: "لازم يكون عندك خارطة أولاً.", m_make_chart: "+ احسب خارطتي",
-      m_inv_h: "{n} حابب يعرف توافقه معك", m_inv_note: "بيانات ولادتك بتضل خاصة: {n} ما بيشوف غير النتيجة واسمك الأول.",
-      m_inv_group: "💡 تنبيه لطيف: ملخص التوافق (الاسمين والنسبة) رح ينبعت عالغروب «{g}». التقرير الكامل ما بينبعت للغروبات أبداً.",
-      m_pick: "اختار خارطتك", m_yes: "✅ موافق، احسب التوافق", m_no: "❌ غير موافق", m_no_done: "تمام، وصلّناه إنك فضّلت ما تشارك 🙏",
-      m_expired: "هالدعوة خلصت مدتها أو انلغت.", m_mine: "هاي دعوتك إنت 🙂 ابعتها للشخص التاني.", m_self: "ما فيك تحسب توافقك مع حالك 🙂",
-      m_score: "درجة التوافق", m_report: "📄 اطلب تقرير التوافق الكامل", m_again: "🔁 جرّب مع شخص آخر",
-      m_rep_q: "📄 عم نجهّز التقرير، رح يوصل إلك وللطرف التاني", m_rep_before: "التقرير انطلب من قبل وبيوصل لتنينكم",
-      m_rep_paid: "تم الدفع ✅ التقرير عم يتجهّز لتنينكم", m_sent_both: "النتيجة انبعتت كمان لتنينكم على تلغرام 💌", m_entry: "💞 شوف توافقك مع حدا: صداقة، عاطفي أو مهني",
-      brand: "الخيميائي", beta: "من تطوير الخيميائي", premium_btn: "✨ مميز",
-      tab_chart: "الخرائط", my_chart: "خارطتي", make_main: "هاي خارطتي أنا",
-      is_mine: "هاي خارطتي أنا", is_mine_note: "«خارطتي» هي الخارطة اللي بتنبعتلك على أساسها الأبراج اليومية والعبورات والتوقعات الشخصية. باقي الخرائط للعيلة والأصدقاء والتوافق.",
-      main_set: "⭐ صارت هاي «خارطتي»: الأبراج اليومية والمزايا الشخصية بتتبعها", tab_syn: "التوافق", tab_daily: "اليوم", tab_channels: "قنواتي", tab_about: "حول", tab_admin: "الإدارة",
-      hero_title: "خارطتك كما كانت السماء لحظة ولادتك",
-      hero_sub: "بالنظامين الغربي والفيدي، مع الرسم الهندي الشمالي أو الجنوبي.",
-      new_chart: "خارطة جديدة", name: "الاسم", name_ph: "اسمك أو اسم صاحب الخارطة",
-      date: "تاريخ الولادة", day: "اليوم", month: "الشهر", year: "السنة",
-      time: "وقت الولادة", hour: "الساعة", minute: "الدقيقة", unknown_time: "لا أعرف وقت الولادة",
-      unknown_note: "بنحسب الخارطة على الظهر، وبدون طالع وبيوت لأنها بتعتمد على الوقت بالدقيقة.",
-      place: "مكان الولادة", continent: "القارة", country: "الدولة", city_ph: "ابحث عن مدينتك…",
-      indian_style: "شكل الخارطة الهندية", north: "شمالي", south: "جنوبي", calc: "احسب الخارطة", calculating: "عم نحسب…",
-      western: "غربية", vedic: "فيدية", fd_title: "العضوية المؤسسة", fd_sub: "شهر مميز مجاني لأول {n} عضو: {d} يوم بكل المزايا المميزة.", fd_left: "باقي {n} من {t}",
-      fd_soon: "بتبلش {d}: شهر مميز مجاني لأول {n} عضو. حضّر خارطتك من هلأ.", fd_claim: "🌟 احجز مقعدك المجاني", fd_claim_chart: "احسب خارطتك واحجز مقعدك",
-      fd_need_chart: "احسب خارطتك واحفظها أول، بعدين احجز مقعدك.", fd_done: "🌟 مبروك! صرت العضو المؤسس رقم {n}", fd_full: "خلصت المقاعد المؤسسة",
-      fd_already: "إنت عضو مؤسس من قبل", fd_not_started: "العضوية المؤسسة لسا ما بلّشت", fd_badge: "عضو مؤسس رقم {n}",
-      q_natal: "باقيلك {n} من {m} تقارير فلكية هالشهر", q_syn: "باقيلك {n} من {m} تقارير توافق هالشهر",
-      queued: "دخل تقريرك الطابور (دورك رقم {n})، ورح يوصلك عالمحادثة مع البوت.", in_progress: "في تقرير إلك عم يتجهّز، استنى يوصل وبعدين اطلب التاني.",
-      extra_h: "خلصت تقارير هالشهر", extra_natal: "استخدمت كل التقارير الفلكية المشمولة باشتراكك ({m}). فيك تطلب تقرير إضافي بالنجوم.",
-      extra_syn: "استخدمت كل تقارير التوافق المشمولة ({m}). فيك تطلب تقرير إضافي بالنجوم.", extra_buy: "⭐ تقرير إضافي بـ {n} نجمة", extra_paid: "تم الدفع، اطلب التقرير مرة تانية",
-      guest_h: "تقرير PDF مفرد", guest_natal: "تقرير فلكي PDF مفصّل (غربي وفيدي) لخارطة من اختيارك.", guest_syn: "تقرير توافق PDF مفصّل (غربي وفيدي) بين خارطتين.",
-      guest_buy: "⭐ اشتري تقرير واحد بـ {n} نجمة", guest_tip: "💡 أوفر إلك: الاشتراك المميز بـ {p} نجمة بالشهر فيه {r} تقارير من هالنوع، وكمان التوافق المفصّل والخرائط الفرعية بلا إعلانات. والتقرير الإضافي للمشترك بـ {m} نجمة بس.",
-      guest_prem: "✨ شوف الاشتراك المميز", guest_syn_line: "بدك التحليل كامل بملف؟ اشتري تقرير التوافق PDF لوحده:",
-      cancel: "إلغاء", rl_title: "بأي لغة بدك التقرير؟", rl_sub: "اختار لغة التقرير قبل ما نجهّزه.", report: "📄 تقرير فلكي PDF", report_gift: "🎁 تقرير فلكي مجاني", report_wait: "عم نجهّز التقرير الفلكي… بياخد شي دقيقة", report_sent: "وصلك التقرير الفلكي عالمحادثة مع البوت", report_lock: "التقرير الفلكي المفصّل للمشتركين المميزين، أو هدية لما حدا يدعيك",
-      inv_title: "ادعُ أصحابك", inv_sub: "صديقك بياخد تقرير فلكي مجاني لخارطته، وإنت بتاخد 3 أيام مميز عن كل صديق بيصير نشط.",
-      inv_how: "النشط = حفظ خارطته ورجع للبوت بيوم تاني.", inv_link: "رابطك الخاص", inv_copy: "انسخ", inv_copied: "انتسخ الرابط", inv_share: "📤 شارك مع صديق",
-      inv_invited: "دعوات", inv_active: "نشطين", inv_days: "يوم مميز ربحته", inv_cta: "🎁 ادعُ صديق: هو بياخد تقرير فلكي مجاني، وإنت 3 أيام مميز",
-      inv_share_text: "طلعت خارطتي الفلكية بالخيميائي 🔭 جرّب إنت كمان، وبيوصلك تقرير فلكي مجاني لخارطتك 🎁",
-      syn_partner: "💞 ادعُ الشخص التاني: بيحسب خارطته لحاله وبياخد تقرير فلكي هدية.",
-      syn_locked_h: "التوافق المفصّل للمميزين", syn_locked: "المشتركين المميزين بيشوفوا التوافق على مستويين مع تقرير PDF:",
-      syn_locked_list: ["تفسير كامل لأبعاد العلاقة: الانجذاب، التواصل، القيم، الاستقرار، الاحتكاك", "أقوى الاتصالات بين الخارطتين، والبيوت اللي بيفعّلها كل طرف، والخارطة المركّبة", "الأشتاكوتا الفيدية (36 نقطة) مع الدوشا والمانغاليك", "تقرير توافق PDF مفصّل (30 تقرير بالشهر)"],
-      syn_tab_s: "الخلاصة", syn_dims: "أبعاد العلاقة", syn_signs: "الشمس والقمر والزهرة والمريخ", syn_contacts: "أقوى الاتصالات بين الخارطتين",
-      syn_balance: "توازن العناصر والطبائع", syn_composite: "الخارطة المركّبة", syn_policy: "حساب محايد: الكوتات الاتجاهية بتنحسب بالاتجاهين وبيأخذ المتوسط.",
-      syn_dosha_h: "الدوشا وحالات التخفيف (حسب المدارس)", syn_moon_h: "علاقة برجي القمر والتارا",
-      syn_tab_w: "غربي", syn_tab_v: "فيدي", syn_themes: "محاور العلاقة", syn_soft: "متناغم", syn_hard: "متوتر", syn_intense: "مكثّف",
-      syn_overlays: "البيوت اللي بيفعّلها كل طرف", syn_ov_line: "كواكب {b} ببيوت {a}", syn_ov_none: "بحاجة لوقت ميلاد دقيق",
-      syn_ak: "الأشتاكوتا", syn_ak_note: "الحساب التقليدي بيعتبر الشخص الأول طرف الرجل والتاني طرف المرأة.",
-      syn_verdict: { excellent: "ممتاز", good: "جيد", average: "مقبول", low: "ضعيف" }, syn_manglik: "المانغاليك", syn_manglik_yes: "مانغاليك", syn_manglik_no: "غير مانغاليك",
-      syn_mbal: "متوازن بين الطرفين", syn_munbal: "غير متوازن بين الطرفين",
-      syn_doshas: { nadi: "نادي دوشا", bhakoot: "بهاكوت دوشا", gana: "تباين الغانا" },
-      syn_report: "📄 تقرير التوافق PDF", syn_report_left: "باقيلك {n} من {m} هالشهر", syn_report_sent: "وصلك تقرير التوافق عالمحادثة",
-      syn_report_buy: "⭐ تقرير إضافي بـ {n} نجمة", syn_report_quota: "خلصت تقارير هالشهر. فيك تشتري تقرير إضافي.", syn_report_paid: "تم الدفع، اضغط على زر التقرير مرة تانية",
-      ch_why_h: "شو بتستفيد؟", ch_why: ["محتوى يومي جاهز ومجاني بينشر لحاله بالوقت واللغة اللي بتختارها", "الأوقات بالمنشور محوّلة لتوقيت جمهورك", "منشور ثابت كل يوم بيحافظ على تفاعل قناتك", "💰 عمولة 20% من النجوم اللي بيدفعها كل متابع بيدخل من رابطك، لمدة 3 شهور، وتلغرام بيحوّلها لرصيدك مباشرة"],
-      ch_aff_h: "كيف تاخد عمولة 20%؟", ch_aff_steps: ["افتح بروفايل البوت بتلغرام ← «برنامج الإحالة» (أو الإعدادات ← نجومي ← اربح نجوم)", "انضم بقناتك وانسخ رابط الإحالة", "الصقه هون بإعدادات القناة، وكل منشور يومي بيحمل رابطك"],
-      ch_ref: "رابط الإحالة تبعك (t.me/…?start=_tgr_…)", ch_ref_bad: "الرابط لازم يكون رابط إحالة البوت من تلغرام",
-      prem_contact: "💬 تواصل مع الإدارة", prem_or_invite: "أو اربح أيام مميز مجاناً: كل صديق نشط = 3 أيام", interp_h: "قاعدة التفسيرات", interp_n: "مدخلات محمّلة", interp_up: "رفع ملف قاعدة (تفسيرات أو توافق أو خرائط فلكية أو عبورات وداشات: .sqlite أو .json أو .json.gz)، البوت بيتعرّف عليها لحاله", compat_db: "قاعدة التوافق", acg_db: "قاعدة الخرائط الفلكية", acg_on: "«أفضل أماكنك» شغّالة لكل المميزين (شيل الإشارة لتخفيها عنهم)", interp_ok: "تم الاستيراد: {n} مدخل", send: "ابعتها عالمحادثة", sent: "بعتنا الخارطة عالمحادثة مع البوت",
-      share: "شارك", del: "حذف", deleted: "انحذفت الخارطة",
-      delc_h: "حذف الخارطة", delc_body: "رح تنحذف خارطة «{n}» نهائياً من خرائطك.", delc_main: "هي «خارطتي»، فبعد الحذف بتصير أقدم خارطة باقية هي خارطتك وبرجك اليومي بيتبعها. وهاد بينحسب من التغييرين المسموحين كل شهر.",
-      delc_main0: "وبما إنك غيّرت «خارطتي» مرتين هالشهر، ما رح يكون عندك «خارطتي» لحتى {d}.",
-      pl_title: "خريطة أماكنك", pl_sub: "وين بالعالم كواكب «خارطتي» بتكون أقوى: للحب، للشغل، وللبيت. فلك غربي (Astrocartography).",
-      pl_soon: "خريطة الأماكن رح تنزل قريباً.", pl_lock_prem: "خريطة الأماكن وأفضل المدن للمشتركين المميزين، وبتنحسب على «خارطتي» بس.",
-      pl_lock_main: "حدّد «خارطتي» أول (خارطتك إنت)، وبعدها بتطلعلك الخريطة.", pl_lock_time: "الخريطة بدها وقت الولادة بالدقيقة، و«خارطتي» محفوظة بدون وقت. ضيف خارطتك مع الوقت وخليها «خارطتي».",
-      pl_get_prem: "⭐ اشترك بالمميز", pl_go_chart: "روح عالخرائط", pl_all: "الكل", pl_mine: "«خارطتي»",
-      pl_l_mc: "وسط السماء", pl_l_ic: "قاع السماء", pl_l_asc: "الطالع", pl_l_dsc: "الغارب", pl_tap: "اضغط على أي خط لتقرا معناه. الدائرة الصفرا مكان ولادتك.",
-      pl_no_texts: "تفسيرات الخطوط لسا عم تنجهّز، هلق بتشوف أسماء الخطوط بس.",
-      pl_best_h: "أفضل المدن إلك", pl_th_overall: "عام", pl_th_love: "حب", pl_th_career: "شغل", pl_th_home: "بيت",
-      pl_best_none: "ما في مدينة كبيرة قريبة من خط مفيد لهالموضوع. جرّب موضوع تاني أو اقرا مدينة بعينها.",
-      pl_city_h: "اقرا أي مدينة", pl_city_sub: "اختار مدينة لتشوف الخطوط اللي بتوصلها، وخارطتك المنقولة إذا عشت فيها.",
-      pl_send: "ابعت الخريطة لمحادثتي", pl_sent: "بعتنا الخريطة عالمحادثة مع البوت", pl_share: "شارك", pl_share_city: "✈️ شارك هالمدينة مع صديق", km: "كم",
-      pl_a_asc: "الطالع", pl_a_dsc: "الغارب", pl_a_mc: "وسط السماء", pl_a_ic: "قاع السماء",
-      pl_a_note_asc: "خط الطالع: هون طاقة الكوكب بتبيّن عليك وعلى حضورك وطريقة تعامل الناس معك.",
-      pl_a_note_dsc: "خط الغارب: هون الكوكب بيوصلك عن طريق الناس: الشراكات والعلاقات والحب.",
-      pl_a_note_mc: "خط وسط السماء: هون الكوكب بيأثر عالشغل والسمعة والطموح.",
-      pl_a_note_ic: "خط قاع السماء: هون الكوكب بيأثر عالبيت والعيلة والإحساس بالانتماء.",
-      pl_near_h: "الخطوط اللي بتوصل لهون", pl_near_none: "ما في خط كوكب قريب من هالمدينة (أبعد من 800 كم)، فتأثيرها هادي ومحايد.",
-      pl_away: "على بعد {n} كم", pl_reloc_h: "خارطتك المنقولة لهالمدينة", pl_reloc_sub: "شوف كيف بيتغير طالعك وبيوت كواكبك إذا عشت هون، مع شرح لكل تغيير.", pl_reloc_btn: "🧭 شوف خارطتي المنقولة (باقيلك {n} من {m})", pl_reloc_open: "🧭 شوف خارطتي المنقولة", pl_reloc_ask_h: "خارطة منقولة جديدة", pl_reloc_ask: "رح نحسب «خارطتي» لمدينة {c}. فيك تشوف الخارطة المنقولة لـ{m} مدينة مختلفة كل 30 يوم، وإذا رجعت لنفس المدينة ما بتنحسب مرة تانية.", pl_reloc_left: "باقيلك {n} مدن هالفترة.", pl_reloc_last: "هاي آخر مدينة إلك هالفترة.", pl_reloc_yes: "احسبها", pl_reloc_lim_h: "خلصت المدن لهالفترة", pl_reloc_lim: "شفت الخارطة المنقولة لـ{m} مدينة خلال آخر 30 يوم. فيك تفتح أي وحدة منهم من جديد، ومدينة جديدة بتصير متاحة بـ{d}.", pl_both_h: "🌗 الخارطتين سوا", pl_reloc_moved_h: "الكواكب اللي بتغيّر بيتها", pl_reloc_same: "بيضلوا بنفس البيت", pl_reloc_quota: "باقيلك {n} من {m} مدن جديدة خلال الـ30 يوم.",
-      pl_reloc_asc: "طالعك بيصير {s} (بمكان ولادتك {h}).", pl_reloc_mc: "وسط السماء بيصير {s} (بمكان ولادتك {h}).",
-      pl_moved: "بينتقل من البيت {a} للبيت {b}", pl_moved_none: "كل الكواكب بتضل بنفس بيوتها هون.",
-      pl_reloc_none: "هالمدينة قريبة من القطب، والبيوت ما بتنحسب هونيك.",
-      pl_entry: "🌍 خريطة أماكنك: وين بالعالم إلك أفضل حظ؟", pl_perk_b: "🌍 خريطة الأماكن وأفضل المدن", pl_perk_s: "خطوط كواكب «خارطتي» عالعالم، قراءة لأي مدينة، خارطتك المنقولة لـ15 مدينة بالشهر، وأفضل المدن للحب والشغل والبيت، مع مشاركة مع الأصدقاء",
-      mc_h: "تغيير «خارطتي»", mc_body: "بتقدر تغيّر «خارطتي» مرتين بس كل شهر (30 يوم)، لأن برجك اليومي والعبورات والمزايا الشخصية بتنحسب على أساسها. خليها لخارطتك إنت.",
-      mc_left2: "باقيلك تغييرين هالشهر.", mc_left1: "هاد آخر تغيير إلك هالشهر.", mc_ok: "أكّد التغيير", mc_admin: "إنت أدمن، فما في حد عليك.",
-      mc_limit_h: "خلصت تغييرات هالشهر", mc_limit: "غيّرت «خارطتي» مرتين خلال آخر 30 يوم. بتقدر تغيّرها مرة تانية من {d}.", mc_okay: "تمام",
-      mc_mine_off: "ما فيك تخلي هي الخارطة «خارطتي» هلق لأنك غيّرتها مرتين هالشهر. بترجع تقدر من {d}.",
-      mc_locked: "انحفظت الخارطة، بس ما صارت «خارطتي» لأنك غيّرتها مرتين هالشهر. بتقدر تخليها خارطتك من {d}.", saved_charts: "خرائطك",
-      limit: "الخطة المجانية بتحفظ {n} خرائط. الخارطة انحسبت بس ما انحفظت.",
-      need_city: "اختار المدينة من القائمة", need_date: "التاريخ غير صحيح",
-      big_sun: "الشمس", big_moon: "القمر", big_asc: "الطالع",
-      planets: "الكواكب", sign: "البرج", house: "البيت", aspects: "الاتصالات", elements: "العناصر", modes: "الصفات",
-      nak: "النكشترا", lagna: "اللغنا", moon_nak: "نكشترا القمر", dasha: "الدشا الحالية (فمشوتاري)",
-      maha: "مها دشا", antar: "أنتار دشا", until: "حتى", timeline: "خط الدشا", full_text: "النص الكامل",
-      applying: "يقترب", separating: "يبتعد", retro: "متراجع",
-      varga_note: "البروج والبيوت هون حسب الخريطة الفرعية المختارة (البيوت من طالعها). الدرجات والنكشترات والداشا والنص الكامل من خريطة الراشي D1.",
-      varga: "الخريطة الفرعية", varga_lock: "الخرائط الفرعية من D2 لـ D60 للمشتركين المميزين (D9 مجانية).",
-      syn_title: "التوافق بين خارطتين", syn_sub: "اختار خارطتين من خرائطك. الحساب الأساسي مجاني مقابل فيديو إعلاني قصير، والمفصّل (غربي + فيدي) للمميزين.",
-      syn_need: "لازم يكون عندك خارطتين محفوظتين. ضيف خارطة الشخص التاني من «خارطتي».",
-      syn_a: "الشخص الأول", syn_b: "الشخص التاني", syn_go_ad: "شاهد إعلاناً واحسب التوافق", syn_go: "احسب التوافق",
-      syn_same: "اختار شخصين مختلفين", ad_loading: "عم نحمّل الإعلان…", ad_closed: "انسكّر الإعلان قبل نهايته، جرّب مرة تانية.",
-      ad_limit: "وصلت للحد اليومي، جرّب بكرا أو اشترك بالمميز.", ad_paused: "وقفنا مكافآت الإعلانات عحسابك ليوم واحد لأنو النشاط بيشبه البرامج الآلية. إذا هاد غلط، احكيلنا من تبويب «حول».",
-      ad_expired: "طوّل الإعلان كتير، جرّب مرة تانية.", ad_fast: "خلص الإعلان قبل وقته، جرّب مرة تانية.", score: "مؤشر التوافق",
-      levels: { Minimal: "ضعيف", Medium: "متوسط", Important: "مهم", "Very Important": "مهم جداً", Exceptional: "استثنائي", "Rare Exceptional": "نادر" },
-      sky_title: "سماء اليوم", sky_moon: "القمر في", sky_retro: "متراجعة الآن", sky_none: "ولا كوكب متراجع",
-      daily_title: "برجك كل يوم بوقتك", daily_sub: "رسالة يومية من البوت بالوقت اللي بتختاره.",
-      daily_on: "ابعتلي برجي كل يوم", today_h: "توقعات اليوم", today_none: "توقعات اليوم لسا ما نزلت، جرّب بعد شوي.", tz_note: "الأوقات محوّلة لتوقيت:",
-      mo_title: "توقعات الشهر", mo_sub: "برجك هالشهر: الحب والمال والشغل، أسبوع بأسبوع", mo_none: "توقعات هالشهر لسا ما نزلت، جرّب بعد شوي.",
-      mo_yours: "برجك", mo_advice: "نصيحة الشهر", mo_sky: "أجواء الشهر العامة",
-      mo_cta_h: "عندك سؤال عن برجك؟", mo_cta_sub: "تابعنا على إنستغرام، واترك سؤالك بتعليق على ريلاتنا، ومنرد عليك بالتعليقات أو بريل جديد.",
-      mt_title: "توقعاتي الأسبوعية", mt_sub: "عبورات الكواكب على «خارطتي» والداشا، كل أسبوع بيوم ميلادك", mt_on: "ابعتلي ياها عالمحادثة كل أسبوع",
-      mt_when: "بتوصلك كل {day} على ساعة الأبراج اليومية", mt_west: "🌍 العبورات", mt_vedic: "🕉 الفيدي", mt_quiet: "أسبوع هادي بدون عبورات قوية على خارطتك.",
-      mt_soon: "التوقعات الأسبوعية الشخصية رح تنزل قريباً.", mt_nomain: "التوقعات بتنحسب على «خارطتي». ضيف خارطتك وأشّر عليها بالنجمة.",
-      mt_locked: "التوقعات الكاملة، مع تواريخ كل عبور ونصيحته والداشا اللي عم تعيشها، للمشتركين المميزين.", mt_teaser: "أقوى عبور بأسبوعك",
-      mt_notime: "ساعة ولادتك مش مسجلة، فما حسبنا البيوت والزوايا والداشا.", mt_advice: "نصيحة",
-      weekdays: ["الاتنين", "التلاتا", "الأربعا", "الخميس", "الجمعة", "السبت", "الأحد"],
-      timing_db: "قاعدة العبورات والداشات", transits_on: "التوقعات الأسبوعية الشخصية شغّالة للكل (طافية: بس الأدمن بيشوفها)", transits_test: "ابعتلي تقريري هلأ", transits_sent: "بعتنا تقريرك ({n} فقرات)",
-      week_title: "الاختيارات الفلكية الأسبوعية", week_sub: "أفضل الأوقات للبدايات والعقود والسفر، بتوقيتك", week_none: "ما في اختيارات منشورة لهالأسبوع لسا.",
-      week_locked: "الاختيارات الأسبوعية للمشتركين المميزين: أفضل نوافذ الأسبوع للبدايات والعقود والسفر، وأوقات يُفضّل تجنّبها، محوّلة لتوقيتك.",
-      week_tz: "الأوقات محوّلة لتوقيت: ", go_premium: "اشترك بالمميز", send_time: "وقت الإرسال", tz: "المنطقة الزمنية", sign_pick: "البرج",
-      sign_auto: "حسب «خارطتي»", save: "احفظ", saved: "انحفظت الإعدادات",
-      ch_title: "الأبراج اليومية لقناتك أو مجموعتك",
-      ch_sub: "ضيف البوت، وكل يوم بينشر أبراج الـ12 برج كاملة بالوقت اللي بتختاره. مجاناً بالكامل.",
-      add_channel: "أضف لقناة", add_group: "أضف لمجموعة",
-      ch_steps: "بالقناة لازم يكون البوت مشرف مع صلاحية نشر الرسائل. بعد الإضافة بتظهر هون وبتقدر تغيّر وقت النشر.",
-      my_chats: "قنواتك ومجموعاتك", no_chats: "لسا ما ضفت البوت لأي قناة أو مجموعة.", post_lang: "لغة النشر", active: "النشر مفعّل",
-      about_title: "عن الخيميائي",
-      about_body: "بوت الخيميائي للفلك، من تطوير الخيميائي. الحسابات بمكتبة Swiss Ephemeris، والمحتوى للتأمل والترفيه.",
-      follow: "تابعنا على إنستغرام", follow_main_sub: "الصفحة الرسمية للخيميائي", follow_partner_sub: "صفحة متعاونة",
-      suggest_title: "اقتراح للتطوير", suggest_sub: "فكرتك أو ملاحظتك بتوصل مباشرة لحساب المطوّر.",
-      suggest_ph: "شو الميزة اللي بتحب تشوفها؟ أو شو الشي اللي ما زبط معك؟", suggest_send: "ابعت الاقتراح",
-      suggest_ok: "وصل اقتراحك للمطوّر، شكراً", source: "الكود المصدري", source_sub: "مفتوح المصدر بترخيص AGPL-3.0", ui_lang: "لغة الواجهة",
-      prem_title: "الخيميائي المميز", prem_sub: "اشتراك شهري بالنجوم يفتح كل المزايا المتقدمة.",
-      prem_active: "اشتراكك فعّال حتى ", prem_buy: "اشترك بـ {n} نجمة شهرياً",
-      pl_m1: "شهري", pl_per_m: "بالشهر", pl_m1_note: "بيتجدد تلقائياً كل شهر، وفيك توقفه وقت ما بدك",
-      pl_m6: "6 أشهر", pl_y1: "سنة كاملة", pl_best: "الأوفر", pl_save: "وفّر {n}%", pl_eq: "يعني {n} نجمة بالشهر",
-      pl_once: "دفعة وحدة بدون تجديد تلقائي", pl_extend: "بتنضاف لآخر اشتراكك الحالي",
-      pl_stop_note: "إذا اشتريت باقة 6 أشهر أو سنة، منوقّف التجديد الشهري التلقائي حتى ما تندفع مرتين.",
-      pl_refund: "باقات 6 أشهر والسنة قابلة للاسترداد خلال 21 يوم من الشراء عبر /paysupport، وبعدها ما بترجع إلا إذا الخدمة ما اشتغلت. الشهري فيك توقف تجديده وقت ما بدك، والشهر المدفوع ما بيرجع إلا عند عطل.", prem_paid: "تم الاشتراك، أهلاً بك بالمميز ✨",
-      prem_perks: [["الخرائط الفرعية D2 لـ D60", "الهورا، الدريكانا، النافامشا، الداشامشا وكل الشودشافارغا"],
-        ["توافق مفصّل بلا إعلانات", "غربي وفيدي (الأشتاكوتا 36 نقطة) مع 30 تقرير توافق PDF بالشهر (5 بالشهر المجاني للمؤسسين)"],
-        ["ملفات غير محدودة", "احفظ خرائط العائلة والأصدقاء بدون حد"],
-        ["تقرير فلكي PDF مفصّل", "10 تقارير بالشهر (3 بالشهر المجاني للمؤسسين): تفسير كامل للخارطة الغربية والفيدية مع اليوغات والدشا"],
-        ["قريباً للمشتركين", "اختيارات فلكية أسبوعية مخصصة لخارطتك، العبور اليومي الشخصي وتنبيهاته، الحسابات الفيدية المتقدمة (شادبالا وأشتاكافارغا)"]],
-      mt_perk_b: "🔭 توقعات أسبوعية شخصية", mt_perk_s: "عبورات الكواكب والداشا على «خارطتي»، بتوصلك كل أسبوع بيوم ميلادك",
-      prem_manual: "ما عندك نجوم تلغرام أو ما فيك تشتريها؟",
-      pm_btn: "💳 طرق دفع تانية", pm_title: "طرق دفع تانية",
-      pm_sub: "تلغرام بيسمح ندفع للخدمات الرقمية بنجوم تلغرام ⭐ بس. هالأزرار بتاخدك لـ<b>وسطاء بيبيعوا النجوم</b>: بتشتري النجوم منهم بالطريقة اللي بتناسبك، بتوصل لحسابك، وبعدها بترجع تدفع فيها هون عادي.",
-      pm_sy: "🇸🇾 داخل سوريا", pm_intl: "🌍 بطاقات فيزا وماستر وغيرها", pm_official: "رسمي",
-      pm_warn: "⚠️ الوسطاء جهات مستقلة ومنن تابعين إلنا، فما منضمنن. ابدأ بكمية صغيرة، ولا تعطي حدا كلمة سرك أو كود الدخول؛ الوسيط بيحتاج اسم المستخدم (@username) بس.",
-      pm_contact: "💬 ما زبط؟ تواصل مع الإدارة",
-      priv_h: "الخصوصية وبياناتك", priv_link: "سياسة الخصوصية", priv_sub: "شو منجمع وليش وكيف تمسحه",
-      del_btn: "🗑 مسح بياناتي", del_h: "مسح كل بياناتك",
-      del_body: "رح ينمسح فوراً ونهائياً: حسابك، كل خرائطك، إعدادات الأبراج اليومية، الدعوات، رسائلك وسجل استخدامك. بيضل بس سجل الدفعات (للاسترداد) وبصمة مشفّرة بتمنع تكرار الهدايا.",
-      del_prem: "اشتراكك المميز الحالي رح ينتهي وما بيرجع.", del_type: "للتأكيد اكتب: مسح", del_word: "مسح",
-      del_go: "امسح نهائياً", del_done: "انمسحت بياناتك ✨",
-      err: "صار خطأ: ", e_net: "ما في اتصال بالإنترنت. تأكد من الشبكة وجرّب مرة تانية.", e_timeout: "السيرفر عم ياخد وقت أطول من العادة. جرّب مرة تانية.",
-      e_server: "صار خلل عنا، مو منك. جرّب بعد شوي.", e_busy: "طلبات كتير ورا بعض. استنى دقيقة وجرّب.", e_auth: "انتهت الجلسة. سكّر التطبيق وافتحه من جديد.",
-      e_generic: "ما زبط الطلب. جرّب مرة تانية.", e_too_fast: "شوي شوي، استنى ثواني وجرّب.", e_daily_limit: "خلصت محاولات اليوم. بترجع بكرا.",
-      e_unknown_city: "ما لقينا هالمدينة. جرّب اسم تاني أو اكتبها بالإنكليزي.", e_invalid_date: "التاريخ مو صحيح. تأكد منه.", e_report_unavailable: "التقرير مو متاح هلق. جرّب بعد شوي.",
-      e_title: "ما قدرنا نجيب هالصفحة", retry: "جرّب مرة تانية", waking: "عم نصحّي السيرفر، لحظات…", slow: "لسا شغالين عليها، لحظة…", open_in_tg: "افتح التطبيق من داخل تلغرام عبر البوت.",
-      months: ["كانون الثاني", "شباط", "آذار", "نيسان", "أيار", "حزيران", "تموز", "آب", "أيلول", "تشرين الأول", "تشرين الثاني", "كانون الأول"],
-      signs: ["الحمل", "الثور", "الجوزاء", "السرطان", "الأسد", "العذراء", "الميزان", "العقرب", "القوس", "الجدي", "الدلو", "الحوت"],
-      el: { fire: "نار", earth: "تراب", air: "هواء", water: "ماء" }, md: { cardinal: "كاردينال", fixed: "ثابت", mutable: "متحول" },
-      ad_overview: "نظرة عامة", ad_users: "المستخدمين", ad_msg: "الرسائل", ad_content: "المحتوى", ad_fb: "الاقتراحات", ad_chats: "القنوات",
-      k_users: "المستخدمين", k_new: "جدد اليوم", k_active: "نشطين 7 أيام", k_daily: "مشتركين بالأبراج", k_chats: "قنوات ومجموعات",
-      k_charts: "خرائط محسوبة", k_syn: "توافقات", k_prem: "مميزين الآن", k_stars: "نجوم مدفوعة", k_blocked: "حظروا البوت",
-      k_series: "آخر 14 يوم", k_newusers: "مستخدمين جدد", k_ads: "الإعلانات (30 يوم)", k_adflags: "حسابات مكافآتها موقوفة", k_adfast: "دايماً عند الحد الأدنى (للمتابعة بس)", ad_unpause: "رجّع المكافآت", ad_until: "لحد", k_req: "طلبات", k_geo: "دول الولادة",
-      k_tz: "المناطق الزمنية", k_founders: "مؤسسين", k_inv: "دعوات", k_inv_act: "دعوات نشطة", k_reports: "تقارير فلكية", k_syn_reports: "تقارير توافق", syn_price: "سعر تقرير التوافق الإضافي (نجوم)", k_lang: "اللغات", k_src: "مصادر الدخول", geo_note: "الموقع الحالي غير معروف؛ هاي دولة الولادة بالخارطة الرئيسية.",
-      st: { completed: "مكتمل", nofill: "بدون إعلان متاح", skipped: "تخطّى", rejected_fast: "مرفوض (سريع)" },
-      search_user: "ابحث بالرقم أو الاسم أو @username", premium_until: "مميز حتى", upgrade: "ترقية", days: "يوم", revoke: "إلغاء المميز",
-      note: "ملاحظة (مثلاً: دفع بطريقة أخرى)", granted: "تمت الترقية", revoked: "تم إلغاء المميز", message_user: "راسله",
-      msg_to: "إلى", msg_one: "مستخدم واحد (رقم)", msg_text: "نص الرسالة (يدعم <b> و <i> و <a>)", msg_send: "ارسل", msg_queued: "انضافت للإرسال: {n}",
-      segs: { all: "الكل", ar: "العربية", en: "الإنجليزية", daily: "مشتركين بالأبراج", premium: "المميزين", free: "المجانيين", inactive7: "غير نشطين 7 أيام" },
-      daily_url: "رابط ملف الأبراج اليومية (عربي)", weekly_url: "رابط ملف الاختيارات الأسبوعية (عربي)", daily_url_en: "رابط ملف الأبراج اليومية (إنكليزي)", weekly_url_en: "رابط ملف الاختيارات الأسبوعية (إنكليزي)", price: "سعر الاشتراك (نجوم)",
-      rs_h: "وسطاء النجوم (طرق دفع تانية)", rs_sub: "قائمة JSON: region = sy أو intl، والرابط لازم يبدأ بـ https. احفظ قائمة فاضية لترجع الافتراضية.", rs_reset: "الافتراضية",
-      bk_h: "النسخة الاحتياطية", bk_sub: "كل يوم الساعة 3:07 الفجر بتوقيت دمشق بتوصلك نسخة من بيانات المستخدمين عالبوت.", bk_now: "ابعتلي نسخة هلأ", bk_ok: "انبعتت النسخة ({n} مستخدم)",
-      fetch_now: "اسحب الآن", today_ok: "أبراج اليوم موجودة", today_missing: "أبراج اليوم ناقصة", fetched_days: "آخر الأيام المسحوبة",
-      reply: "رد", no_items: "لا يوجد شيء بعد", confirm_send: "رح تنبعت لـ «{n}». تأكيد؟",
-    },
-    en: {
-      rd_entry: "🔮 Book a personal reading", bo_title: "Book a personal reading", bo_sub: "Readings in Arabic by The Alchemist's astrologer. Pick one and a chat with us opens in the bot to agree on the details.",
-      bo_book: "💬 Book", bo_ask: "💬 I have a question first", bo_note: "Prices in US dollars; payment is agreed in the chat. Readings are symbolic entertainment content.", bo_terms: "Terms of Service",
-      m_title: "See your match with someone", m_sub: "Pick a kind of compatibility and send an invite. When they agree and add their chart, you both get the result at the same moment.",
-      m_kind: "Kind", m_kinds: { friend: "🤝 Friendship", love: "💞 Romantic", work: "💼 Work" }, m_mychart: "My chart",
-      m_send: "📨 Invite someone", m_group: "👥 Match with a group's members", m_out: "🔗 Share the link outside Telegram",
-      m_group_tip: "Pick the group; the bot joins and posts the invite there. Each match summary is posted in the group, reports never are.",
-      m_copied: "Link copied ✅", m_need_chart: "You need a chart first.", m_make_chart: "+ Cast my chart",
-      m_inv_h: "{n} would like to see your compatibility", m_inv_note: "Your birth details stay private: {n} only sees the result and your first name.",
-      m_inv_group: "💡 Heads-up: the summary (both first names and the score) will be posted in «{g}». Full reports are never sent to groups.",
-      m_pick: "Choose your chart", m_yes: "✅ I agree, show us", m_no: "❌ No thanks", m_no_done: "Done, we let them know you'd rather not 🙏",
-      m_expired: "This invite has expired or was cancelled.", m_mine: "That's your own invite 🙂 send it to the other person.", m_self: "You can't match with yourself 🙂",
-      m_score: "compatibility", m_report: "📄 Full compatibility report", m_again: "🔁 Try with someone else",
-      m_rep_q: "📄 Preparing the report; it goes to both of you", m_rep_before: "Already requested; it goes to both of you",
-      m_rep_paid: "Paid ✅ the report is being prepared for both of you", m_sent_both: "The result was also sent to both of you on Telegram 💌", m_entry: "💞 See your match with someone: friendship, romance or work",
-      brand: "The Alchemist", beta: "Developed by The Alchemist", premium_btn: "✨ Premium",
-      tab_chart: "Charts", my_chart: "My chart", make_main: "This is my chart",
-      is_mine: "This is my own chart", is_mine_note: "“My chart” is the one your daily horoscope, transits and personal forecasts follow. Other charts are for family, friends and compatibility.",
-      main_set: "⭐ This is now “My chart”: your daily horoscope and personal features follow it", tab_syn: "Match", tab_daily: "Today", tab_channels: "Channels", tab_about: "About", tab_admin: "Admin",
-      hero_title: "Your chart: the sky at the moment you were born", hero_sub: "Western and Vedic, with a North or South Indian chart.",
-      new_chart: "New chart", name: "Name", name_ph: "Your name or the chart owner's",
-      date: "Birth date", day: "Day", month: "Month", year: "Year",
-      time: "Birth time", hour: "Hour", minute: "Minute", unknown_time: "I don't know the birth time",
-      unknown_note: "We'll cast it for noon, without Ascendant and houses, which need the exact time.",
-      place: "Birthplace", continent: "Continent", country: "Country", city_ph: "Search your city…",
-      indian_style: "Indian chart style", north: "North", south: "South", calc: "Calculate chart", calculating: "Calculating…",
-      western: "Western", vedic: "Vedic", fd_title: "Founding membership", fd_sub: "A free Premium month for the first {n} members: {d} days of every Premium feature.", fd_left: "{n} of {t} left",
-      fd_soon: "Opens {d}: a free Premium month for the first {n} members. Get your chart ready now.", fd_claim: "🌟 Claim your free seat", fd_claim_chart: "Cast your chart and claim a seat",
-      fd_need_chart: "Cast and save your chart first, then claim your seat.", fd_done: "🌟 Welcome, founding member #{n}!", fd_full: "All founding seats are taken",
-      fd_already: "You're already a founding member", fd_not_started: "Founding membership hasn't opened yet", fd_badge: "Founding member #{n}",
-      q_natal: "{n} of {m} astrological reports left this month", q_syn: "{n} of {m} compatibility reports left this month",
-      queued: "Your report is in the queue (position {n}); it will arrive in your chat with the bot.", in_progress: "One of your reports is being prepared; wait for it before requesting another.",
-      extra_h: "This month's reports are used", extra_natal: "You've used the astrological reports included in your plan ({m}). You can order an extra one with Stars.",
-      extra_syn: "You've used the compatibility reports included ({m}). You can order an extra one with Stars.", extra_buy: "⭐ Extra report for {n} Stars", extra_paid: "Paid. Request the report again",
-      guest_h: "Single PDF report", guest_natal: "A detailed astrological PDF report (Western and Vedic) for a chart of your choice.", guest_syn: "A detailed compatibility PDF report (Western and Vedic) for two charts.",
-      guest_buy: "⭐ Buy one report for {n} Stars", guest_tip: "💡 Better value: Premium is {p} Stars a month and includes {r} reports of this kind, plus detailed compatibility and divisional charts with no ads. Extra reports for members are only {m} Stars.",
-      guest_prem: "✨ See Premium", guest_syn_line: "Want the full analysis as a file? Buy the compatibility PDF on its own:",
-      cancel: "Cancel", rl_title: "Which language for the report?", rl_sub: "Choose the report language before we prepare it.", report: "📄 Astrological report PDF", report_gift: "🎁 Free astrological report", report_wait: "Preparing your astrological report… about a minute", report_sent: "Astrological report sent to your chat with the bot", report_lock: "The detailed astrological report is for Premium members, or a gift when someone invites you",
-      inv_title: "Invite friends", inv_sub: "Your friend gets a free astrological report; you get 3 Premium days for every friend who becomes active.",
-      inv_how: "Active = saved a chart and came back another day.", inv_link: "Your link", inv_copy: "Copy", inv_copied: "Link copied", inv_share: "📤 Share with a friend",
-      inv_invited: "Invited", inv_active: "Active", inv_days: "Premium days earned", inv_cta: "🎁 Invite a friend: they get a free astrological report, you get 3 Premium days",
-      inv_share_text: "I cast my birth chart with The Alchemist 🔭 Try it and get a free astrological report of yours 🎁",
-      syn_partner: "💞 Invite the other person: they cast their own chart and get an astrological report as a gift.",
-      syn_locked_h: "Detailed compatibility is Premium", syn_locked: "Premium members see compatibility on two levels, plus a PDF report:",
-      syn_locked_list: ["Full reading of each dimension: attraction, communication, values, stability, friction", "Strongest contacts, the houses each person activates, and the composite chart", "Vedic Ashtakoota (36 points) with doshas and Manglik", "Detailed compatibility PDF report (30 a month)"],
-      syn_tab_s: "Summary", syn_dims: "Relationship dimensions", syn_signs: "Sun, Moon, Venus and Mars", syn_contacts: "Strongest contacts",
-      syn_balance: "Elements and modalities", syn_composite: "Composite chart", syn_policy: "Gender-neutral: directional kootas are computed both ways and averaged.",
-      syn_dosha_h: "Doshas and mitigations (school-dependent)", syn_moon_h: "Moon-sign relation and Tara",
-      syn_tab_w: "Western", syn_tab_v: "Vedic", syn_themes: "Relationship themes", syn_soft: "Harmonious", syn_hard: "Tense", syn_intense: "Intense",
-      syn_overlays: "Houses each person activates", syn_ov_line: "{b}'s planets in {a}'s houses", syn_ov_none: "Needs an exact birth time",
-      syn_ak: "Ashtakoota", syn_ak_note: "Classically the first person is read as the groom and the second as the bride.",
-      syn_verdict: { excellent: "Excellent", good: "Good", average: "Acceptable", low: "Low" }, syn_manglik: "Manglik", syn_manglik_yes: "Manglik", syn_manglik_no: "Not Manglik",
-      syn_mbal: "Balanced between both", syn_munbal: "Not balanced between both",
-      syn_doshas: { nadi: "Nadi dosha", bhakoot: "Bhakoot dosha", gana: "Gana contrast" },
-      syn_report: "📄 Compatibility report PDF", syn_report_left: "{n} of {m} left this month", syn_report_sent: "Compatibility report sent to your chat",
-      syn_report_buy: "⭐ Extra report for {n} Stars", syn_report_quota: "This month's reports are used up. You can buy an extra one.", syn_report_paid: "Paid. Tap the report button again",
-      ch_why_h: "What you get", ch_why: ["Free daily content posted automatically at your time and language", "Times in posts are converted to your audience's zone", "A steady daily post keeps your channel engaged", "💰 20% of the Stars spent by everyone who joins through your link, for 3 months, paid by Telegram to your balance"],
-      ch_aff_h: "How to earn the 20%", ch_aff_steps: ["Open the bot's profile in Telegram → Affiliate program (or Settings → My Stars → Earn Stars)", "Join with your channel and copy the referral link", "Paste it here in the channel settings so every daily post carries it"],
-      ch_ref: "Your referral link (t.me/…?start=_tgr_…)", ch_ref_bad: "Use the bot's Telegram referral link",
-      prem_contact: "💬 Contact the team", prem_or_invite: "Or earn Premium days for free: each active friend = 3 days", interp_h: "Interpretation database", interp_n: "entries loaded", interp_up: "Upload a database (interpretations, compatibility, astrocartography or transits and dashas: .sqlite, .json or .json.gz); detected automatically", compat_db: "Compatibility database", acg_db: "Astrocartography database", acg_on: "«Your best places» is on for all Premium users (untick to hide it from them)", interp_ok: "Imported: {n} entries", send: "Send to chat", sent: "Chart sent to your chat with the bot",
-      share: "Share", del: "Delete", deleted: "Chart deleted",
-      delc_h: "Delete chart", delc_body: "The chart “{n}” will be permanently removed from your charts.", delc_main: "This is “My chart”; after deleting, your oldest remaining chart becomes your chart and your daily horoscope follows it. That counts as one of your two changes this month.",
-      delc_main0: "You’ve already changed “My chart” twice this month, so you won’t have one until {d}.",
-      pl_title: "Your places map", pl_sub: "Where in the world the planets of “My chart” are strongest: for love, career and home. Western astrology (astrocartography).",
-      pl_soon: "The places map is coming soon.", pl_lock_prem: "The places map and best cities are for Premium members, for “My chart” only.",
-      pl_lock_main: "Set “My chart” first (your own chart), then your map appears.", pl_lock_time: "The map needs the birth time to the minute, and “My chart” has none. Add your chart with the time and make it “My chart”.",
-      pl_get_prem: "⭐ Get Premium", pl_go_chart: "Go to charts", pl_all: "All", pl_mine: "“My chart”",
-      pl_l_mc: "Midheaven", pl_l_ic: "Lower heaven", pl_l_asc: "Rising", pl_l_dsc: "Setting", pl_tap: "Tap any line to read what it means. The gold dot is where you were born.",
-      pl_no_texts: "The line interpretations are still being prepared; for now you see the line names only.",
-      pl_best_h: "Your best cities", pl_th_overall: "Overall", pl_th_love: "Love", pl_th_career: "Career", pl_th_home: "Home",
-      pl_best_none: "No big city sits near a helpful line for this theme. Try another theme or read a city of your choice.",
-      pl_city_h: "Read any city", pl_city_sub: "Pick a city to see the lines that reach it, and your relocated chart if you lived there.",
-      pl_send: "Send the map to my chat", pl_sent: "Map sent to your chat with the bot", pl_share: "Share", pl_share_city: "✈️ Share this city with a friend", km: "km",
-      pl_a_asc: "Rising", pl_a_dsc: "Setting", pl_a_mc: "Midheaven", pl_a_ic: "Lower heaven",
-      pl_a_note_asc: "Rising line: here the planet shows in you, your presence and how people meet you.",
-      pl_a_note_dsc: "Setting line: here the planet reaches you through other people: partners, relationships, love.",
-      pl_a_note_mc: "Midheaven line: here the planet colours your career, reputation and ambitions.",
-      pl_a_note_ic: "Lower-heaven line: here the planet colours home, family and belonging.",
-      pl_near_h: "Lines that reach this city", pl_near_none: "No planet line comes near this city (over 800 km away), so its influence is calm and neutral.",
-      pl_away: "{n} km away", pl_reloc_h: "Your relocated chart for this city", pl_reloc_sub: "See how your Ascendant and your planets' houses change if you live here, with what each change means.", pl_reloc_btn: "🧭 See my relocated chart ({n} of {m} left)", pl_reloc_open: "🧭 See my relocated chart", pl_reloc_ask_h: "A new relocated chart", pl_reloc_ask: "We'll cast “My chart” for {c}. You can see relocated charts for {m} different cities every 30 days; opening the same city again doesn't count twice.", pl_reloc_left: "You have {n} cities left for now.", pl_reloc_last: "This is your last city for now.", pl_reloc_yes: "Cast it", pl_reloc_lim_h: "No new cities left for now", pl_reloc_lim: "You've opened relocated charts for {m} cities in the last 30 days. You can reopen any of them, and a new city becomes available on {d}.", pl_both_h: "🌗 Both charts together", pl_reloc_moved_h: "Planets that change house", pl_reloc_same: "Stay in the same house", pl_reloc_quota: "{n} of {m} new cities left in this 30-day window.",
-      pl_reloc_asc: "Your ascendant becomes {s} (at birth: {h}).", pl_reloc_mc: "Your midheaven becomes {s} (at birth: {h}).",
-      pl_moved: "moves from house {a} to house {b}", pl_moved_none: "Every planet stays in the same house here.",
-      pl_reloc_none: "This city is close to the pole, where houses can't be worked out.",
-      pl_entry: "🌍 Your places map: where in the world are you luckiest?", pl_perk_b: "🌍 Places map and best cities", pl_perk_s: "The planet lines of “My chart” across the world, a reading for any city, your relocated chart for 15 cities a month, and your best cities for love, career and home, to share with friends",
-      mc_h: "Change “My chart”", mc_body: "You can change “My chart” only twice a month (30 days), because your daily horoscope, transits and personal features are worked out from it. Keep it for your own chart.",
-      mc_left2: "You have 2 changes left this month.", mc_left1: "This is your last change this month.", mc_ok: "Confirm change", mc_admin: "You’re an admin, so there’s no limit for you.",
-      mc_limit_h: "No changes left this month", mc_limit: "You’ve changed “My chart” twice in the last 30 days. You can change it again from {d}.", mc_okay: "OK",
-      mc_mine_off: "You can’t make this “My chart” right now because you’ve changed it twice this month. You can again from {d}.",
-      mc_locked: "Chart saved, but it isn’t “My chart” yet because you’ve changed it twice this month. You can make it yours from {d}.", saved_charts: "Your charts",
-      limit: "Free plan keeps {n} charts. This one was calculated but not saved.",
-      need_city: "Choose a city from the list", need_date: "Invalid date",
-      big_sun: "Sun", big_moon: "Moon", big_asc: "Rising",
-      planets: "Planets", sign: "Sign", house: "House", aspects: "Aspects", elements: "Elements", modes: "Modalities",
-      nak: "Nakshatra", lagna: "Lagna", moon_nak: "Moon nakshatra", dasha: "Current dasha (Vimshottari)",
-      maha: "Mahadasha", antar: "Antardasha", until: "until", timeline: "Dasha timeline", full_text: "Full text",
-      applying: "applying", separating: "separating", retro: "retrograde",
-      varga_note: "Signs and houses here are for the selected divisional chart (houses counted from its own lagna). Degrees, nakshatras, dasha and the full text come from the Rashi chart (D1).",
-      varga: "Divisional chart", varga_lock: "Divisional charts D2–D60 are for Premium members (D9 is free).",
-      syn_title: "Compatibility of two charts", syn_sub: "Pick two saved charts. The basic reading is free for a short video ad; the detailed one (Western + Vedic) is Premium.",
-      syn_need: "You need two saved charts. Add the other person's chart in My chart.",
-      syn_a: "First person", syn_b: "Second person", syn_go_ad: "Watch an ad and compare", syn_go: "Compare charts",
-      syn_same: "Pick two different people", ad_loading: "Loading the ad…", ad_closed: "The ad was closed early. Try again.",
-      ad_limit: "Daily limit reached. Try tomorrow or go Premium.", ad_paused: "Ad rewards are paused on your account for a day because the activity looks automated. If that's wrong, tell us from the About tab.",
-      ad_expired: "The ad took too long. Try again.", ad_fast: "The ad ended too early. Try again.", score: "Compatibility score",
-      levels: {},
-      sky_title: "Today's sky", sky_moon: "Moon in", sky_retro: "Retrograde now", sky_none: "No planet retrograde",
-      daily_title: "Your horoscope, daily, on your time", daily_sub: "A daily message from the bot at the time you choose.",
-      daily_on: "Send me my horoscope every day", today_h: "Today's reading", today_none: "Today's reading isn't out yet; try again shortly.", tz_note: "Times shown in:",
-      mo_title: "Monthly forecast", mo_sub: "Your sign this month: love, money and work, week by week", mo_none: "This month's forecast isn't out yet; try again shortly.",
-      mo_yours: "your sign", mo_advice: "Advice of the month", mo_sky: "The month's general atmosphere",
-      mo_cta_h: "Got a question about your sign?", mo_cta_sub: "Follow us on Instagram and leave your question as a comment on our reels; we answer in the comments or in a new reel.",
-      mt_title: "My weekly forecast", mt_sub: "Planets moving over “My chart” and your dasha, every week on the day you were born", mt_on: "Send it to my chat every week",
-      mt_when: "Arrives every {day} at your daily horoscope time", mt_west: "🌍 Transits", mt_vedic: "🕉 Vedic", mt_quiet: "A quiet week with no strong transits to your chart.",
-      mt_soon: "Personal weekly forecasts are coming soon.", mt_nomain: "The forecast is worked out from “My chart”. Add your chart and mark it with the star.",
-      mt_locked: "The full forecast, with each transit's dates and advice and your current dasha, is for Premium members.", mt_teaser: "Your strongest transit this week",
-      mt_notime: "Your birth time isn't saved, so houses, angles and the dasha are left out.", mt_advice: "Advice",
-      weekdays: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
-      timing_db: "Transits and dashas database", transits_on: "Personal weekly forecasts are on for everyone (off: admins only)", transits_test: "Send me my forecast now", transits_sent: "Sent your forecast ({n} items)",
-      week_title: "Weekly electional picks", week_sub: "Best windows for beginnings, contracts and travel, in your time", week_none: "No picks published for this week yet.",
-      week_locked: "Weekly picks are for Premium members: the week's best windows for beginnings, contracts and travel, plus times to avoid, in your time zone.",
-      week_tz: "Times shown in: ", go_premium: "Go Premium", send_time: "Send at", tz: "Time zone", sign_pick: "Sign",
-      sign_auto: "From “My chart”", save: "Save", saved: "Settings saved",
-      ch_title: "Daily horoscopes for your channel or group",
-      ch_sub: "Add the bot and it posts all 12 signs every day at the time you choose. Completely free.",
-      add_channel: "Add to a channel", add_group: "Add to a group",
-      ch_steps: "In channels the bot must be an admin allowed to post. After adding, it appears here and you can set the time.",
-      my_chats: "Your channels and groups", no_chats: "You haven't added the bot anywhere yet.", post_lang: "Post language", active: "Posting on",
-      about_title: "About The Alchemist",
-      about_body: "The Alchemist astrology bot, developed by The Alchemist. Calculations use the Swiss Ephemeris; content is for reflection and entertainment.",
-      follow: "Follow us on Instagram", follow_main_sub: "The Alchemist's official page", follow_partner_sub: "Partner page",
-      suggest_title: "Suggest an improvement", suggest_sub: "Your idea goes straight to the developer's account.",
-      suggest_ph: "What would you like to see? What didn't work?", suggest_send: "Send suggestion",
-      suggest_ok: "Your suggestion reached the developer. Thanks", source: "Source code", source_sub: "Open source under AGPL-3.0", ui_lang: "Interface language",
-      prem_title: "Alchemist Premium", prem_sub: "A monthly Stars subscription that unlocks every advanced feature.",
-      prem_active: "Your subscription is active until ", prem_buy: "Subscribe for {n} Stars a month",
-      pl_m1: "Monthly", pl_per_m: "a month", pl_m1_note: "Renews automatically every month; cancel any time",
-      pl_m6: "6 months", pl_y1: "1 year", pl_best: "Best value", pl_save: "Save {n}%", pl_eq: "{n} Stars a month",
-      pl_once: "one payment, no auto-renewal", pl_extend: "added after your current subscription ends",
-      pl_stop_note: "If you buy 6 months or a year, we stop your monthly auto-renewal so you aren't charged twice.",
-      pl_refund: "6-month and 1-year plans are refundable within 21 days of purchase via /paysupport; after that, only if the service didn't work. You can stop the monthly renewal any time; a paid month is refunded only if something didn't work.", prem_paid: "You're Premium now ✨",
-      prem_perks: [["Divisional charts D2–D60", "Hora, Drekkana, Navamsha, Dashamsha and the full Shodashavarga"],
-        ["Detailed compatibility, no ads", "Western and Vedic (36-point Ashtakoota) with 30 compatibility PDF reports a month (5 in the founders' free month)"],
-        ["Unlimited profiles", "Save family and friends without a limit"],
-        ["Detailed astrological report PDF", "10 a month (3 in the founders' free month): full Western and Vedic interpretation with yogas and dashas"],
-        ["Coming for members", "Weekly electional picks tailored to your chart, personal daily transits and their alerts, advanced Vedic strength (Shadbala, Ashtakavarga)"]],
-      mt_perk_b: "🔭 Personal weekly forecast", mt_perk_s: "Transits and dashas on “My chart”, every week on the weekday you were born",
-      prem_manual: "No Telegram Stars, or can't buy them?",
-      pm_btn: "💳 Other payment methods", pm_title: "Other payment methods",
-      pm_sub: "Telegram only allows digital services to be paid with Telegram Stars ⭐. These buttons take you to <b>Stars resellers</b>: buy Stars from them with a method that suits you, they land in your account, then come back and pay here as usual.",
-      pm_sy: "🇸🇾 Inside Syria", pm_intl: "🌍 Visa, Mastercard and more", pm_official: "official",
-      pm_warn: "⚠️ Resellers are independent and not affiliated with us, so we can't guarantee them. Start small and never share your password or login code; a reseller only needs your @username.",
-      pm_contact: "💬 Didn't work? Contact the team",
-      priv_h: "Privacy & your data", priv_link: "Privacy policy", priv_sub: "What we collect, why, and how to delete it",
-      del_btn: "🗑 Delete my data", del_h: "Delete all your data",
-      del_body: "This immediately and permanently deletes your account, all your charts, daily horoscope settings, invites, messages and usage history. Only payment records (for refunds) and an encrypted fingerprint that blocks repeat gifts remain.",
-      del_prem: "Your active Premium will end and is not refunded.", del_type: "To confirm, type: DELETE", del_word: "DELETE",
-      del_go: "Delete permanently", del_done: "Your data has been deleted ✨",
-      err: "Error: ", e_net: "No internet connection. Check your network and try again.", e_timeout: "The server is taking longer than usual. Try again.",
-      e_server: "Something went wrong on our side, not yours. Try again shortly.", e_busy: "Too many requests in a row. Wait a minute and try again.", e_auth: "Your session expired. Close the app and open it again.",
-      e_generic: "That didn't work. Try again.", e_too_fast: "Slow down a little, wait a few seconds and try again.", e_daily_limit: "You've used today's tries. They come back tomorrow.",
-      e_unknown_city: "We couldn't find that city. Try another spelling.", e_invalid_date: "That date isn't valid. Please check it.", e_report_unavailable: "Reports aren't available right now. Try again shortly.",
-      e_title: "We couldn't load this page", retry: "Try again", waking: "Waking the server, one moment…", slow: "Still working on it, one moment…", open_in_tg: "Open the app from inside Telegram via the bot.",
-      months: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
-      signs: ["Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces"],
-      el: { fire: "Fire", earth: "Earth", air: "Air", water: "Water" }, md: { cardinal: "Cardinal", fixed: "Fixed", mutable: "Mutable" },
-      ad_overview: "Overview", ad_users: "Users", ad_msg: "Messages", ad_content: "Content", ad_fb: "Feedback", ad_chats: "Channels",
-      k_users: "Users", k_new: "New today", k_active: "Active 7 days", k_daily: "Daily subscribers", k_chats: "Channels & groups",
-      k_charts: "Charts cast", k_syn: "Synastries", k_prem: "Premium now", k_stars: "Stars paid", k_blocked: "Blocked the bot",
-      k_series: "Last 14 days", k_newusers: "New users", k_ads: "Ads (30 days)", k_adflags: "Accounts with paused rewards", k_adfast: "Always at the minimum time (watch only)", ad_unpause: "Restore rewards", ad_until: "until", k_req: "requests", k_geo: "Birth countries",
-      k_tz: "Time zones", k_founders: "Founders", k_inv: "Invites", k_inv_act: "Active invites", k_reports: "Astrological reports", k_syn_reports: "Compatibility reports", syn_price: "Extra compatibility report price (Stars)", k_lang: "Languages", k_src: "Sources", geo_note: "Current location is unknown; this is the birth country of the main chart.",
-      st: { completed: "completed", nofill: "no fill", skipped: "skipped", rejected_fast: "rejected (too fast)" },
-      search_user: "Search by id, name or @username", premium_until: "Premium until", upgrade: "Upgrade", days: "days", revoke: "Revoke premium",
-      note: "Note (e.g. paid another way)", granted: "Upgraded", revoked: "Premium revoked", message_user: "Message",
-      msg_to: "To", msg_one: "One user (id)", msg_text: "Message (supports <b>, <i>, <a>)", msg_send: "Send", msg_queued: "Queued: {n}",
-      segs: { all: "Everyone", ar: "Arabic", en: "English", daily: "Daily subscribers", premium: "Premium", free: "Free", inactive7: "Inactive 7 days" },
-      daily_url: "Daily horoscope file (Arabic)", weekly_url: "Weekly picks file (Arabic)", daily_url_en: "Daily horoscope file (English)", weekly_url_en: "Weekly picks file (English)", price: "Subscription price (Stars)",
-      rs_h: "Stars resellers (other payment methods)", rs_sub: "JSON list: region = sy or intl; links must start with https. Save an empty list to restore the defaults.", rs_reset: "Defaults",
-      bk_h: "Backup", bk_sub: "Every day at 03:07 Damascus time you get a copy of the user data in the bot chat.", bk_now: "Send me a backup now", bk_ok: "Backup sent ({n} users)",
-      fetch_now: "Fetch now", today_ok: "Today's horoscopes are in", today_missing: "Today's horoscopes are missing", fetched_days: "Latest fetched days",
-      reply: "Reply", no_items: "Nothing yet", confirm_send: "Send to “{n}”? Confirm?",
-    },
+  /* ───────────── text ─────────────
+     Each language lives in web/i18n/<lang>.json and only the reader's language is downloaded.
+     Bump I18N_V whenever a language file changes. BOOT holds the few lines needed before a file arrives. */
+  const I18N_V = 1;
+  const LANGS = ["ar", "en"];
+  const I18N = {};
+  const BOOT = {
+    ar: { err: "صار خطأ: ", e_net: "ما في اتصال بالإنترنت. تأكد من الشبكة وجرّب مرة تانية.", e_timeout: "السيرفر عم ياخد وقت أطول من العادة. جرّب مرة تانية.", e_server: "صار خلل عنا، مو منك. جرّب بعد شوي.", e_busy: "طلبات كتير ورا بعض. استنى دقيقة وجرّب.", e_auth: "انتهت الجلسة. سكّر التطبيق وافتحه من جديد.", e_generic: "ما زبط الطلب. جرّب مرة تانية.", e_title: "ما قدرنا نجيب هالصفحة", retry: "جرّب مرة تانية", waking: "عم نصحّي السيرفر، لحظات…", slow: "لسا شغالين عليها، لحظة…", open_in_tg: "افتح التطبيق من داخل تلغرام عبر البوت." },
+    en: { err: "Error: ", e_net: "No internet connection. Check your network and try again.", e_timeout: "The server is taking longer than usual. Try again.", e_server: "Something went wrong on our side, not yours. Try again shortly.", e_busy: "Too many requests in a row. Wait a minute and try again.", e_auth: "Your session expired. Close the app and open it again.", e_generic: "That didn't work. Try again.", e_title: "We couldn't load this page", retry: "Try again", waking: "Waking the server, one moment…", slow: "Still working on it, one moment…", open_in_tg: "Open the app from inside Telegram via the bot." },
   };
+  async function loadLang(l) {
+    if (!LANGS.includes(l)) l = "en";
+    if (I18N[l]) return l;
+    let last;
+    for (let i = 0; i < 2; i++) {
+      try {
+        const r = await fetch(`/static/i18n/${l}.json?v=${I18N_V}`);
+        if (r.ok) { I18N[l] = await r.json(); return l; }
+        last = new Error(String(r.status)); last.kind = "http"; last.status = r.status;
+      } catch (e) { last = new Error("net"); last.kind = "net"; }
+    }
+    throw last;
+  }
   const GLYPHS = [..."♈♉♊♋♌♍♎♏♐♑♒♓"].map((g) => g + "︎");
-  const PL = {
-    sun: ["☉", "الشمس", "Sun"], moon: ["☽", "القمر", "Moon"], mercury: ["☿", "عطارد", "Mercury"], venus: ["♀", "الزهرة", "Venus"],
-    mars: ["♂", "المريخ", "Mars"], jupiter: ["♃", "المشتري", "Jupiter"], saturn: ["♄", "زحل", "Saturn"], uranus: ["♅", "أورانوس", "Uranus"],
-    neptune: ["♆", "نبتون", "Neptune"], pluto: ["♇", "بلوتو", "Pluto"], mean_north_lunar_node: ["☊", "العقدة الشمالية", "N. Node"],
-    mean_south_lunar_node: ["☋", "كيتو", "Ketu"], chiron: ["⚷", "كايرون", "Chiron"], ascendant: ["AC", "الطالع", "Asc"], medium_coeli: ["MC", "وسط السماء", "MC"],
-  };
-  const VNAME = { mean_north_lunar_node: ["راهو", "Rahu"], mean_south_lunar_node: ["كيتو", "Ketu"] };
-  const ASP = { conjunction: ["☌", "اقتران", "Conjunction"], opposition: ["☍", "مقابلة", "Opposition"], trine: ["△", "تثليث", "Trine"],
-    square: ["□", "تربيع", "Square"], sextile: ["⚹", "تسديس", "Sextile"] };
-  const DASHA = { ketu: ["كيتو", "Ketu"], venus: ["الزهرة", "Venus"], sun: ["الشمس", "Sun"], moon: ["القمر", "Moon"], mars: ["المريخ", "Mars"],
-    rahu: ["راهو", "Rahu"], jupiter: ["المشتري", "Jupiter"], saturn: ["زحل", "Saturn"], mercury: ["عطارد", "Mercury"] };
-  const PHASES = { "New Moon": "محاق", "Waxing Crescent": "هلال متزايد", "First Quarter": "تربيع أول", "Waxing Gibbous": "أحدب متزايد",
-    "Full Moon": "بدر", "Waning Gibbous": "أحدب متناقص", "Last Quarter": "تربيع أخير", "Third Quarter": "تربيع أخير", "Waning Crescent": "هلال متناقص" };
+  const PL = {sun: ["☉"], moon: ["☽"], mercury: ["☿"], venus: ["♀"], mars: ["♂"], jupiter: ["♃"], saturn: ["♄"], uranus: ["♅"], neptune: ["♆"], pluto: ["♇"], mean_north_lunar_node: ["☊"], mean_south_lunar_node: ["☋"], chiron: ["⚷"], ascendant: ["AC"], medium_coeli: ["MC"]};   // glyphs; names live in i18n
+  const ASP = {conjunction: ["☌"], opposition: ["☍"], trine: ["△"], square: ["□"], sextile: ["⚹"]};
 
   const S = { lang: "ar", theme: "dark", session: null, tab: "chart", chart: null, profileId: null, system: "western", style: "north",
               form: {}, editing: false, varga: 1, vargaSvg: null, vargas: null, adminTab: "overview" };
   const $ = (sel, el = document) => el.querySelector(sel);
-  const T = (k) => I18N[S.lang][k] ?? I18N.ar[k] ?? k;
+  const T = (k) => (I18N[S.lang] || {})[k] ?? (BOOT[S.lang] || BOOT.en)[k] ?? (I18N.en || {})[k] ?? (I18N.ar || {})[k] ?? k;
+  const TM = (k, id) => { const m = T(k); return (m && typeof m === "object" && m[id]) || id; };
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const haptic = (t = "light") => { try { tg.HapticFeedback.impactOccurred(t); } catch (e) {} };
-  const pn = (k) => (PL[k] ? PL[k][S.lang === "ar" ? 1 : 2] : k);
-  const vn = (k) => (VNAME[k] ? VNAME[k][S.lang === "ar" ? 0 : 1] : pn(k));
+  const pn = (k) => TM("pl", k);
+  const vn = (k) => { const v = T("vname"); return (v && v[k]) || pn(k); };
   const sn = (i) => T("signs")[i];
   const deg = (d) => { let a = Math.floor(d), m = Math.round((d - a) * 60); if (m === 60) { a += 1; m = 0; } return `<span class="num">${a}°${String(m).padStart(2, "0")}′</span>`; };
   const fmtNum = (n) => Number(n || 0).toLocaleString("en-US");
@@ -779,17 +426,17 @@
     const angles = w.asc ? `<tr class="angle"><td><span class="pg">AC</span>${pn("ascendant")}</td><td>${GLYPHS[w.asc.sign]} ${sn(w.asc.sign)} ${deg(w.asc.deg)}</td><td></td><td></td></tr>
       <tr class="angle"><td><span class="pg">MC</span>${pn("medium_coeli")}</td><td>${GLYPHS[w.mc.sign]} ${sn(w.mc.sign)} ${deg(w.mc.deg)}</td><td></td><td></td></tr>` : "";
     const asp = w.aspects.filter((a) => a.major).slice(0, 18).map((a) => `<li><span>${pn(a.p1)}</span><b class="ag ag-${a.type}">${ASP[a.type][0]}</b><span>${pn(a.p2)}</span>
-      <small>${ASP[a.type][S.lang === "ar" ? 1 : 2]} · <span class="num">${a.orb.toFixed(1)}°</span> · ${a.applying ? T("applying") : T("separating")}</small></li>`).join("");
+      <small>${TM("asp", a.type)} · <span class="num">${a.orb.toFixed(1)}°</span> · ${a.applying ? T("applying") : T("separating")}</small></li>`).join("");
     const ph = w.moon_phase;
     return `<section class="card"><h3>${T("planets")}</h3><table class="tbl"><thead><tr><th></th><th>${T("sign")}</th><th>${T("house")}</th><th></th></tr></thead><tbody>${angles}${rows}</tbody></table></section>
       <section class="card"><h3>${T("aspects")}</h3><ul class="asp">${asp}</ul></section>
       <section class="card two"><div><h3>${T("elements")}</h3>${bars(w.elements, T("el"))}</div><div><h3>${T("modes")}</h3>${bars(w.qualities, T("md"))}</div></section>
-      <p class="phase">${ph.emoji} ${S.lang === "ar" ? PHASES[ph.name] || ph.name : ph.name}</p>`;
+      <p class="phase">${ph.emoji} ${TM("phases", ph.name)}</p>`;
   }
 
   function vedicDetails(c) {
     const v = c.vedic;
-    const dn = (l) => DASHA[l][S.lang === "ar" ? 0 : 1];
+    const dn = (l) => TM("dasha", l);
     const nk = (n) => `${S.lang === "ar" ? n.name_ar : n.name} <small class="muted">· ${S.lang === "ar" ? "بادا" : "pada"} ${n.pada}</small>`;
     const rows = Object.entries(v.points).map(([k, p]) => `<tr><td>${vn(k)}</td><td>${GLYPHS[p.sign]} ${sn(p.sign)} ${deg(p.deg)}${p.retro && !k.includes("node") ? ' <span class="rx">℞</span>' : ""}</td>
       <td class="num">${p.house || "—"}</td><td>${nk(p.nakshatra)}</td></tr>`).join("");
@@ -1102,7 +749,7 @@
     const pct = Math.min(100, Math.round((r.score.value / 20) * 100));
     const lvl = (T("levels") || {})[r.score.level] || r.score.level;
     const asp = r.aspects.slice(0, 16).map((a) => `<li><span>${pn(a.a)}</span><b class="ag ag-${a.type}">${ASP[a.type][0]}</b><span>${pn(a.b)}</span>
-      <small>${ASP[a.type][S.lang === "ar" ? 1 : 2]} · <span class="num">${a.orb.toFixed(1)}°</span></small></li>`).join("");
+      <small>${TM("asp", a.type)} · <span class="num">${a.orb.toFixed(1)}°</span></small></li>`).join("");
     return `<section class="stage mt16"><p class="name">${esc(r.names[0])} · ${esc(r.names[1])}</p>
       <div class="scorebox"><div class="ring" style="--p:${pct}"><b class="num">${r.score.value}</b></div><div><b>${esc(lvl)}</b><small class="muted">${T("score")}</small></div></div>
       <div class="wheel">${r.svg}</div></section>
@@ -1328,7 +975,7 @@
       const retro = s.retrograde.length ? s.retrograde.map((k) => `<span class="pill">${PL[k][0]} ${pn(k)}</span>`).join("") : `<span class="muted small">${T("sky_none")}</span>`;
       return `<section class="card sky"><h3>${T("sky_title")}</h3>
         <div class="skyrow"><div class="moonbig" aria-hidden="true">${s.moon_phase.emoji}</div><div><small class="muted">${T("sky_moon")}</small>
-        <b>${GLYPHS[m.sign]} ${sn(m.sign)} ${deg(m.deg)}</b><span class="muted small">${S.lang === "ar" ? PHASES[s.moon_phase.name] || "" : s.moon_phase.name} · ${S.lang === "ar" ? nk.name_ar : nk.name}</span></div></div>
+        <b>${GLYPHS[m.sign]} ${sn(m.sign)} ${deg(m.deg)}</b><span class="muted small">${TM("phases", s.moon_phase.name)} · ${S.lang === "ar" ? nk.name_ar : nk.name}</span></div></div>
         <small class="muted">${T("sky_retro")}</small><div class="pills">${retro}</div></section>`;
     } catch (e) { return ""; }
   }
@@ -1551,7 +1198,8 @@
     };
     $("#lang").onclick = async (e) => {
       const b = e.target.closest("button"); if (!b) return;
-      S.lang = b.dataset.v; applyLang(); VIEWS.about();
+      try { S.lang = await loadLang(b.dataset.v); } catch (err) { toast(friendlyErr(err)); return; }
+      applyLang(); VIEWS.about();
       post("/api/lang", { lang: S.lang }).catch(() => {});
       if (S.profileId) api(`/api/profiles/${S.profileId}/chart?style=${S.style}&theme=${S.theme}&lang=${S.lang}`).then((c) => { S.chart = c; }).catch(() => {});
     };
@@ -2085,6 +1733,7 @@
     document.documentElement.classList.toggle("light", S.theme === "light");
     const code = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.language_code) || navigator.language || "ar";
     S.lang = code.startsWith("ar") ? "ar" : "en";
+    try { S.lang = await loadLang(S.lang); } catch (e) { document.documentElement.dir = S.lang === "ar" ? "rtl" : "ltr"; return renderErr($("#view"), e, () => { $("#view").innerHTML = skeleton(5); boot(); }); }
     applyLang();
     document.querySelectorAll(".tabs button").forEach((b) => b.onclick = () => { haptic(); setTab(b.dataset.tab, "root"); });
     $("#prem-btn").onclick = () => { haptic(); setTab("premium"); };
@@ -2092,7 +1741,8 @@
     $("#view").innerHTML = skeleton(5);
     try {
       await refreshSession(); S._prem = isPrem();
-      S.lang = S.session.user.lang || S.lang; applyLang();
+      if (S.session.user.lang && S.session.user.lang !== S.lang) { try { S.lang = await loadLang(S.session.user.lang); } catch (e) {} }
+      applyLang();
       if (S.session.is_admin) { $("#tab-admin").hidden = false; document.querySelector(".tabs").classList.add("six"); }
       api("/api/vargas").then((v) => { S.vargas = v; }).catch(() => {});
       // Telegram puts tgWebAppData in the hash; only plain words are our own tab links (#daily, #channels…)
