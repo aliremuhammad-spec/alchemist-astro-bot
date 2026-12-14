@@ -39,9 +39,12 @@ class Settings:
         "adsgram": os.getenv("ADSGRAM_BLOCK_ID", ""),
     })
     chart_ad: bool = os.getenv("CHART_AD", "") == "1"  # optional ad after a new chart (off by default)
-    ad_min_seconds: int = 8
-    ad_daily_cap: int = 10
-    nofill_daily_cap: int = 3  # synastries allowed per day when no network has an ad
+    ad_min_seconds: int = 15      # the server times each view itself, from ticket to "completed"
+    ad_ticket_ttl: int = 600      # a ticket left open longer than this is void
+    ad_daily_cap: int = 10        # rewards per user per day
+    ad_ip_daily_cap: int = 25     # rewards per network address per day (only when Cloudflare names it)
+    nofill_daily_cap: int = 1     # synastries allowed per day when no network has an ad
+    ad_pause_hours: int = 24      # how long an account that looks scripted earns no rewards
 
 
 settings = Settings()

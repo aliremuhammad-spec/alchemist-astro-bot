@@ -69,23 +69,107 @@ async def plans_info() -> list[dict]:
 
 
 # ───────────── rewarded ads ─────────────
+# The app can't prove an ad was watched, so cheating is made slow, capped and visible: the server times each
+# view itself, rewards are capped per account and per network address, and accounts whose rewards look scripted
+# stop earning for a while and show up in the admin panel.
+
+ANOMALY_DAYS = 7
+ANOMALY_MIN = 8          # rewards an account needs in the window before it is judged
+_overall: dict = {}      # cached all-users ad mix, refreshed every 10 minutes
+
+
+def client_ip(request) -> str | None:
+    """The visitor's address as Cloudflare (in front of Render) reports it. X-Forwarded-For is not used: Render
+    appends to whatever the client sent, so its first entry can be forged. No header -> no per-address cap."""
+    h = getattr(request, "headers", None) or {}
+    ip = (h.get("cf-connecting-ip") or h.get("true-client-ip") or "").strip()
+    return ip[:64] or None
+
+
+def _ip_hash(ip: str | None) -> str | None:
+    if not ip:
+        return None
+    import hashlib
+    import hmac
+    return hmac.new(("ads:" + settings.bot_token).encode(), ip.encode(), hashlib.sha256).hexdigest()[:24]
+
+
+async def _paused(uid: int) -> bool:
+    return bool(await db.pool().fetchval(
+        "SELECT 1 FROM ad_flags WHERE user_id=$1 AND paused_until > now()", uid))
+
+
+async def _overall_mix() -> dict:
+    now = datetime.now(timezone.utc)
+    if _overall.get("at") and (now - _overall["at"]).total_seconds() < 600:
+        return _overall
+    rows = await db.pool().fetch(
+        f"""SELECT provider, count(*) n FROM ad_tickets
+            WHERE completed_at > now() - interval '{ANOMALY_DAYS} days' GROUP BY provider""")
+    total = sum(r["n"] for r in rows)
+    ads = {r["provider"]: r["n"] for r in rows if r["provider"] != "none"}
+    _overall.update(at=now, total=total, ads=ads, ad_total=sum(ads.values()),
+                    nofill=(total - sum(ads.values())) / total if total else 0.0)
+    return _overall
+
+
+async def _anomaly(uid: int) -> tuple[str, str] | None:
+    """Why this account's past week of rewards looks scripted, or None."""
+    rows = await db.pool().fetch(
+        f"""SELECT provider, count(*) n FROM ad_tickets WHERE user_id=$1
+            AND completed_at > now() - interval '{ANOMALY_DAYS} days' GROUP BY provider""", uid)
+    mine = {r["provider"]: r["n"] for r in rows}
+    total = sum(mine.values())
+    if total < ANOMALY_MIN:
+        return None
+    o = await _overall_mix()
+    ads = {k: v for k, v in mine.items() if k != "none"}
+    # 1. every reward from one network that most people don't get their ads from
+    if len(ads) == 1 and sum(ads.values()) >= ANOMALY_MIN and o["ad_total"] >= 50:
+        (p, n), = ads.items()
+        share = o["ads"].get(p, 0) / o["ad_total"]
+        if share < 0.5:
+            return "one_network", f"{n}×{p} ({round(share * 100)}% overall)"
+    # 2. far more "no ad available" rewards than everyone else
+    nf = mine.get("none", 0)
+    if nf >= 4 and nf / total >= max(0.5, 3 * o["nofill"]):
+        return "nofill", f"{nf}/{total} nofill ({round(o['nofill'] * 100)}% overall)"
+    return None
+
+
+async def _flag(uid: int, reason: str, detail: str) -> None:
+    await db.pool().execute(
+        f"""INSERT INTO ad_flags(user_id,reason,detail,paused_until)
+            VALUES($1,$2,$3, now() + interval '{settings.ad_pause_hours} hours')
+            ON CONFLICT (user_id) DO UPDATE SET reason=$2, detail=$3, flagged_at=now(),
+              paused_until=EXCLUDED.paused_until, cleared_by=NULL""", uid, reason, detail)
+    log.warning("ad rewards paused for %s: %s %s", uid, reason, detail)
+
 
 class AdStart(BaseModel):
     placement: str
 
 
 @router.post("/ads/start")
-async def ad_start(body: AdStart, user: dict = Depends(current_user)):
+async def ad_start(body: AdStart, request: Request, user: dict = Depends(current_user)):
     if body.placement not in PLACEMENTS:
         raise HTTPException(400, "placement")
+    uid = user["id"]
+    if await _paused(uid):
+        raise HTTPException(403, "ad_paused")
     n = await db.pool().fetchval(
-        "SELECT count(*) FROM ad_tickets WHERE user_id=$1 AND created_at > now() - interval '1 day'", user["id"])
+        "SELECT count(*) FROM ad_tickets WHERE user_id=$1 AND created_at > now() - interval '1 day'", uid)
     if n >= settings.ad_daily_cap * 2:
         raise HTTPException(429, "daily_limit")
+    # one open ticket at a time: a new one voids any earlier ticket that never finished
+    await db.pool().execute(
+        """UPDATE ad_tickets SET used_at=now(), provider='abandoned'
+           WHERE user_id=$1 AND completed_at IS NULL AND used_at IS NULL""", uid)
     tid = secrets.token_urlsafe(16)
-    await db.pool().execute("INSERT INTO ad_tickets(id,user_id,placement) VALUES($1,$2,$3)", tid, user["id"], body.placement)
+    await db.pool().execute("INSERT INTO ad_tickets(id,user_id,placement,ip_hash) VALUES($1,$2,$3,$4)",
+                            tid, uid, body.placement, _ip_hash(client_ip(request)))
     await db.pool().execute("INSERT INTO ad_events(user_id,provider,placement,status) VALUES($1,'-',$2,'requested')",
-                            user["id"], body.placement)
+                            uid, body.placement)
     return {"ticket": tid, "min_seconds": settings.ad_min_seconds}
 
 
@@ -97,29 +181,60 @@ class AdDone(BaseModel):
 
 @router.post("/ads/complete")
 async def ad_complete(body: AdDone, user: dict = Depends(current_user)):
-    t = await db.pool().fetchrow("SELECT * FROM ad_tickets WHERE id=$1 AND user_id=$2", body.ticket, user["id"])
-    if not t or t["completed_at"]:
+    uid = user["id"]
+    t = await db.pool().fetchrow("SELECT * FROM ad_tickets WHERE id=$1 AND user_id=$2", body.ticket, uid)
+    if not t or t["completed_at"] or t["used_at"]:
         raise HTTPException(400, "ticket")
     provider = body.provider[:20]
     status = body.status[:20]
-    if status == "completed" and (datetime.now(timezone.utc) - t["created_at"]).total_seconds() < settings.ad_min_seconds:
-        status = "rejected_fast"
-    await db.pool().execute("INSERT INTO ad_events(user_id,provider,placement,status) VALUES($1,$2,$3,$4)",
-                            user["id"], provider, t["placement"], status)
-    if status == "rejected_fast":
+    secs = (datetime.now(timezone.utc) - t["created_at"]).total_seconds()
+
+    async def record(st: str) -> None:
+        await db.pool().execute("INSERT INTO ad_events(user_id,provider,placement,status) VALUES($1,$2,$3,$4)",
+                                uid, provider, t["placement"], st)
+
+    async def close() -> None:
+        await db.pool().execute("UPDATE ad_tickets SET used_at=now() WHERE id=$1", body.ticket)
+
+    if secs > settings.ad_ticket_ttl:
+        await record("expired"); await close()
+        raise HTTPException(400, "ticket_expired")
+    if status == "completed" and secs < settings.ad_min_seconds:
+        await record("rejected_fast")
         raise HTTPException(400, "too_fast")
-    if body.status == "completed":
-        pass
-    elif body.status == "nofill":
+    if status not in ("completed", "nofill"):
+        await record(status); await close()
+        return {"granted": False}
+    if await _paused(uid):
+        await record("paused"); await close()
+        raise HTTPException(403, "ad_paused")
+    granted_today = await db.pool().fetchval(
+        "SELECT count(*) FROM ad_tickets WHERE user_id=$1 AND completed_at > now() - interval '1 day'", uid)
+    if granted_today >= settings.ad_daily_cap:
+        await record("capped"); await close()
+        raise HTTPException(429, "daily_limit")
+    if t["ip_hash"]:
+        by_ip = await db.pool().fetchval(
+            "SELECT count(*) FROM ad_tickets WHERE ip_hash=$1 AND completed_at > now() - interval '1 day'", t["ip_hash"])
+        if by_ip >= settings.ad_ip_daily_cap:
+            await record("capped_ip"); await close()
+            raise HTTPException(429, "daily_limit")
+    if status == "nofill":
         used = await db.pool().fetchval(
             """SELECT count(*) FROM ad_tickets WHERE user_id=$1 AND provider='none'
-               AND completed_at > now() - interval '1 day'""", user["id"])
+               AND completed_at > now() - interval '1 day'""", uid)
         if used >= settings.nofill_daily_cap:
+            await record("nofill_capped"); await close()
             raise HTTPException(429, "nofill_limit")
         provider = "none"
-    else:
-        return {"granted": False}
-    await db.pool().execute("UPDATE ad_tickets SET completed_at=now(), provider=$2 WHERE id=$1", body.ticket, provider)
+    why = await _anomaly(uid)
+    if why:
+        await _flag(uid, *why)
+        await record("paused"); await close()
+        raise HTTPException(403, "ad_paused")
+    await record(status)
+    await db.pool().execute("UPDATE ad_tickets SET completed_at=now(), provider=$2, secs=$3 WHERE id=$1",
+                            body.ticket, provider, secs)
     return {"granted": True}
 
 

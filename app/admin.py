@@ -52,6 +52,7 @@ async def overview(_: dict = Depends(admin_user)):
         "premium": await q("SELECT count(DISTINCT user_id) FROM subscriptions WHERE ends_at > now()"),
         "stars": await q("SELECT coalesce(sum(stars),0) FROM payments WHERE NOT refunded"),
         "feedback": await q("SELECT count(*) FROM feedback"),
+        "ad_paused": await q("SELECT count(*) FROM ad_flags WHERE paused_until > now()"),
         "founders": await q("SELECT count(*) FROM founders"),
         "invited": await q("SELECT count(*) FROM referrals"),
         "invited_active": await q("SELECT count(*) FROM referrals WHERE activated_at IS NOT NULL"),
@@ -80,6 +81,38 @@ async def overview(_: dict = Depends(admin_user)):
         """SELECT CASE WHEN start_param ~ '^r[0-9]+$' THEN 'invite' WHEN start_param LIKE '_tgr_%' THEN 'affiliate'
                   ELSE coalesce(start_param,'—') END src, count(*) n FROM users GROUP BY src ORDER BY n DESC LIMIT 8""")]
     return out
+
+
+@router.get("/ad_flags")
+async def ad_flags(_: dict = Depends(admin_user)):
+    """Accounts whose ad rewards are paused, and accounts that always claim rewards at the minimum time
+    (shown only: a real short ad looks the same, since the app pads every view to the minimum)."""
+    p = db.pool()
+    flags = await p.fetch(
+        """SELECT f.user_id, f.reason, f.detail, f.flagged_at, f.paused_until, u.first_name, u.username
+           FROM ad_flags f LEFT JOIN users u ON u.id=f.user_id
+           WHERE f.flagged_at > now() - interval '30 days' ORDER BY f.flagged_at DESC LIMIT 50""")
+    fast = await p.fetch(
+        """SELECT t.user_id, count(*) n, round(avg(t.secs)::numeric, 1) avg_secs, u.first_name, u.username
+           FROM ad_tickets t LEFT JOIN users u ON u.id=t.user_id
+           WHERE t.completed_at > now() - interval '7 days' AND t.provider <> 'none' AND t.secs IS NOT NULL
+           GROUP BY t.user_id, u.first_name, u.username
+           HAVING count(*) >= 10 AND max(t.secs) < $1 ORDER BY n DESC LIMIT 20""", settings.ad_min_seconds + 1.5)
+    iso = lambda v: v.isoformat() if v else None
+    return {"flags": [{**dict(r), "flagged_at": iso(r["flagged_at"]), "paused_until": iso(r["paused_until"]),
+                       "active": r["paused_until"] > datetime.now(timezone.utc)} for r in flags],
+            "fast": [{**dict(r), "avg_secs": float(r["avg_secs"])} for r in fast]}
+
+
+class AdClearIn(BaseModel):
+    user_id: int
+
+
+@router.post("/ad_flags/clear")
+async def ad_flags_clear(body: AdClearIn, admin: dict = Depends(admin_user)):
+    await db.pool().execute("UPDATE ad_flags SET paused_until=now(), cleared_by=$2 WHERE user_id=$1",
+                            body.user_id, admin["id"])
+    return {"ok": True}
 
 
 @router.get("/users")

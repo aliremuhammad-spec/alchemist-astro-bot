@@ -55,7 +55,7 @@ async def erase(uid: int) -> dict:
                            ON CONFLICT (id_hash) DO UPDATE SET erased_at=now(),
                            founder_no=COALESCE(erased.founder_no, EXCLUDED.founder_no)""", h, founder_no)
         # tables without a foreign key to users
-        for t in ("feedback", "events", "ad_events", "ad_tickets", "report_log", "notices"):
+        for t in ("feedback", "events", "ad_events", "ad_tickets", "ad_flags", "report_log", "notices"):
             await c.execute(f"DELETE FROM {t} WHERE user_id=$1", uid)
         await c.execute("UPDATE broadcast_chats SET added_by=NULL WHERE added_by=$1", uid)
         # declined game invites leave kv keys match_no:<token>:<uid> (app/match.py decline)

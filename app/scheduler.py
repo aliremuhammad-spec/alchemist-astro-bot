@@ -334,6 +334,11 @@ async def nightly(bot: Bot) -> None:
             log.info("rolled up %d old events", n)
     except Exception:
         log.exception("event roll-up failed")
+    try:
+        await db.pool().execute(
+            "UPDATE ad_tickets SET ip_hash=NULL WHERE ip_hash IS NOT NULL AND created_at < now() - interval '8 days'")
+    except Exception:
+        log.exception("ad ip cleanup failed")
 
 
 async def keepalive() -> None:

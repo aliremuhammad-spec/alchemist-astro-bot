@@ -114,6 +114,19 @@ CREATE TABLE IF NOT EXISTS ad_tickets (
   used_at     TIMESTAMPTZ
 );
 CREATE INDEX IF NOT EXISTS ad_tickets_user ON ad_tickets(user_id, created_at);
+ALTER TABLE ad_tickets ADD COLUMN IF NOT EXISTS ip_hash TEXT;   -- keyed hash of the address, kept 8 days
+ALTER TABLE ad_tickets ADD COLUMN IF NOT EXISTS secs REAL;      -- server-measured time from ticket to reward
+CREATE INDEX IF NOT EXISTS ad_tickets_ip ON ad_tickets(ip_hash, completed_at) WHERE ip_hash IS NOT NULL;
+
+-- Accounts whose rewards look scripted: rewards stop until paused_until (an admin can clear it sooner).
+CREATE TABLE IF NOT EXISTS ad_flags (
+  user_id      BIGINT PRIMARY KEY,
+  reason       TEXT NOT NULL,
+  detail       TEXT,
+  flagged_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+  paused_until TIMESTAMPTZ NOT NULL,
+  cleared_by   BIGINT
+);
 
 CREATE TABLE IF NOT EXISTS payments (
   id           BIGSERIAL PRIMARY KEY,

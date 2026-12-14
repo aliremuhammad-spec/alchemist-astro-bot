@@ -109,7 +109,8 @@
       syn_need: "لازم يكون عندك خارطتين محفوظتين. ضيف خارطة الشخص التاني من «خارطتي».",
       syn_a: "الشخص الأول", syn_b: "الشخص التاني", syn_go_ad: "شاهد إعلاناً واحسب التوافق", syn_go: "احسب التوافق",
       syn_same: "اختار شخصين مختلفين", ad_loading: "عم نحمّل الإعلان…", ad_closed: "انسكّر الإعلان قبل نهايته، جرّب مرة تانية.",
-      ad_limit: "وصلت للحد اليومي، جرّب بكرا أو اشترك بالمميز.", score: "مؤشر التوافق",
+      ad_limit: "وصلت للحد اليومي، جرّب بكرا أو اشترك بالمميز.", ad_paused: "وقفنا مكافآت الإعلانات عحسابك ليوم واحد لأنو النشاط بيشبه البرامج الآلية. إذا هاد غلط، احكيلنا من تبويب «حول».",
+      ad_expired: "طوّل الإعلان كتير، جرّب مرة تانية.", ad_fast: "خلص الإعلان قبل وقته، جرّب مرة تانية.", score: "مؤشر التوافق",
       levels: { Minimal: "ضعيف", Medium: "متوسط", Important: "مهم", "Very Important": "مهم جداً", Exceptional: "استثنائي", "Rare Exceptional": "نادر" },
       sky_title: "سماء اليوم", sky_moon: "القمر في", sky_retro: "متراجعة الآن", sky_none: "ولا كوكب متراجع",
       daily_title: "برجك كل يوم بوقتك", daily_sub: "رسالة يومية من البوت بالوقت اللي بتختاره.",
@@ -170,7 +171,7 @@
       ad_overview: "نظرة عامة", ad_users: "المستخدمين", ad_msg: "الرسائل", ad_content: "المحتوى", ad_fb: "الاقتراحات", ad_chats: "القنوات",
       k_users: "المستخدمين", k_new: "جدد اليوم", k_active: "نشطين 7 أيام", k_daily: "مشتركين بالأبراج", k_chats: "قنوات ومجموعات",
       k_charts: "خرائط محسوبة", k_syn: "توافقات", k_prem: "مميزين الآن", k_stars: "نجوم مدفوعة", k_blocked: "حظروا البوت",
-      k_series: "آخر 14 يوم", k_newusers: "مستخدمين جدد", k_ads: "الإعلانات (30 يوم)", k_req: "طلبات", k_geo: "دول الولادة",
+      k_series: "آخر 14 يوم", k_newusers: "مستخدمين جدد", k_ads: "الإعلانات (30 يوم)", k_adflags: "حسابات مكافآتها موقوفة", k_adfast: "دايماً عند الحد الأدنى (للمتابعة بس)", ad_unpause: "رجّع المكافآت", ad_until: "لحد", k_req: "طلبات", k_geo: "دول الولادة",
       k_tz: "المناطق الزمنية", k_founders: "مؤسسين", k_inv: "دعوات", k_inv_act: "دعوات نشطة", k_reports: "تقارير فلكية", k_syn_reports: "تقارير توافق", syn_price: "سعر تقرير التوافق الإضافي (نجوم)", k_lang: "اللغات", k_src: "مصادر الدخول", geo_note: "الموقع الحالي غير معروف؛ هاي دولة الولادة بالخارطة الرئيسية.",
       st: { completed: "مكتمل", nofill: "بدون إعلان متاح", skipped: "تخطّى", rejected_fast: "مرفوض (سريع)" },
       search_user: "ابحث بالرقم أو الاسم أو @username", premium_until: "مميز حتى", upgrade: "ترقية", days: "يوم", revoke: "إلغاء المميز",
@@ -285,7 +286,8 @@
       syn_need: "You need two saved charts. Add the other person's chart in My chart.",
       syn_a: "First person", syn_b: "Second person", syn_go_ad: "Watch an ad and compare", syn_go: "Compare charts",
       syn_same: "Pick two different people", ad_loading: "Loading the ad…", ad_closed: "The ad was closed early. Try again.",
-      ad_limit: "Daily limit reached. Try tomorrow or go Premium.", score: "Compatibility score",
+      ad_limit: "Daily limit reached. Try tomorrow or go Premium.", ad_paused: "Ad rewards are paused on your account for a day because the activity looks automated. If that's wrong, tell us from the About tab.",
+      ad_expired: "The ad took too long. Try again.", ad_fast: "The ad ended too early. Try again.", score: "Compatibility score",
       levels: {},
       sky_title: "Today's sky", sky_moon: "Moon in", sky_retro: "Retrograde now", sky_none: "No planet retrograde",
       daily_title: "Your horoscope, daily, on your time", daily_sub: "A daily message from the bot at the time you choose.",
@@ -346,7 +348,7 @@
       ad_overview: "Overview", ad_users: "Users", ad_msg: "Messages", ad_content: "Content", ad_fb: "Feedback", ad_chats: "Channels",
       k_users: "Users", k_new: "New today", k_active: "Active 7 days", k_daily: "Daily subscribers", k_chats: "Channels & groups",
       k_charts: "Charts cast", k_syn: "Synastries", k_prem: "Premium now", k_stars: "Stars paid", k_blocked: "Blocked the bot",
-      k_series: "Last 14 days", k_newusers: "New users", k_ads: "Ads (30 days)", k_req: "requests", k_geo: "Birth countries",
+      k_series: "Last 14 days", k_newusers: "New users", k_ads: "Ads (30 days)", k_adflags: "Accounts with paused rewards", k_adfast: "Always at the minimum time (watch only)", ad_unpause: "Restore rewards", ad_until: "until", k_req: "requests", k_geo: "Birth countries",
       k_tz: "Time zones", k_founders: "Founders", k_inv: "Invites", k_inv_act: "Active invites", k_reports: "Astrological reports", k_syn_reports: "Compatibility reports", syn_price: "Extra compatibility report price (Stars)", k_lang: "Languages", k_src: "Sources", geo_note: "Current location is unknown; this is the birth country of the main chart.",
       st: { completed: "completed", nofill: "no fill", skipped: "skipped", rejected_fast: "rejected (too fast)" },
       search_user: "Search by id, name or @username", premium_until: "Premium until", upgrade: "Upgrade", days: "days", revoke: "Revoke premium",
@@ -1231,7 +1233,9 @@
       haptic("medium"); VIEWS.synastry();
       setTimeout(() => { const o = $("#syn-out"); if (o) o.scrollIntoView({ behavior: "smooth" }); }, 50);
     } catch (e) {
-      const msg = window.Ads && e instanceof window.Ads.AdSkipped ? T("ad_closed") : /limit/.test(e.message) ? T("ad_limit") : T("err") + e.message;
+      const m = e && e.message;
+      const msg = window.Ads && e instanceof window.Ads.AdSkipped ? T("ad_closed") : m === "ad_paused" ? T("ad_paused")
+        : m === "ticket_expired" ? T("ad_expired") : m === "too_fast" ? T("ad_fast") : /limit/.test(m) ? T("ad_limit") : T("err") + m;
       toast(msg); btn.disabled = false; btn.textContent = isPrem() ? T("syn_go") : T("syn_go_ad");
     }
   }
@@ -1821,8 +1825,16 @@
     return `<svg viewBox="0 0 ${W} ${H}" class="spark" role="img" aria-label="${T("k_newusers")}">${rects}<g class="axis">${labels}</g></svg>`;
   }
 
+  function adFlagsCard(f) {
+    const who = (r) => `${esc(r.first_name || "")}${r.username ? " @" + esc(r.username) : ""} <span class="muted num">${r.user_id}</span>`;
+    const flags = f.flags.length ? `<ul class="flags">${f.flags.map((r) => `<li>${who(r)}<br><small class="muted">${esc(r.reason)} · ${esc(r.detail || "")}${r.active ? ` · ${T("ad_until")} ${esc(r.paused_until.slice(0, 16).replace("T", " "))}` : ""}</small>
+      ${r.active ? `<button class="btn small ghost" data-unpause="${r.user_id}">${T("ad_unpause")}</button>` : ""}</li>`).join("")}</ul>` : `<p class="muted small">${T("no_items")}</p>`;
+    const fast = f.fast.length ? `<h4>${T("k_adfast")}</h4><ul class="flags">${f.fast.map((r) => `<li>${who(r)} <small class="muted num">${r.n} · ${r.avg_secs}s</small></li>`).join("")}</ul>` : "";
+    return `<section class="card" id="adflags"><h3>${T("k_adflags")}</h3>${flags}${fast}</section>`;
+  }
+
   async function adOverview() {
-    const o = await api("/api/admin/overview");
+    const [o, f] = await Promise.all([api("/api/admin/overview"), api("/api/admin/ad_flags").catch(() => ({ flags: [], fast: [] }))]);
     const adRows = {}; o.ads.forEach((r) => { (adRows[r.provider] = adRows[r.provider] || {})[r.status] = r.n; });
     const sts = ["completed", "nofill", "skipped"];
     const adTable = Object.keys(adRows).length ? `<table class="tbl"><thead><tr><th></th>${sts.map((s) => `<th>${T("st")[s]}</th>`).join("")}</tr></thead><tbody>
@@ -1834,9 +1846,15 @@
       ${kpi(o.founders, "🌟 " + T("k_founders"))}${kpi(o.invited, T("k_inv"))}${kpi(o.invited_active, T("k_inv_act"))}${kpi(o.reports, T("k_reports"))}${kpi(o.syn_reports, T("k_syn_reports"))}</div>
       <section class="card"><h3>${T("k_newusers")} · ${T("k_series")}</h3>${seriesChart(o.series)}</section>
       <section class="card"><h3>${T("k_ads")}</h3><p class="muted small">${T("k_req")}: <span class="num">${o.ads_requested}</span></p>${adTable}</section>
+      ${adFlagsCard(f)}
       <section class="card"><h3>${T("k_geo")}</h3><p class="muted small">${T("geo_note")}</p>${listBars(o.countries, "country", countryName)}</section>
       <section class="card two"><div><h3>${T("k_lang")}</h3>${listBars(o.langs, "lang")}</div><div><h3>${T("k_src")}</h3>${listBars(o.sources, "src")}</div></section>
       <section class="card"><h3>${T("k_tz")}</h3>${listBars(o.timezones, "tz")}</section>`;
+    document.querySelectorAll("#adflags [data-unpause]").forEach((b) => { b.onclick = async () => {
+      b.disabled = true;
+      try { await post("/api/admin/ad_flags/clear", { user_id: +b.dataset.unpause }); b.remove(); }
+      catch (e) { toast(T("err") + e.message); b.disabled = false; }
+    }; });
   }
 
   async function adUsers(q = "") {
