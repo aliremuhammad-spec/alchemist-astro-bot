@@ -155,6 +155,29 @@ def test_daily_markdown_localised():
     assert all(len(x) <= 4096 for x in digest_messages("ar", day, data, "Europe/Berlin"))
 
 
+def test_daily_time_label_before_clock():
+    """'بتوقيت دبي: ... الساعة 17:47' converts every clock after the label, like '17:47 بتوقيت دبي' does."""
+    from datetime import date
+
+    from app import forecasts as F
+    day = date(2026, 12, 14)
+    line = "بتوقيت دبي: تسديس القمر والشمس الساعة 17:47. والقمر بيدخل الحوت الساعة 08:36."
+    out = F.localise_daily(line, day, "Asia/Yekaterinburg")                 # UTC+5, Dubai +4
+    assert out.startswith("بتوقيتك:") and "18:47" in out and "09:36" in out and "17:47" not in out
+    assert "18:47 بتوقيتك" in F.localise_daily("الساعة 17:47 بتوقيت دبي", day, "Asia/Yekaterinburg")
+    en = F.localise_daily("Dubai time: Moon sextile Sun at 17:47.", day, "Asia/Damascus", "en")  # UTC+3
+    assert en.startswith("your time:") and "16:47" in en
+
+
+def test_daily_degrees_stay_whole_in_arabic():
+    from datetime import date
+
+    from app import forecasts as F
+    out = F.localise_daily("الشمس بالقوس (22°)، والزهرة 8°45'", date(2026, 12, 14), "Asia/Dubai")
+    assert f"({F.LRI}22°{F.PDI})" in out and f"{F.LRI}8°45'{F.PDI}" in out
+    assert F.localise_daily(out, date(2026, 12, 14), "Asia/Dubai").count(F.LRI) == 2   # running twice adds nothing
+
+
 def test_weekly_markdown_localised():
     from pathlib import Path
 

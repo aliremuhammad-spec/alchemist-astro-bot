@@ -7,7 +7,7 @@
   /* ───────────── text ─────────────
      Each language lives in web/i18n/<lang>.json and only the reader's language is downloaded.
      Bump I18N_V whenever a language file changes. BOOT holds the few lines needed before a file arrives. */
-  const I18N_V = 2;
+  const I18N_V = 3;
   const LANGS = ["ar", "en"];
   const I18N = {};
   const BOOT = {
@@ -58,7 +58,9 @@
 
   function toast(msg) {
     const el = $("#toast"); el.textContent = msg; el.classList.add("show");
-    clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove("show"), 2800);
+    // long enough to read: about 70ms a character, between 4 and 9 seconds
+    const ms = Math.min(9000, Math.max(4000, String(msg).length * 70));
+    clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove("show"), ms);
   }
 
   /* Network: every request ends (timeout), errors carry a kind, and a slow request shows a hint. */
@@ -1017,7 +1019,7 @@
     const loadToday = async () => {
       try {
         const r = await api(`/api/daily/today?tz=${encodeURIComponent($("#d-tz").value)}&sign=${$("#t-sign").value}&lang=${S.lang}`);
-        $("#t-body").innerHTML = r.available ? `${r.overview ? `<p class="muted small">${r.overview}</p>` : ""}<div>${r.html}</div><p class="muted small">${T("tz_note")} <span dir="ltr">${esc(r.tz)}</span></p>`
+        $("#t-body").innerHTML = r.available ? `<div>${r.html}</div>${r.overview ? `<details class="sky-ov"><summary class="small">${T("sky_today")}</summary><p class="muted small">${r.overview}</p></details>` : ""}<p class="muted small">${T("tz_note")} <span dir="ltr">${esc(r.tz)}</span></p>`
           : `<p class="muted">${T("today_none")}</p>`;
       } catch (e) { renderErr($("#t-body"), e, loadToday); }
     };
@@ -1142,8 +1144,8 @@
       ${r.notes.map((n) => `<p class="muted small">${n}</p>`).join("")}
       <section class="card mo-cta"><h3>${T("mo_cta_h")}</h3><p class="muted">${T("mo_cta_sub")}</p>
         <div class="follow">
-        <a href="#" data-link="https://instagram.com/${esc(m.instagram_main)}">${ig}<span>@${esc(m.instagram_main)}<small>${T("follow_main_sub")}</small></span></a>
-        ${m.instagram_partner ? `<a href="#" data-link="https://instagram.com/${esc(m.instagram_partner)}">${ig}<span>${esc(m.instagram_partner_label)} · @${esc(m.instagram_partner)}<small>${T("follow_partner_sub")}</small></span></a>` : ""}
+        <a href="#" data-link="https://instagram.com/${esc(m.instagram_main)}">${ig}<span><bdi dir="ltr">@${esc(m.instagram_main)}</bdi><small>${T("follow_main_sub")}</small></span></a>
+        ${m.instagram_partner ? `<a href="#" data-link="https://instagram.com/${esc(m.instagram_partner)}">${ig}<span>${esc(m.instagram_partner_label)} <bdi dir="ltr">@${esc(m.instagram_partner)}</bdi><small>${T("follow_partner_sub")}</small></span></a>` : ""}
         </div></section>`;
     $("#mo-back").onclick = () => goBack("daily");
     $("#mo-sign").onchange = () => { haptic(); VIEWS.monthly(+$("#mo-sign").value); };
@@ -1186,8 +1188,8 @@
     $("#view").innerHTML = `<h2>${T("about_title")}</h2><p>${T("about_body")}</p>
       <h3>${T("follow")}</h3>
       <div class="follow">
-        <a href="#" data-link="https://instagram.com/${m.instagram_main}">${ig}<span>@${esc(m.instagram_main)}<small>${T("follow_main_sub")}</small></span></a>
-        ${m.instagram_partner ? `<a href="#" data-link="https://instagram.com/${m.instagram_partner}">${ig}<span>${esc(m.instagram_partner_label)} · @${esc(m.instagram_partner)}<small>${T("follow_partner_sub")}</small></span></a>` : ""}
+        <a href="#" data-link="https://instagram.com/${m.instagram_main}">${ig}<span><bdi dir="ltr">@${esc(m.instagram_main)}</bdi><small>${T("follow_main_sub")}</small></span></a>
+        ${m.instagram_partner ? `<a href="#" data-link="https://instagram.com/${m.instagram_partner}">${ig}<span>${esc(m.instagram_partner_label)} <bdi dir="ltr">@${esc(m.instagram_partner)}</bdi><small>${T("follow_partner_sub")}</small></span></a>` : ""}
       </div>
       <h3>${T("suggest_title")}</h3><p class="muted">${T("suggest_sub")}</p>
       <textarea id="fb" maxlength="3500" placeholder="${T("suggest_ph")}"></textarea>
@@ -1510,10 +1512,10 @@
       ${fd.claimed ? `<p class="pill gold">🌟 ${T("fd_badge").replace("{n}", fd.number)}</p>` : ""}</section>${foundersBanner()}
       <ul class="perks">${perks}</ul>
       ${info.active ? `<p class="warn ok">${T("prem_active")}<bdi>${esc(fmtDate(info.until, { noTime: true }))}</bdi></p>` : ""}
-      <div class="plans" role="list">
-        ${info.active ? "" : `<button class="plan" role="listitem" data-plan="m1"><span class="plan-name">${T("pl_m1")}</span>
+      <div class="plans">
+        ${info.active ? "" : `<button class="plan" data-plan="m1"><span class="plan-name">${T("pl_m1")}</span>
           <span class="plan-price">⭐ <b class="num">${info.stars}</b> <small>${T("pl_per_m")}</small></span><small class="muted">${T("pl_m1_note")}</small></button>`}
-        ${(info.plans || []).map((p) => `<button class="plan${p.id === "y1" ? " best" : ""}" role="listitem" data-plan="${p.id}">
+        ${(info.plans || []).map((p) => `<button class="plan${p.id === "y1" ? " best" : ""}" data-plan="${p.id}">
           ${p.id === "y1" ? `<span class="pill gold">${T("pl_best")}</span>` : ""}
           <span class="plan-name">${T("pl_" + p.id)}</span>
           <span class="plan-price">⭐ <b class="num">${p.stars}</b>${p.save > 0 ? ` <small class="save">${T("pl_save").replace("{n}", p.save)}</small>` : ""}</span>

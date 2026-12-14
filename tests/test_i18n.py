@@ -32,7 +32,7 @@ def test_no_empty_strings():
     for lang in LANGS:
         for k, v in _load(lang).items():
             if isinstance(v, str):
-                assert v.strip() or k in {"beta"}, f"{lang}.{k} is empty"
+                assert v.strip() or k in {"tagline"}, f"{lang}.{k} is empty"
 
 
 def test_every_key_used_in_app_exists():

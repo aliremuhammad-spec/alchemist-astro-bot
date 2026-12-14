@@ -47,8 +47,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .brand { display: flex; align-items: center; gap: 12px; max-width: 640px; margin: 0 auto; }
 .sigil { width: 36px; height: 36px; fill: none; stroke: var(--brass); stroke-width: 1.2; flex: none; }
 h1 { font: 700 20px/1.2 var(--display); margin: 0; }
-.beta { margin: 1px 0 0; font-size: 12px; color: var(--fog); }
-.beta b { color: var(--verdigris); font-weight: 600; }
+.tagline { margin: 1px 0 0; font-size: 12px; color: var(--fog); }
 .prem-btn { margin-inline-start: auto; border: 1px solid color-mix(in srgb, var(--brass) 55%, transparent); background: none;
   color: var(--brass); border-radius: 999px; padding: 6px 13px; font-size: 13px; cursor: pointer; white-space: nowrap; }
 .prem-btn.on, .prem-btn:hover { background: var(--brass-soft); }
@@ -302,8 +301,8 @@ details[open] summary::after { content: "−"; }
 html.light .btn.gift { color: #fff; }
 .invite-cta { display: block; width: 100%; text-align: start; cursor: pointer; color: var(--parchment); font: inherit;
   background: var(--brass-soft); border: 1px dashed var(--brass); }
-.checks li { padding-inline-start: 22px; position: relative; margin-bottom: 6px; }
-.checks li::before { content: "✓"; position: absolute; inset-inline-start: 0; color: var(--verdigris); font-weight: 700; }
+ul.checks li { padding-inline-start: 22px; position: relative; margin-bottom: 6px; }
+ul.checks li::before { content: "✓"; position: absolute; inset-inline-start: 0; color: var(--verdigris); font-weight: 700; }
 ol.steps { margin: 6px 0 0; padding-inline-start: 20px; } ol.steps li { margin-bottom: 6px; }
 .syn-detail h3 { margin: 16px 0 8px; }
 .theme { padding: 10px 0; border-bottom: 1px solid var(--line); display: grid; gap: 4px; }
@@ -500,3 +499,7 @@ details.fold > summary::after { content: ""; position: absolute; inset-inline-en
 details.fold[open] > summary::after { transform: rotate(-135deg); top: 12px; }
 details.fold[open] > summary { margin-bottom: 4px; }
 @media (prefers-reduced-motion: reduce) { details.fold > summary::after { transition: none; } }
+
+/* today: the reading first, the sky summary folded under it */
+.sky-ov { margin: 10px 0 4px; }
+.sky-ov summary { cursor: pointer; color: var(--brass); }

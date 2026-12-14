@@ -160,13 +160,28 @@ _DUBAI_CLOCK = re.compile(r"(\d{1,2}):(\d{2})\s*(?:بتوقيت\s+دبي|Dubai\s
 YOUR_TIME = {"ar": "بتوقيتك", "en": "your time"}
 
 
+_DUBAI_LABEL = re.compile(r"(?:بتوقيت\s+دبي|Dubai\s+time)(?:\s*\(\+04\))?\s*:")
+_BARE_CLOCK = re.compile(r"(?<![\d:])(\d{1,2}):(\d{2})(?![\d:])")
+_DEGREE = re.compile(r"(?<![\d\u2066])(\d{1,3}°(?:\s?\d{1,2}[′'])?)")
+LRI, PDI = "\u2066", "\u2069"  # keep "22°" whole inside right-to-left text
+
+
 def localise_daily(text: str, day: date, tz: str, lang: str = "ar") -> str:
-    def rep(m):
-        src = datetime(day.year, day.month, day.day, int(m[1]), int(m[2]), tzinfo=SOURCE_TZ)
-        return f"{fmt_local(src.astimezone(timezone.utc), tz, day, lang)} {YOUR_TIME.get(lang, YOUR_TIME['ar'])}"
-    text = _DUBAI_CLOCK.sub(rep, text)
+    def local(h: int, mi: int) -> str:
+        src = datetime(day.year, day.month, day.day, h, mi, tzinfo=SOURCE_TZ)
+        return fmt_local(src.astimezone(timezone.utc), tz, day, lang)
+
+    your = YOUR_TIME.get(lang, YOUR_TIME["ar"])
+    # "17:47 بتوقيت دبي": the label follows the time.
+    text = _DUBAI_CLOCK.sub(lambda m: f"{local(int(m[1]), int(m[2]))} {your}", text)
+    # "بتوقيت دبي: ... الساعة 17:47": the label opens the line, so every clock after it is Dubai time.
+    lab = _DUBAI_LABEL.search(text)
+    if lab:
+        rest = _BARE_CLOCK.sub(lambda m: local(int(m[1]), int(m[2])), text[lab.end():])
+        text = f"{text[:lab.start()]}{your}:{rest}"
     text = re.sub(r"بتوقيت\s+دبي(\s*\(\+04\))?", "بتوقيتك", text)
-    return re.sub(r"Dubai\s+time(\s*\(\+04\))?", "your time", text)
+    text = re.sub(r"Dubai\s+time(\s*\(\+04\))?", "your time", text)
+    return _DEGREE.sub(lambda m: f"{LRI}{m[1]}{PDI}", text)
 
 
 def daily_sign_html(data: dict, key: str, lang: str, tz: str) -> str:
