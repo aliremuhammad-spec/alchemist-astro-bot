@@ -1,6 +1,6 @@
 # سياسة الخصوصية · الخيميائي للفلك
 
-**آخر تحديث: 12 كانون الأول 2026**
+**آخر تحديث: 14 كانون الأول 2026**
 
 هالسياسة بتشرح شو البيانات اللي بيجمعها بوت **الخيميائي للفلك** (@TheAlchemistAstroBot) وتطبيقه المصغّر داخل تلغرام، وليش، ولمين بتوصل، وكيف بتقدر تمسحها. المشغّل: «الخيميائي» (The Alchemist)، والتواصل معنا بيكون من خلال البوت نفسه.
 
@@ -13,7 +13,8 @@
 - **الدفعات بنجوم تلغرام**: رقم العملية اللي بيعطينا ياه تلغرام، عدد النجوم، التاريخ ومدة الاشتراك. ما منشوف ولا منخزّن أي بيانات بطاقة أو حساب بنكي؛ الدفع كله بيصير عند تلغرام.
 - **الدعوات والعضوية التأسيسية**: مين دعاك ومين دعيت، والأيام المجانية والتقارير اللي ربحتها.
 - **رسائلك لنا**: الاقتراحات ورسائل الدعم والدفع.
-- **استخدام مبسّط**: أسماء أحداث مع وقتها (مثلاً «تم حساب خارطة» أو «انطلب تقرير»)، وعدد التقارير الشهري لتطبيق الحدود، ونتيجة الإعلانات المكافِئة (اكتمل أو لا).
+- **استخدام مبسّط**: أسماء أحداث مع وقتها (مثلاً «تم حساب خارطة» أو «انطلب تقرير»)، وعدد التقارير الشهري لتطبيق الحدود، ونتيجة الإعلانات المكافِئة (اكتمل أو لا) ومدّتها.
+- **بصمة عنوان الشبكة لما تشوف إعلان مكافِئ**: لنمنع الغش بالمكافآت، منحفظ بصمة مشفّرة من عنوان IP تبعك (مش العنوان نفسه) مع كل تذكرة إعلان، ومنمسحها بعد 8 أيام. منستعملها بس لنحسب كم مكافأة طلعت من نفس الشبكة باليوم.
 
 ما منجمع موقعك الجغرافي من جهازك، ولا منستخدم كوكيز تتبّع أو أدوات تحليل خارجية.
 
@@ -39,6 +40,7 @@
 
 - بياناتك بتضل محفوظة طول ما حسابك موجود، ولحد ما تمسحها.
 - **نسخة احتياطية** يومية بتنحفظ بقناة خاصة بالمدير على تلغرام، وبتنحذف تلقائياً بعد **30 يوم**. يعني بعد ما تمسح بياناتك، ممكن تضل بنسخة احتياطية قديمة لحد 30 يوم، وبعدين بتختفي نهائياً. النسخ ما فيها مفتاح البصمة (الفقرة 5).
+- بصمة عنوان الشبكة تبع الإعلانات بتنمسح بعد **8 أيام**.
 - ملفات PDF للتقارير بتنبنى وبتنبعتلك وما بتنحفظ عندنا.
 
 ## 5. حقوقك ومسح بياناتك
@@ -103,7 +105,7 @@
 
 # Privacy Policy · The Alchemist Astro
 
-**Last updated: 12 December 2026**
+**Last updated: 14 December 2026**
 
 This policy explains what data **The Alchemist Astro** bot (@TheAlchemistAstroBot) and its Telegram Mini App collect, why, who receives it, and how to delete it. Operator: “The Alchemist”; you can reach us through the bot itself.
 
@@ -116,7 +118,8 @@ This policy explains what data **The Alchemist Astro** bot (@TheAlchemistAstroBo
 - **Telegram Stars payments**: the charge ID Telegram gives us, the number of Stars, the date and the subscription period. We never see or store card or bank details; payment happens entirely inside Telegram.
 - **Invites and founding membership**: who invited you, whom you invited, and the free days and reports you earned.
 - **Your messages to us**: suggestions, support and payment messages.
-- **Light usage data**: event names with a timestamp (e.g. “chart cast”, “report requested”), your monthly report count to apply limits, and rewarded-ad outcomes (completed or not).
+- **Light usage data**: event names with a timestamp (e.g. “chart cast”, “report requested”), your monthly report count to apply limits, and rewarded-ad outcomes (completed or not) and how long they took.
+- **A network-address fingerprint when you watch a rewarded ad**: to stop reward cheating, we store a keyed hash of your IP address (not the address itself) with each ad ticket, and delete it after 8 days. It is used only to count how many rewards came from the same network in a day.
 
 We do not collect your device location, and we use no tracking cookies or third-party analytics.
 
@@ -142,6 +145,7 @@ These providers' servers may be outside your country.
 
 - Your data is kept while your account exists, until you delete it.
 - A daily **backup** is stored in the administrator's private Telegram channel and deleted automatically after **30 days**. After you delete your data it can survive in an older backup for up to 30 days, then it is gone for good. Backups never contain the fingerprint key (section 5).
+- The ad network-address fingerprint is deleted after **8 days**.
 - Report PDFs are built, sent to you, and not stored by us.
 
 ## 5. Your rights and deleting your data
