@@ -32,10 +32,10 @@ WEB_DIR = Path(__file__).resolve().parents[1] / "web"
 WEBHOOK_SECRET = settings.webhook_secret or hashlib.sha256(f"wh:{settings.bot_token}".encode()).hexdigest()[:48]
 
 COMMANDS = {
-    "ar": [("start", "البداية"), ("app", "فتح التطبيق"), ("invite", "ادعُ أصحابك واربح أيام مميز"), ("channel", "الأبراج لقناتك أو مجموعتك"),
+    "ar": [("start", "البداية"), ("app", "فتح التطبيق"), ("guide", "دليل الاستخدام"), ("invite", "ادعُ أصحابك واربح أيام مميز"), ("channel", "الأبراج لقناتك أو مجموعتك"),
            ("month", "توقعات الشهر"), ("suggest", "اقتراح للتطوير"), ("paysupport", "دعم الدفعات والاسترداد"),
            ("privacy", "سياسة الخصوصية"), ("deletemydata", "مسح بياناتي"), ("about", "عن البوت والكود المصدري")],
-    "en": [("start", "Start"), ("app", "Open the app"), ("invite", "Invite friends, earn Premium days"), ("channel", "Horoscopes for your channel"),
+    "en": [("start", "Start"), ("app", "Open the app"), ("guide", "User guide (PDF)"), ("invite", "Invite friends, earn Premium days"), ("channel", "Horoscopes for your channel"),
            ("month", "Monthly forecast"), ("suggest", "Suggest an improvement"), ("paysupport", "Payment support & refunds"),
            ("privacy", "Privacy policy"), ("deletemydata", "Delete my data"), ("about", "About & source code")],
 }

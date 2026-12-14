@@ -12,7 +12,8 @@ from .config import settings
 _hits: dict[tuple[int, str], deque] = defaultdict(deque)
 LIMITS = {"chart": (12, 60), "view": (40, 60), "synastry": (10, 60), "light": (60, 60),
           "send": (4, 600),          # chart images + texts sent to the chat
-          "feedback": (5, 3600),     # each one pings every admin
+          "feedback": (5, 3600),
+          "guide": (3, 600),         # the user guide PDF sent to the chat     # each one pings every admin
           "ip": (120, 60)}           # login-free routes (cities, sky), keyed by IP
 
 

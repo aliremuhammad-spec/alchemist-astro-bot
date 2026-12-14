@@ -7,7 +7,7 @@
   /* ───────────── text ─────────────
      Each language lives in web/i18n/<lang>.json and only the reader's language is downloaded.
      Bump I18N_V whenever a language file changes. BOOT holds the few lines needed before a file arrives. */
-  const I18N_V = 3;
+  const I18N_V = 4;
   const LANGS = ["ar", "en"];
   const I18N = {};
   const BOOT = {
@@ -1186,6 +1186,7 @@
     const ig = `<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6"/></svg>`;
     const code = `<svg viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg>`;
     $("#view").innerHTML = `<h2>${T("about_title")}</h2><p>${T("about_body")}</p>
+      <div class="follow"><a href="#" id="guide-btn"><svg viewBox="0 0 24 24"><path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v16H5.5c-.8 0-1.5-.7-1.5-1.5zM20 5.5c0-.8-.7-1.5-1.5-1.5H13v16h5.5c.8 0 1.5-.7 1.5-1.5z"/></svg><span>${T("guide_h")}<small>${T("guide_sub")}</small></span></a></div>
       <h3>${T("follow")}</h3>
       <div class="follow">
         <a href="#" data-link="https://instagram.com/${m.instagram_main}">${ig}<span><bdi dir="ltr">@${esc(m.instagram_main)}</bdi><small>${T("follow_main_sub")}</small></span></a>
@@ -1202,6 +1203,13 @@
       <h3>${T("ui_lang")}</h3>
       <div class="seg" id="lang"><button data-v="ar" aria-pressed="${S.lang === "ar"}">العربية</button><button data-v="en" aria-pressed="${S.lang === "en"}">English</button></div>`;
     $("#view").querySelectorAll("[data-link]").forEach((a) => a.onclick = (e) => { e.preventDefault(); openLink(a.dataset.link); });
+    $("#guide-btn").onclick = async (e) => {
+      e.preventDefault(); const a = $("#guide-btn"); if (a.dataset.busy) return;
+      a.dataset.busy = "1"; haptic();
+      try { await post("/api/guide", { lang: S.lang }); toast(T("guide_sent")); haptic("medium"); }
+      catch (err) { toast(friendlyErr(err)); }
+      delete a.dataset.busy;
+    };
     if ($("#del-me")) $("#del-me").onclick = () => { haptic(); deleteMyData(); };
     $("#fb-send").onclick = async () => {
       const text = $("#fb").value.trim(); if (text.length < 3) return;

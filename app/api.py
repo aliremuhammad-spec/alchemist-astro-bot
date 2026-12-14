@@ -418,6 +418,18 @@ async def update_channel(chat_id: int, body: ChannelIn, user: dict = Depends(cur
     return {"ok": True}
 
 
+# ───────────── user guide ─────────────
+
+@router.post("/guide")
+async def send_guide(request: Request, body: dict | None = None, user: dict = Depends(current_user)):
+    """Send the user guide PDF to the user's chat with the bot, in the language they read the app in."""
+    check(user["id"], "guide")
+    from . import guide
+    await guide.send(request.app.state.bot, user["id"], _lang((body or {}).get("lang"), user))
+    await db.event(user["id"], "guide_sent")
+    return {"ok": True}
+
+
 # ───────────── feedback ─────────────
 
 class FeedbackIn(BaseModel):

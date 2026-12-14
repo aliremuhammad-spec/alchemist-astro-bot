@@ -508,5 +508,8 @@
   "vname": {"mean_north_lunar_node": "راهو", "mean_south_lunar_node": "كيتو"},
   "asp": {"conjunction": "اقتران", "opposition": "مقابلة", "trine": "تثليث", "square": "تربيع", "sextile": "تسديس"},
   "phases": {"New Moon": "محاق", "Waxing Crescent": "هلال متزايد", "First Quarter": "تربيع أول", "Waxing Gibbous": "أحدب متزايد", "Full Moon": "بدر", "Waning Gibbous": "أحدب متناقص", "Last Quarter": "تربيع أخير", "Third Quarter": "تربيع أخير", "Waning Crescent": "هلال متناقص"},
-  "daily_settings": "إعدادات رسالة البرج اليومية"
+  "daily_settings": "إعدادات رسالة البرج اليومية",
+  "guide_h": "دليل الاستخدام (PDF)",
+  "guide_sub": "يصلك ملف الدليل في محادثة البوت",
+  "guide_sent": "أرسلنا لك الدليل في محادثة البوت 📘"
 }

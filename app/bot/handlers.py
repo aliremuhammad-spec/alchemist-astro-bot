@@ -314,6 +314,15 @@ async def cmd_help(m: Message):
     await m.answer(t(lang, "help"), reply_markup=main_keyboard(lang))
 
 
+@router.message(Command("guide"), F.chat.type == ChatType.PRIVATE)
+async def cmd_guide(m: Message, bot: Bot):
+    """Send the user guide PDF, in the language the person chose in the app (else their Telegram language)."""
+    from .. import guide
+    saved = await db.pool().fetchval("SELECT lang FROM users WHERE id=$1", m.from_user.id)
+    lang = saved if saved in ("ar", "en") else lang_of(m.from_user.language_code)
+    await guide.send(bot, m.chat.id, lang)
+
+
 @router.message(Command("about"), F.chat.type == ChatType.PRIVATE)
 async def cmd_about(m: Message):
     lang = lang_of(m.from_user.language_code)

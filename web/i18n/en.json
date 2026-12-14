@@ -508,5 +508,8 @@
   "vname": {"mean_north_lunar_node": "Rahu", "mean_south_lunar_node": "Ketu"},
   "asp": {"conjunction": "Conjunction", "opposition": "Opposition", "trine": "Trine", "square": "Square", "sextile": "Sextile"},
   "phases": {"New Moon": "New Moon", "Waxing Crescent": "Waxing Crescent", "First Quarter": "First Quarter", "Waxing Gibbous": "Waxing Gibbous", "Full Moon": "Full Moon", "Waning Gibbous": "Waning Gibbous", "Last Quarter": "Last Quarter", "Third Quarter": "Third Quarter", "Waning Crescent": "Waning Crescent"},
-  "daily_settings": "Daily horoscope message settings"
+  "daily_settings": "Daily horoscope message settings",
+  "guide_h": "User guide (PDF)",
+  "guide_sub": "The guide arrives in your chat with the bot",
+  "guide_sent": "The guide is in your chat with the bot 📘"
 }

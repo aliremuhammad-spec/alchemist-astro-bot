@@ -1,0 +1,109 @@
+/* The Alchemist — user guide. Night indigo pages like the app, brass and verdigris accents. A5, read on a phone. */
+@font-face { font-family: "PlexLat"; font-weight: 400; src: url(../report/fonts/plex-lat-400.woff); }
+@font-face { font-family: "PlexLat"; font-weight: 500; src: url(../report/fonts/plex-lat-500.woff); }
+@font-face { font-family: "PlexLat"; font-weight: 600; src: url(../report/fonts/plex-lat-600.woff); }
+@font-face { font-family: "PlexLat"; font-weight: 700; src: url(../report/fonts/plex-lat-700.woff); }
+@font-face { font-family: "PlexAr"; font-weight: 400; src: url(../report/fonts/plex-ar-400.woff); }
+@font-face { font-family: "PlexAr"; font-weight: 500; src: url(../report/fonts/plex-ar-500.woff); }
+@font-face { font-family: "PlexAr"; font-weight: 600; src: url(../report/fonts/plex-ar-600.woff); }
+@font-face { font-family: "PlexAr"; font-weight: 700; src: url(../report/fonts/plex-ar-700.woff); }
+@font-face { font-family: "KufiLat"; font-weight: 500; src: url(../report/fonts/kufi-lat-500.woff); }
+@font-face { font-family: "KufiLat"; font-weight: 700; src: url(../report/fonts/kufi-lat-700.woff); }
+@font-face { font-family: "KufiAr"; font-weight: 500; src: url(../report/fonts/kufi-ar-500.woff); }
+@font-face { font-family: "KufiAr"; font-weight: 700; src: url(../report/fonts/kufi-ar-700.woff); }
+
+:root {
+  --bg: #141a33; --card: #1c2347; --card-2: #232b55; --line: rgba(201,164,100,.28);
+  --brass: #c9a464; --brass-dk: #b08a4a; --verd: #4fb898; --ink: #ece9f7; --soft: #c3bfdc; --mute: #8e8ab0;
+}
+
+@page {
+  size: 148mm 210mm; margin: 17mm 12mm 15mm; background: var(--bg);
+  @top-center { content: element(hdr); width: 100%; }
+  @bottom-center { content: counter(page); font: 500 7.5pt "PlexLat"; color: var(--mute); padding-bottom: 5mm; vertical-align: bottom; }
+}
+@page cover { margin: 0; @top-center { content: none; } @bottom-center { content: none; } }
+@page toc { @top-center { content: none; } }
+
+html { font-family: "PlexLat", "PlexAr", "DejaVu Sans", sans-serif; font-size: 9.3pt; line-height: 1.65; color: var(--ink); }
+body { margin: 0; }
+.ar { font-family: "PlexAr", "PlexLat", "DejaVu Sans", sans-serif; }
+h1, h2 { margin: 0; font-weight: 700; }
+p { margin: 0; }
+b { font-weight: 600; color: #fff; }
+.ltr { white-space: nowrap; }
+a { color: inherit; text-decoration: none; }
+
+.running { position: running(hdr); display: flex; justify-content: space-between; font: 500 7.2pt "KufiLat", "KufiAr";
+  color: var(--mute); border-bottom: 0.5pt solid var(--line); padding-bottom: 1.6mm; }
+
+/* cover */
+.cover { page: cover; height: 210mm; box-sizing: border-box; padding: 13mm 12mm 0; text-align: center; overflow: hidden;
+  background: radial-gradient(ellipse 120% 70% at 50% 0%, #2b2756 0%, #1a1f40 45%, #11162c 100%); page-break-after: always; }
+.cv-brand { font: 700 9pt "KufiLat", "KufiAr"; color: var(--brass); letter-spacing: .06em; }
+.sigil { width: 30mm; height: 30mm; display: block; margin: 7mm auto 5mm; }
+.cv-kicker { font: 500 10.5pt "KufiLat", "KufiAr"; color: var(--brass); }
+.cv-title { font-family: "KufiLat", "KufiAr"; font-size: 31pt; line-height: 1.25; color: #fff; margin: 1mm 0 2.5mm; }
+.cv-tag { font-size: 9.6pt; color: var(--soft); }
+.cv-phones { display: flex; justify-content: center; align-items: flex-end; gap: 4mm; margin-top: 9mm; }
+.cv-phones .phone { width: 34mm; }
+.cv-phones .phone:nth-child(2) { width: 41mm; margin-bottom: 6mm; }
+.cv-bot { margin-top: 7mm; font: 600 9pt "PlexLat"; color: var(--brass); }
+
+/* contents */
+.toc { page: toc; page-break-after: always; padding-top: 4mm; }
+.toc h2 { font: 700 19pt "KufiLat", "KufiAr"; color: #fff; margin-bottom: 6mm; }
+.toc ol { list-style: none; margin: 0; padding: 0; }
+.toc li { border-bottom: 0.5pt solid var(--line); }
+.toc a { display: block; padding: 2.6mm 0; }
+.toc .tn { font: 700 9pt "KufiLat"; color: var(--brass); display: inline-block; width: 9mm; }
+.toc .tt { font-size: 10.2pt; }
+.toc em { font-style: normal; font: 500 6.8pt "PlexLat", "PlexAr"; color: var(--brass); border: 0.5pt solid var(--brass);
+  border-radius: 2mm; padding: 0.2mm 1.6mm; margin-inline-start: 1.5mm; vertical-align: 1pt; }
+.toc .pg { float: right; font: 500 8.5pt "PlexLat"; color: var(--mute); }
+.ar .toc .pg { float: left; }
+.toc .pg::after { content: target-counter(attr(data-t), page); }
+
+/* sections: each starts on its own page */
+.sec { page-break-before: always; }
+.toc + .sec { page-break-before: auto; }
+.sh { display: flex; align-items: center; gap: 3.5mm; margin-bottom: 2.5mm; }
+.num { font: 700 11pt "KufiLat"; color: var(--brass); border: 0.8pt solid var(--brass); border-radius: 50%;
+  width: 10mm; height: 10mm; line-height: 10mm; text-align: center; flex: none; }
+.sh h2 { font: 700 16pt "KufiLat", "KufiAr"; color: #fff; line-height: 1.3; }
+.tag { display: inline-block; font: 500 7pt "PlexLat", "PlexAr"; color: #1b1630; background: var(--brass);
+  border-radius: 2mm; padding: 0.1mm 2mm; margin-top: 0.6mm; }
+.lead { color: var(--soft); font-size: 9.6pt; margin-bottom: 4.5mm; }
+
+.phone { margin: 0; padding: 1.1mm; background: #0b0f22; border: 0.6pt solid var(--line); border-radius: 4mm; box-sizing: border-box; }
+.phone img { width: 100%; display: block; border-radius: 3mm; }
+
+.side { display: flex; gap: 5.5mm; align-items: flex-start; }
+.side .shots { width: 49mm; flex: none; display: block; }
+.side .shots .phone { width: 100%; }
+.side .txt { flex: 1; }
+.shots { display: flex; gap: 4mm; justify-content: center; margin-bottom: 4.5mm; }
+.side .shots { margin-bottom: 0; }
+.shots.n2 .phone { width: 43mm; }
+.shots.n3 .phone { width: 36mm; }
+
+ol.steps { list-style: none; margin: 0 0 3mm; padding: 0; counter-reset: st; }
+ol.steps li { counter-increment: st; position: relative; padding-inline-start: 7.5mm; margin-bottom: 2.2mm; }
+ol.steps li::before { content: counter(st); position: absolute; inset-inline-start: 0; top: 0.4mm; width: 5mm; height: 5mm;
+  line-height: 5mm; text-align: center; border-radius: 50%; background: var(--verd); color: #0e1a1a; font: 700 7.5pt "PlexLat"; }
+ul.dots { list-style: none; margin: 0 0 3mm; padding: 0; }
+ul.dots li { position: relative; padding-inline-start: 4.5mm; margin-bottom: 1.8mm; }
+ul.dots li::before { content: "✦"; position: absolute; inset-inline-start: 0; top: 0; color: var(--brass); font: 7pt "DejaVu Sans"; }
+
+.note { background: var(--card); border-inline-start: 2pt solid var(--brass); border-radius: 1.5mm; padding: 2.4mm 3.4mm;
+  font-size: 8.9pt; color: var(--soft); margin-top: 3mm; break-inside: avoid; }
+
+/* commands */
+table.cmds { width: 100%; border-collapse: collapse; font-size: 9pt; }
+table.cmds td { padding: 1.1mm 1.5mm; border-bottom: 0.4pt solid var(--line); color: var(--soft); }
+table.cmds td.c { color: var(--verd); font-weight: 600; width: 30mm; }
+.end { text-align: center; margin-top: 4mm; break-inside: avoid; }
+.end .sigil { width: 12mm; height: 12mm; margin: 0 auto 1mm; }
+.end-brand { font: 700 13pt "KufiLat", "KufiAr"; color: #fff; }
+.end-links { color: var(--brass); font-size: 8.6pt; margin-top: 1mm; }
+.disc { color: var(--mute); font-size: 7.6pt; margin-top: 3mm; }
