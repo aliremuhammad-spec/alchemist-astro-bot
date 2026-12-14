@@ -164,7 +164,11 @@
       del_body: "رح ينمسح فوراً ونهائياً: حسابك، كل خرائطك، إعدادات الأبراج اليومية، الدعوات، رسائلك وسجل استخدامك. بيضل بس سجل الدفعات (للاسترداد) وبصمة مشفّرة بتمنع تكرار الهدايا.",
       del_prem: "اشتراكك المميز الحالي رح ينتهي وما بيرجع.", del_type: "للتأكيد اكتب: مسح", del_word: "مسح",
       del_go: "امسح نهائياً", del_done: "انمسحت بياناتك ✨",
-      err: "صار خطأ: ", open_in_tg: "افتح التطبيق من داخل تلغرام عبر البوت.",
+      err: "صار خطأ: ", e_net: "ما في اتصال بالإنترنت. تأكد من الشبكة وجرّب مرة تانية.", e_timeout: "السيرفر عم ياخد وقت أطول من العادة. جرّب مرة تانية.",
+      e_server: "صار خلل عنا، مو منك. جرّب بعد شوي.", e_busy: "طلبات كتير ورا بعض. استنى دقيقة وجرّب.", e_auth: "انتهت الجلسة. سكّر التطبيق وافتحه من جديد.",
+      e_generic: "ما زبط الطلب. جرّب مرة تانية.", e_too_fast: "شوي شوي، استنى ثواني وجرّب.", e_daily_limit: "خلصت محاولات اليوم. بترجع بكرا.",
+      e_unknown_city: "ما لقينا هالمدينة. جرّب اسم تاني أو اكتبها بالإنكليزي.", e_invalid_date: "التاريخ مو صحيح. تأكد منه.", e_report_unavailable: "التقرير مو متاح هلق. جرّب بعد شوي.",
+      e_title: "ما قدرنا نجيب هالصفحة", retry: "جرّب مرة تانية", waking: "عم نصحّي السيرفر، لحظات…", slow: "لسا شغالين عليها، لحظة…", open_in_tg: "افتح التطبيق من داخل تلغرام عبر البوت.",
       months: ["كانون الثاني", "شباط", "آذار", "نيسان", "أيار", "حزيران", "تموز", "آب", "أيلول", "تشرين الأول", "تشرين الثاني", "كانون الأول"],
       signs: ["الحمل", "الثور", "الجوزاء", "السرطان", "الأسد", "العذراء", "الميزان", "العقرب", "القوس", "الجدي", "الدلو", "الحوت"],
       el: { fire: "نار", earth: "تراب", air: "هواء", water: "ماء" }, md: { cardinal: "كاردينال", fixed: "ثابت", mutable: "متحول" },
@@ -341,7 +345,11 @@
       del_body: "This immediately and permanently deletes your account, all your charts, daily horoscope settings, invites, messages and usage history. Only payment records (for refunds) and an encrypted fingerprint that blocks repeat gifts remain.",
       del_prem: "Your active Premium will end and is not refunded.", del_type: "To confirm, type: DELETE", del_word: "DELETE",
       del_go: "Delete permanently", del_done: "Your data has been deleted ✨",
-      err: "Error: ", open_in_tg: "Open the app from inside Telegram via the bot.",
+      err: "Error: ", e_net: "No internet connection. Check your network and try again.", e_timeout: "The server is taking longer than usual. Try again.",
+      e_server: "Something went wrong on our side, not yours. Try again shortly.", e_busy: "Too many requests in a row. Wait a minute and try again.", e_auth: "Your session expired. Close the app and open it again.",
+      e_generic: "That didn't work. Try again.", e_too_fast: "Slow down a little, wait a few seconds and try again.", e_daily_limit: "You've used today's tries. They come back tomorrow.",
+      e_unknown_city: "We couldn't find that city. Try another spelling.", e_invalid_date: "That date isn't valid. Please check it.", e_report_unavailable: "Reports aren't available right now. Try again shortly.",
+      e_title: "We couldn't load this page", retry: "Try again", waking: "Waking the server, one moment…", slow: "Still working on it, one moment…", open_in_tg: "Open the app from inside Telegram via the bot.",
       months: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
       signs: ["Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces"],
       el: { fire: "Fire", earth: "Earth", air: "Air", water: "Water" }, md: { cardinal: "Cardinal", fixed: "Fixed", mutable: "Mutable" },
@@ -394,16 +402,64 @@
     clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove("show"), 2800);
   }
 
+  /* Network: every request ends (timeout), errors carry a kind, and a slow request shows a hint. */
+  let pending = 0, slowT = null;
+  function slowHint(on) {
+    let el = $("#slow");
+    if (!el) { el = document.createElement("div"); el.id = "slow"; el.setAttribute("role", "status"); el.setAttribute("aria-live", "polite"); document.body.appendChild(el); }
+    if (on) { el.innerHTML = `<span class="spinner" aria-hidden="true"></span> ${T(S.warm ? "slow" : "waking")}`; el.classList.add("show"); }
+    else el.classList.remove("show");
+  }
+  function netErr(kind, status, detail) {
+    const e = new Error(detail || (status ? String(status) : kind)); e.kind = kind; e.status = status || 0; return e;
+  }
   async function api(path, opts = {}) {
     const headers = { "Content-Type": "application/json" };
     if (DEV) headers.Authorization = "dev " + DEV;
     else if (tg && tg.initData) headers.Authorization = "tma " + tg.initData;
-    const r = await fetch(path, { ...opts, headers: { ...headers, ...(opts.headers || {}) } });
-    if (!r.ok) {
-      let d = ""; try { d = (await r.json()).detail; } catch (e) {}
-      throw new Error(typeof d === "string" ? d : r.status + "");
+    const { timeout = 60000, ...rest } = opts;
+    const ctl = new AbortController();
+    const kill = setTimeout(() => ctl.abort(), timeout);
+    if (pending++ === 0) slowT = setTimeout(() => slowHint(true), 4000);
+    try {
+      let r;
+      try { r = await fetch(path, { ...rest, signal: ctl.signal, headers: { ...headers, ...(rest.headers || {}) } }); }
+      catch (e) { throw netErr(ctl.signal.aborted ? "timeout" : "net"); }
+      if (!r.ok) {
+        let d = ""; try { d = (await r.json()).detail; } catch (e) {}
+        throw netErr("http", r.status, typeof d === "string" ? d : "");
+      }
+      S.warm = true;
+      try { return await r.json(); } catch (e) { throw netErr(ctl.signal.aborted ? "timeout" : "net"); }
+    } finally {
+      clearTimeout(kill);
+      if (--pending === 0) { clearTimeout(slowT); slowHint(false); }
     }
-    return r.json();
+  }
+  /* A sentence the reader can act on, never a raw code. */
+  function friendlyErr(e) {
+    if (!e) return T("e_generic");
+    if (e.kind === "net" || (typeof navigator !== "undefined" && navigator.onLine === false)) return T("e_net");
+    if (e.kind === "timeout") return T("e_timeout");
+    const code = String(e.message || "").split(":")[0].trim().replace(/\s+/g, "_");
+    const own = I18N[S.lang]["e_" + code] || I18N.ar["e_" + code];
+    if (own && typeof own === "string") return own;
+    const st = e.status || 0;
+    if (st === 401 || /initdata|init data|auth/i.test(e.message || "")) return T("e_auth");
+    if (st === 429) return T("e_busy");
+    if (st >= 500) return T("e_server");
+    return T("e_generic");
+  }
+  function errorCard(e, withRetry = true) {
+    const code = e && e.status ? `<small class="muted num" dir="ltr">${esc(e.status)}${e.message && e.message !== String(e.status) ? " · " + esc(e.message) : ""}</small>` : "";
+    return `<div class="errcard" role="alert"><p class="errcard-t">${T("e_title")}</p><p class="small">${esc(friendlyErr(e))}</p>${code}
+      ${withRetry ? `<button class="btn small" data-retry>${T("retry")}</button>` : ""}</div>`;
+  }
+  function renderErr(el, e, retry) {
+    if (!el) return;
+    el.innerHTML = errorCard(e, !!retry);
+    const b = el.querySelector("[data-retry]");
+    if (b && retry) b.onclick = () => { haptic(); b.disabled = true; retry(); };
   }
   const post = (path, body) => api(path, { method: "POST", body: JSON.stringify(body || {}) });
 
@@ -426,18 +482,42 @@
     if (b && !b.closest(".sheet")) { e.preventDefault(); haptic(); setTab(b.dataset.nav); }
   });
 
-  function setTab(tab) {
+  /* Back stack: tab bar starts fresh, inner moves remember where you came from. Telegram's BackButton follows it. */
+  S.hist = [];
+  function setTab(tab, how) {
     if (!VIEWS[tab]) tab = "chart";
+    if (how === "root") S.hist = [];
+    else if (how !== "back" && S.tab && S.tab !== tab) { S.hist.push(S.tab); if (S.hist.length > 20) S.hist.shift(); }
     S.tab = tab;
     document.querySelectorAll(".tabs button").forEach((b) => b.setAttribute("aria-selected", b.dataset.tab === tab));
     $("#prem-btn").classList.toggle("on", tab === "premium");
     const v = $("#view"); v.classList.remove("enter"); void v.offsetWidth; v.classList.add("enter");
-    VIEWS[tab]();
+    const fail = (e) => { if (S.tab === tab) renderErr($("#view"), e, () => setTab(tab, "back")); };
+    try { const p = VIEWS[tab](); if (p && p.catch) p.catch(fail); } catch (e) { fail(e); }
     window.scrollTo(0, 0);
+    syncBack();
     if (tab === "synastry" || tab === "premium" || tab === "chart") refreshSession().then(() => {
-      const was = S._prem; S._prem = isPrem(); if (was !== undefined && was !== S._prem && S.tab === tab) VIEWS[tab]();
+      const was = S._prem; S._prem = isPrem();
+      if (was !== undefined && was !== S._prem && S.tab === tab) { const p = VIEWS[tab](); if (p && p.catch) p.catch(fail); }
     }).catch(() => {});
   }
+  function goBack(fallback) {
+    const sh = document.querySelector(".sheet-back");
+    if (sh) {                                             // an open sheet closes first
+      sh.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+      if (sh.isConnected) sh.remove();
+      syncBack(); return;
+    }
+    haptic();
+    if (S.hist.length) setTab(S.hist.pop(), "back");
+    else if (fallback) setTab(fallback, "back");
+  }
+  function syncBack() {
+    const bb = tg && tg.BackButton; if (!bb) return;
+    try { (S.hist.length || document.querySelector(".sheet-back")) ? bb.show() : bb.hide(); } catch (e) {}
+  }
+  try { if (tg && tg.BackButton) tg.BackButton.onClick(() => goBack()); } catch (e) {}
+  new MutationObserver(syncBack).observe(document.body, { childList: true });
 
   /* ───────────── chart tab ───────────── */
   function zodiacRing() {
@@ -504,7 +584,7 @@
         toast(T("fd_done").replace("{n}", r.number)); VIEWS[S.tab]();
       } catch (e) {
         const m = { full: T("fd_full"), already: T("fd_already"), need_chart: T("fd_need_chart"), not_started: T("fd_not_started") }[e.message];
-        toast(m || T("err") + e.message); await refreshSession(); VIEWS[S.tab]();
+        toast(m || friendlyErr(e)); await refreshSession(); VIEWS[S.tab]();
       }
     });
   }
@@ -521,7 +601,7 @@
       const { link } = await post(url);
       const done = async (status) => { if (status === "paid") { toast(T("extra_paid")); await refreshSession(); VIEWS[S.tab](); } };
       if (tg && tg.openInvoice) tg.openInvoice(link, done); else openTg(link);
-    } catch (e) { toast(T("err") + e.message); }
+    } catch (e) { toast(friendlyErr(e)); }
   }
 
   function askBuyExtra(kind) {
@@ -648,7 +728,7 @@
         if (res.main_locked != null) sheet(`<p class="small">${T("mc_locked").replace("{d}", mainDay(res.main_locked))}</p>
           <button class="btn block" data-close>${T("mc_okay")}</button>`, (e, close) => { if (e.target.closest("[data-close]")) close(); });
         else if (res.profile_id && (S.session.profiles.find((p) => p.id === res.profile_id) || {}).is_main) toast(T("main_set"));
-      } catch (err) { toast(T("err") + err.message); go.disabled = false; go.textContent = T("calc"); }
+      } catch (err) { toast(friendlyErr(err)); go.disabled = false; go.textContent = T("calc"); }
     }
   }
 
@@ -780,7 +860,7 @@
     try {
       const r = await api(`/api/profiles/${S.profileId}/varga/${n}?style=${S.style}&theme=${S.theme}&lang=${S.lang}`);
       S.varga = n; S.vargaSvg = r.svg; S.vargaData = { lagna: r.lagna, points: r.points }; VIEWS.chart();
-    } catch (e) { toast(T("err") + e.message); }
+    } catch (e) { toast(friendlyErr(e)); }
   }
 
   function bindChart() {
@@ -794,7 +874,7 @@
     if (send) send.onclick = async () => {
       send.disabled = true; send.innerHTML = `<span class="spinner"></span>`;
       try { await post(`/api/profiles/${S.profileId}/send`, { lang: S.lang, style: S.style }); toast(T("sent")); haptic("medium"); }
-      catch (e) { toast(T("err") + e.message); }
+      catch (e) { toast(friendlyErr(e)); }
       send.disabled = false; send.textContent = T("send");
     };
     const rep = $("#report");
@@ -811,7 +891,7 @@
       }
       catch (e) {
         if (e.message === "report_quota" || e.message === "premium_required") askBuyExtra("natal");
-        else toast(e.message === "premium_required" ? T("report_lock") : e.message === "report_in_progress" ? T("in_progress") : T("err") + e.message);
+        else toast(e.message === "premium_required" ? T("report_lock") : e.message === "report_in_progress" ? T("in_progress") : friendlyErr(e));
       }
       rep.disabled = false; rep.textContent = T("report");
     };
@@ -823,7 +903,7 @@
       catch (e) {
         sm.disabled = false;
         if (e.message.startsWith("main_limit")) { await refreshSession(); return mainLimitSheet(e.message.split(":").slice(1).join(":")); }
-        toast(T("err") + e.message);
+        toast(friendlyErr(e));
       }
     });
     $("#share").onclick = () => {
@@ -851,7 +931,7 @@
         await refreshSession();
         const next = S.session.profiles.find((x) => x.is_main) || S.session.profiles[0];
         if (next) loadProfile(next.id); else VIEWS.chart();
-      } catch (err) { toast(T("err") + err.message); go.disabled = false; go.textContent = T("del"); }
+      } catch (err) { toast(friendlyErr(err)); go.disabled = false; go.textContent = T("del"); }
     });
   }
 
@@ -865,7 +945,7 @@
       if (!keepSystem) { S.system = "western"; S.varga = 1; S.vargaSvg = null; S.vargaData = null; }
       else if (S.varga && S.varga !== 1) { const n = S.varga; S.varga = 1; S.vargaSvg = null; S.vargaData = null; VIEWS.chart(); return loadVarga(n); }
       if (S.tab === "chart") VIEWS.chart();
-    } catch (e) { toast(T("err") + e.message); }
+    } catch (e) { toast(friendlyErr(e)); }
   }
 
   /* ───────────── synastry tab ───────────── */
@@ -875,7 +955,7 @@
   VIEWS.readings = async function renderReadings() {
     $("#view").innerHTML = skeleton(3);
     let d;
-    try { d = await api("/api/booking/services"); } catch (e) { $("#view").innerHTML = `<p class="warn">${T("err")}${esc(e.message)}</p>`; return; }
+    try { d = await api("/api/booking/services"); } catch (e) { renderErr($("#view"), e, () => setTab(S.tab, "back")); return; }
     if (S.tab !== "readings") return;
     const go = (key) => { haptic("medium"); openTg(`https://t.me/${d.bot}?start=${key ? "book_" + key : "book"}`); if (tg && tg.close) setTimeout(() => tg.close(), 300); };
     $("#view").innerHTML = `<h2>${T("bo_title")}</h2><p class="muted">${T("bo_sub")}</p>
@@ -911,7 +991,7 @@
           const done = (st) => { if (st === "paid") { toast(T("m_rep_paid")); haptic("heavy"); } rep.disabled = false; };
           if (tg && tg.openInvoice) return tg.openInvoice(r.link, done); openTg(r.link);
         }
-      } catch (e) { toast(T("err") + e.message); }
+      } catch (e) { toast(friendlyErr(e)); }
       rep.disabled = false;
     };
     const again = $("#m-again");
@@ -947,10 +1027,10 @@
         const r = await invite(false); haptic("medium");
         if (r.prepared_id && tg && tg.shareMessage) return tg.shareMessage(r.prepared_id, () => {});
         openTg(`https://t.me/share/url?url=${encodeURIComponent(r.links.accept)}&text=${encodeURIComponent(r.share_text)}`);
-      } catch (e) { toast(e.message === "match_locked" ? T("err") : T("err") + e.message); }
+      } catch (e) { toast(friendlyErr(e)); }
     };
     $("#m-group").onclick = async () => {
-      try { const r = await invite(true); haptic("medium"); openTg(r.links.group); } catch (e) { toast(T("err") + e.message); }
+      try { const r = await invite(true); haptic("medium"); openTg(r.links.group); } catch (e) { toast(friendlyErr(e)); }
     };
     $("#m-out").onclick = async () => {
       try {
@@ -958,7 +1038,7 @@
         if (navigator.share) { try { await navigator.share({ text: r.share_text, url: r.links.accept }); return; } catch (e) { /* cancelled */ } }
         try { await navigator.clipboard.writeText(`${r.share_text} ${r.links.accept}`); toast(T("m_copied")); }
         catch (e) { prompt("", r.links.accept); }
-      } catch (e) { toast(T("err") + e.message); }
+      } catch (e) { toast(friendlyErr(e)); }
     };
   };
 
@@ -991,7 +1071,7 @@
       try {
         const r = await post("/api/match/accept", { token, profile_id: +$("#m-mine").value });
         S.matchToken = null; S.matchResult = r; haptic("heavy"); VIEWS.match(); toast(T("m_sent_both"));
-      } catch (e) { toast(e.message === "self" ? T("m_self") : e.message === "expired" ? T("m_expired") : T("err") + e.message); yes.disabled = false; yes.textContent = T("m_yes"); }
+      } catch (e) { toast(e.message === "self" ? T("m_self") : e.message === "expired" ? T("m_expired") : friendlyErr(e)); yes.disabled = false; yes.textContent = T("m_yes"); }
     };
   }
 
@@ -1141,7 +1221,7 @@
         await post("/api/me/delete", { confirm: "DELETE" });
         haptic("heavy"); close(); $("#view").innerHTML = `<section class="card"><h3>${T("del_done")}</h3></section>`;
         if (tg && tg.close) setTimeout(() => tg.close(), 1800);
-      } catch (err) { toast(T("err") + err.message); go.disabled = false; }
+      } catch (err) { toast(friendlyErr(err)); go.disabled = false; }
     });
     const inp = box.querySelector("#del-w"), go = box.querySelector("[data-go]");
     inp.oninput = () => { const v = inp.value.trim(); go.disabled = !(v === T("del_word") || v.toUpperCase() === "DELETE"); };
@@ -1200,7 +1280,7 @@
         S.synResult.report_quota = r.quota; toast(T("queued").replace("{n}", r.position)); haptic("heavy"); VIEWS.synastry();
       } catch (e) {
         if (e.message === "report_quota") { S.synResult.report_quota.left = 0; S.synResult.report_quota.credits = 0; VIEWS.synastry(); toast(T("syn_report_quota")); }
-        else { toast(e.message === "report_in_progress" ? T("in_progress") : T("err") + e.message); rep.disabled = false; rep.textContent = T("syn_report"); }
+        else { toast(e.message === "report_in_progress" ? T("in_progress") : friendlyErr(e)); rep.disabled = false; rep.textContent = T("syn_report"); }
       }
     };
     const buy = $("#syn-buy");
@@ -1210,7 +1290,7 @@
         const { link } = await post("/api/synastry/report/invoice");
         const done = (status) => { buy.disabled = false; if (status === "paid") { S.synResult.report_quota.credits = (S.synResult.report_quota.credits || 0) + 1; toast(T("syn_report_paid")); VIEWS.synastry(); } };
         if (tg && tg.openInvoice) tg.openInvoice(link, done); else { openTg(link); buy.disabled = false; }
-      } catch (e) { toast(T("err") + e.message); buy.disabled = false; }
+      } catch (e) { toast(friendlyErr(e)); buy.disabled = false; }
     };
   }
 
@@ -1235,7 +1315,7 @@
     } catch (e) {
       const m = e && e.message;
       const msg = window.Ads && e instanceof window.Ads.AdSkipped ? T("ad_closed") : m === "ad_paused" ? T("ad_paused")
-        : m === "ticket_expired" ? T("ad_expired") : m === "too_fast" ? T("ad_fast") : /limit/.test(m) ? T("ad_limit") : T("err") + m;
+        : m === "ticket_expired" ? T("ad_expired") : m === "too_fast" ? T("ad_fast") : /limit/.test(m) ? T("ad_limit") : friendlyErr(e);
       toast(msg); btn.disabled = false; btn.textContent = isPrem() ? T("syn_go") : T("syn_go_ad");
     }
   }
@@ -1280,7 +1360,7 @@
         const r = await api(`/api/daily/today?tz=${encodeURIComponent($("#d-tz").value)}&sign=${$("#t-sign").value}&lang=${S.lang}`);
         $("#t-body").innerHTML = r.available ? `${r.overview ? `<p class="muted small">${r.overview}</p>` : ""}<div>${r.html}</div><p class="muted small">${T("tz_note")} <span dir="ltr">${esc(r.tz)}</span></p>`
           : `<p class="muted">${T("today_none")}</p>`;
-      } catch (e) { $("#t-body").innerHTML = `<p class="muted">${T("err")}${esc(e.message)}</p>`; }
+      } catch (e) { renderErr($("#t-body"), e, loadToday); }
     };
     $("#t-sign").onchange = loadToday; $("#d-tz").onchange = loadToday; loadToday();
     $("#go-week").onclick = () => setTab("weekly");
@@ -1292,7 +1372,7 @@
         S.session.daily = await post("/api/daily", { subscribed: $("#d-on").checked, send_time: $("#d-time").value || "08:00",
           tz: $("#d-tz").value, sign: sign === "" ? null : +sign });
         toast(T("saved")); haptic("medium");
-      } catch (e) { toast(T("err") + e.message); }
+      } catch (e) { toast(friendlyErr(e)); }
     };
   };
 
@@ -1314,7 +1394,7 @@
     const tz = (S.session.daily && S.session.daily.tz) || Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Damascus";
     $("#view").innerHTML = skeleton(4);
     let w;
-    try { w = await api(`/api/weekly?tz=${encodeURIComponent(tz)}&lang=${S.lang}`); } catch (e) { $("#view").innerHTML = `<p class="muted">${T("err")}${esc(e.message)}</p>`; return; }
+    try { w = await api(`/api/weekly?tz=${encodeURIComponent(tz)}&lang=${S.lang}`); } catch (e) { renderErr($("#view"), e, () => setTab(S.tab, "back")); return; }
     if (S.tab !== "weekly") return;
     const head = `<button class="link back" id="wk-back">› ${T("daily_title")}</button><h2>${T("week_title")}</h2>`;
     if (!w.available) { $("#view").innerHTML = `${head}<p class="muted">${T("week_none")}</p>`; bindBack(); return; }
@@ -1333,17 +1413,17 @@
     const box = $("#wk");
     ["copy", "cut", "contextmenu", "selectstart", "dragstart"].forEach((ev) => box.addEventListener(ev, (e) => e.preventDefault()));
     bindBack();
-    function bindBack() { $("#wk-back").onclick = () => setTab("daily"); }
+    function bindBack() { $("#wk-back").onclick = () => goBack("daily"); }
   };
 
   /* ───────────── my weekly forecast: transits + dashas (Premium; free users see a teaser) ───────────── */
   VIEWS.mytransits = async function renderMyTransits() {
     $("#view").innerHTML = skeleton(4);
     let r;
-    try { r = await api(`/api/transits/me?lang=${S.lang}`); } catch (e) { $("#view").innerHTML = `<p class="muted">${T("err")}${esc(e.message)}</p>`; return; }
+    try { r = await api(`/api/transits/me?lang=${S.lang}`); } catch (e) { renderErr($("#view"), e, () => setTab(S.tab, "back")); return; }
     if (S.tab !== "mytransits") return;
     const head = `<button class="link back" id="mt-back">› ${T("daily_title")}</button><h2>${T("mt_title")}</h2>`;
-    const bindBack = () => { $("#mt-back").onclick = () => setTab("daily"); };
+    const bindBack = () => { $("#mt-back").onclick = () => goBack("daily"); };
     if (r.state === "soon" || r.state === "no_main") {
       $("#view").innerHTML = `${head}<section class="card"><p class="muted">${T(r.state === "soon" ? "mt_soon" : "mt_nomain")}</p>
         ${r.state === "no_main" ? `<button class="btn block" id="mt-chart">${T("tab_chart")}</button>` : ""}</section>`;
@@ -1374,7 +1454,7 @@
     $("#mt-on").onchange = async (e) => {
       const v = e.target.checked;
       try { await post("/api/transits/toggle", { on: v }); toast(T("saved")); haptic(); }
-      catch (err) { e.target.checked = !v; toast(T("err") + err.message); }
+      catch (err) { e.target.checked = !v; toast(friendlyErr(err)); }
     };
     bindBack();
   };
@@ -1384,10 +1464,10 @@
     $("#view").innerHTML = skeleton(4);
     let r;
     const q = Number.isInteger(signArg) ? `&sign=${signArg}` : "";
-    try { r = await api(`/api/monthly?lang=${S.lang}${q}`); } catch (e) { $("#view").innerHTML = `<p class="muted">${T("err")}${esc(e.message)}</p>`; return; }
+    try { r = await api(`/api/monthly?lang=${S.lang}${q}`); } catch (e) { renderErr($("#view"), e, () => setTab(S.tab, "back")); return; }
     if (S.tab !== "monthly") return;
     const head = `<button class="link back" id="mo-back">› ${T("daily_title")}</button>`;
-    if (!r.available) { $("#view").innerHTML = `${head}<h2>${T("mo_title")}</h2><p class="muted">${T("mo_none")}</p>`; $("#mo-back").onclick = () => setTab("daily"); return; }
+    if (!r.available) { $("#view").innerHTML = `${head}<h2>${T("mo_title")}</h2><p class="muted">${T("mo_none")}</p>`; $("#mo-back").onclick = () => goBack("daily"); return; }
     const rd = r.reading, m = S.session.meta || {};
     const icon = { general: "✨", emotional: "💞", financial: "💰", career: "💼", note: "ℹ️" };
     const ig = `<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6"/></svg>`;
@@ -1406,7 +1486,7 @@
         <a href="#" data-link="https://instagram.com/${esc(m.instagram_main)}">${ig}<span>@${esc(m.instagram_main)}<small>${T("follow_main_sub")}</small></span></a>
         ${m.instagram_partner ? `<a href="#" data-link="https://instagram.com/${esc(m.instagram_partner)}">${ig}<span>${esc(m.instagram_partner_label)} · @${esc(m.instagram_partner)}<small>${T("follow_partner_sub")}</small></span></a>` : ""}
         </div></section>`;
-    $("#mo-back").onclick = () => setTab("daily");
+    $("#mo-back").onclick = () => goBack("daily");
     $("#mo-sign").onchange = () => { haptic(); VIEWS.monthly(+$("#mo-sign").value); };
     $("#view").querySelectorAll("[data-link]").forEach((a) => a.onclick = (e) => { e.preventDefault(); haptic(); openLink(a.dataset.link); });
   };
@@ -1435,7 +1515,7 @@
     box.querySelectorAll("[data-save]").forEach((b) => b.onclick = async () => {
       const it = b.closest("[data-chat]"), g = (k) => it.querySelector(`[data-k="${k}"]`);
       try { await post(`/api/channels/${it.dataset.chat}`, { send_time: g("send_time").value, tz: g("tz").value, lang: g("lang").value, active: g("active").checked, ref_link: g("ref_link").value.trim() || null }); toast(T("saved")); }
-      catch (e) { toast(e.message === "bad_ref_link" ? T("ch_ref_bad") : T("err") + e.message); }
+      catch (e) { toast(e.message === "bad_ref_link" ? T("ch_ref_bad") : friendlyErr(e)); }
     });
   };
 
@@ -1466,7 +1546,7 @@
       const text = $("#fb").value.trim(); if (text.length < 3) return;
       const b = $("#fb-send"); b.disabled = true;
       try { await post("/api/feedback", { text }); $("#fb").value = ""; toast(T("suggest_ok")); haptic("medium"); }
-      catch (e) { toast(T("err") + e.message); }
+      catch (e) { toast(friendlyErr(e)); }
       b.disabled = false;
     };
     $("#lang").onclick = async (e) => {
@@ -1524,7 +1604,7 @@
     S.pl = S.pl || { theme: "overall", only: null, vb: [0, 0, 360, 160], city: null };
     $("#view").innerHTML = skeleton(4);
     let d;
-    try { d = await api(`/api/places?lang=${S.lang}`); } catch (e) { $("#view").innerHTML = `<p class="warn">${T("err")}${esc(e.message)}</p>`; return; }
+    try { d = await api(`/api/places?lang=${S.lang}`); } catch (e) { renderErr($("#view"), e, () => setTab(S.tab, "back")); return; }
     if (S.tab !== "places") return;
     if (d.locked) {
       $("#view").innerHTML = plLocked(d.locked);
@@ -1617,7 +1697,7 @@
             <span class="pl-tags">${c.lines.map((l) => `<span class="pill" style="--c:${plCol(l.planet)}">${PL[l.planet][0]} ${T("pl_a_" + l.angle)} · <span class="num">${fmtNum(l.km)}</span> ${T("km")}</span>`).join("")}</span></button>
           <button class="btn small ghost pl-share" data-share="${i}" aria-label="${T("pl_share")}">${T("pl_share")}</button></li>`).join("")}</ol>`
         : `<p class="small muted">${T("pl_best_none")}</p>`;
-    } catch (e) { box.innerHTML = `<p class="small warn">${T("err")}${esc(e.message)}</p>`; }
+    } catch (e) { box.innerHTML = errorCard(e, false); }
   }
 
   async function plShare(c) {
@@ -1625,7 +1705,7 @@
       const r = await post("/api/places/share", { country: c.cc, city_id: c.id, lang: S.lang }); haptic("medium");
       if (r.prepared_id && tg && tg.shareMessage) return tg.shareMessage(r.prepared_id, () => {});
       openTg(`https://t.me/share/url?url=${encodeURIComponent(r.link)}&text=${encodeURIComponent(r.text)}`);
-    } catch (e) { toast(T("err") + e.message); }
+    } catch (e) { toast(friendlyErr(e)); }
   }
 
   const plRQ = () => (S.plData && S.plData.reloc) || { limit: 15, left: 15, opened: [], exempt: false, window_days: 30 };
@@ -1674,7 +1754,7 @@
       if (go) go.disabled = false;
       const m = /^reloc_limit:(.*)$/.exec(e.message);
       if (m) { box.innerHTML = ""; return plRelocLimit(m[1]); }
-      box.innerHTML = `<p class="warn">${T("err")}${esc(e.message)}</p>`;
+      box.innerHTML = errorCard(e, false);
     }
   }
   async function plReading(cc, id) {
@@ -1697,7 +1777,7 @@
       $("#pl-share-city").onclick = () => plShare({ cc: r.city.cc, id: r.city.id });
       const go = $("#pl-reloc-go"); if (go) go.onclick = () => { haptic(); plRelocAsk(r.city); };
     } catch (e) {
-      box.innerHTML = `<p class="warn">${T("err")}${esc(e.message)}</p>`;
+      box.innerHTML = errorCard(e, false);
     }
   }
 
@@ -1724,7 +1804,7 @@
     $("#pl-send").onclick = async () => {
       const b = $("#pl-send"); b.disabled = true;
       try { await post("/api/places/send", { lang: S.lang, theme: S.pl.theme, planets: S.pl.only ? [S.pl.only] : [] }); haptic("medium"); toast(T("pl_sent")); }
-      catch (e) { toast(T("err") + e.message); }
+      catch (e) { toast(friendlyErr(e)); }
       b.disabled = false;
     };
     // city picker (same geo endpoints as the chart form)
@@ -1796,7 +1876,7 @@
           if (status === "paid") { toast(T("prem_paid")); haptic("heavy"); setTimeout(async () => { await refreshSession(); VIEWS.premium(); }, 1500); }
         };
         if (tg && tg.openInvoice) tg.openInvoice(link, done); else { openTg(link); buy.disabled = false; }
-      } catch (e) { toast(T("err") + e.message); buy.disabled = false; }
+      } catch (e) { toast(friendlyErr(e)); buy.disabled = false; }
     });
   };
 
@@ -1807,7 +1887,7 @@
     $("#view").innerHTML = `<div class="subnav">${ADMIN_TABS.map((t) => `<button data-a="${t}" aria-pressed="${S.adminTab === t}">${T("ad_" + t)}</button>`).join("")}</div><div id="admin">${skeleton(4)}</div>`;
     $("#view").querySelectorAll("[data-a]").forEach((b) => b.onclick = () => { S.adminTab = b.dataset.a; haptic(); VIEWS.admin(); });
     ({ overview: adOverview, users: adUsers, msg: adMsg, content: adContent, fb: adFeedback, chats: adChats })[S.adminTab]()
-      .catch((e) => { const a = $("#admin"); if (a) a.innerHTML = `<p class="warn">${T("err")}${esc(e.message)}</p>`; });
+      .catch((e) => { renderErr($("#admin"), e, () => setTab("admin", "back")); });
   };
 
   const kpi = (n, label) => `<div class="kpi"><b class="num">${fmtNum(n)}</b><small>${label}</small></div>`;
@@ -1853,7 +1933,7 @@
     document.querySelectorAll("#adflags [data-unpause]").forEach((b) => { b.onclick = async () => {
       b.disabled = true;
       try { await post("/api/admin/ad_flags/clear", { user_id: +b.dataset.unpause }); b.remove(); }
-      catch (e) { toast(T("err") + e.message); b.disabled = false; }
+      catch (e) { toast(friendlyErr(e)); b.disabled = false; }
     }; });
   }
 
@@ -1875,7 +1955,7 @@
       const uid = +card.dataset.uid;
       card.querySelector("[data-grant]").onclick = async () => {
         try { await post("/api/admin/grant", { user_id: uid, days: +card.querySelector("[data-days]").value, note: card.querySelector("[data-note]").value }); toast(T("granted")); adUsers($("#uq").value); }
-        catch (e) { toast(T("err") + e.message); }
+        catch (e) { toast(friendlyErr(e)); }
       };
       const rv = card.querySelector("[data-revoke]");
       if (rv) rv.onclick = async () => { await post("/api/admin/revoke", { user_id: uid }); toast(T("revoked")); adUsers($("#uq").value); };
@@ -1902,7 +1982,7 @@
       }
       ms.dataset.armed = ""; ms.disabled = true;
       try { const r = await post("/api/admin/message", body); toast(T("msg_queued").replace("{n}", r.queued)); $("#mx").value = ""; S.msgTo = null; }
-      catch (e) { toast(T("err") + e.message); }
+      catch (e) { toast(friendlyErr(e)); }
       ms.disabled = false; ms.textContent = T("msg_send");
     };
   }
@@ -1936,7 +2016,7 @@
       <section class="card"><h3>${T("fetched_days")}</h3>${c.days.length ? `<ul class="plain">${c.days.map((d) => `<li class="num">${d.day} <small class="muted">· ${d.fetched_at.slice(0, 16).replace("T", " ")}</small></li>`).join("")}</ul>` : `<p class="muted small">${T("no_items")}</p>`}</section>`;
     $("#cs").onclick = async () => {
       try { await post("/api/admin/settings", { daily_url: $("#du").value, weekly_url: $("#wu").value, daily_url_en: $("#due").value, weekly_url_en: $("#wue").value, premium_stars: +$("#pr").value, syn_report_stars: +$("#spr").value }); toast(T("saved")); }
-      catch (e) { toast(T("err") + e.message); }
+      catch (e) { toast(friendlyErr(e)); }
     };
     $("#ipu").onclick = async () => {
       const f = $("#ipf").files[0]; if (!f) return;
@@ -1947,31 +2027,31 @@
         const r = await fetch("/api/admin/interp/upload", { method: "POST", body: fd, headers });
         const d = await r.json(); if (!r.ok) throw new Error(d.detail || r.status);
         toast(T("interp_ok").replace("{n}", d.imported) + (d.kind === "compat" ? " · " + T("compat_db") : d.kind === "acg" ? " · " + T("acg_db") : d.kind === "timing" ? " · " + T("timing_db") : "")); adContent();
-      } catch (e) { toast(T("err") + e.message); b.disabled = false; b.textContent = T("save"); }
+      } catch (e) { toast(friendlyErr(e)); b.disabled = false; b.textContent = T("save"); }
     };
     $("#acgon").onchange = async (e) => {
       const on = e.target.checked;
       try { await post("/api/admin/places/public", { on }); toast(T("saved")); }
-      catch (err) { e.target.checked = !on; toast(T("err") + err.message); }
+      catch (err) { e.target.checked = !on; toast(friendlyErr(err)); }
     };
     $("#trson").onchange = async (e) => {
       const on = e.target.checked;
       try { await post("/api/admin/transits/public", { on }); toast(T("saved")); }
-      catch (err) { e.target.checked = !on; toast(T("err") + err.message); }
+      catch (err) { e.target.checked = !on; toast(friendlyErr(err)); }
     };
     $("#trtest").onclick = async () => {
       const b = $("#trtest"); b.disabled = true; b.innerHTML = `<span class="spinner"></span>`;
-      try { const r = await post("/api/admin/transits/test"); toast(T("transits_sent").replace("{n}", r.items)); } catch (e) { toast(T("err") + e.message); }
+      try { const r = await post("/api/admin/transits/test"); toast(T("transits_sent").replace("{n}", r.items)); } catch (e) { toast(friendlyErr(e)); }
       b.disabled = false; b.textContent = T("transits_test");
     };
     $("#rss").onclick = async () => {
       try { const r = await post("/api/admin/resellers", { items: JSON.parse($("#rsj").value) }); $("#rsj").value = JSON.stringify(r.items, null, 1); toast(T("saved")); }
-      catch (e) { toast(T("err") + e.message); }
+      catch (e) { toast(friendlyErr(e)); }
     };
     $("#rsd").onclick = () => { $("#rsj").value = JSON.stringify(rs.default, null, 1); };
     $("#bkn").onclick = async () => {
       const b = $("#bkn"); b.disabled = true;
-      try { const r = await post("/api/admin/backup"); toast(T("bk_ok").replace("{n}", r.counts.users)); } catch (e) { toast(T("err") + e.message); }
+      try { const r = await api("/api/admin/backup", { method: "POST", body: "{}", timeout: 180000 }); toast(T("bk_ok").replace("{n}", r.counts.users)); } catch (e) { toast(friendlyErr(e)); }
       b.disabled = false;
     };
     $("#cf2").onclick = async () => { const r = await post("/api/admin/fetch"); toast(`daily: ${r.daily} · weekly: ${r.weekly}`); adContent(); };
@@ -2006,7 +2086,7 @@
     const code = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.language_code) || navigator.language || "ar";
     S.lang = code.startsWith("ar") ? "ar" : "en";
     applyLang();
-    document.querySelectorAll(".tabs button").forEach((b) => b.onclick = () => { haptic(); setTab(b.dataset.tab); });
+    document.querySelectorAll(".tabs button").forEach((b) => b.onclick = () => { haptic(); setTab(b.dataset.tab, "root"); });
     $("#prem-btn").onclick = () => { haptic(); setTab("premium"); };
     if (!DEV && !(tg && tg.initData)) { $("#view").innerHTML = `<p class="warn">${T("open_in_tg")}</p>`; return; }
     $("#view").innerHTML = skeleton(5);
@@ -2021,10 +2101,10 @@
       if (mt) { S.matchToken = mt[1]; h = "match"; }
       const start = (/^[a-z]+$/.test(h) && h) || (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || "chart";
       const main = S.session.profiles[0];
-      if (main && start === "chart") { S.style = main.indian_style; setTab("chart"); await loadProfile(main.id); }
-      else setTab(VIEWS[start] ? start : "chart");
+      if (main && start === "chart") { S.style = main.indian_style; setTab("chart", "root"); await loadProfile(main.id); }
+      else setTab(VIEWS[start] ? start : "chart", "root");
     } catch (e) {
-      $("#view").innerHTML = `<p class="warn">${T("err")}${esc(e.message)}</p>`;
+      renderErr($("#view"), e, () => { $("#view").innerHTML = skeleton(5); boot(); });
     }
   }
   boot();

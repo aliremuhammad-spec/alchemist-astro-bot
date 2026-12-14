@@ -472,3 +472,18 @@ html.light .btn.ghost.danger-text { color: var(--danger); }
 .flags li { padding: 10px 0; border-top: 1px solid color-mix(in srgb, var(--brass) 20%, transparent); }
 .flags li:first-child { border-top: 0; }
 .flags .btn { margin-top: 6px; }
+
+/* stability: error card, slow-server hint */
+.errcard { background: var(--ink-2); border: 1px solid var(--line); border-inline-start: 3px solid var(--danger); border-radius: var(--r-s); padding: 14px 16px; margin: 12px 0; }
+.errcard p { margin: 0 0 6px; }
+.errcard-t { font-weight: 600; }
+.errcard small { display: block; margin: 2px 0 10px; opacity: .7; }
+.errcard .btn { margin-top: 4px; min-height: 44px; }
+#slow {
+  position: fixed; z-index: 11; inset-inline: 16px; top: calc(10px + env(safe-area-inset-top)); max-width: 560px; margin: 0 auto;
+  display: flex; gap: 10px; align-items: center; justify-content: center; padding: 10px 14px; border-radius: var(--r-s);
+  background: var(--ink-2); border: 1px solid var(--line); color: var(--parchment); font-size: 13.5px;
+  opacity: 0; transform: translateY(-8px); transition: opacity .25s, transform .25s; pointer-events: none;
+}
+#slow.show { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { #slow { transition: none; } }
