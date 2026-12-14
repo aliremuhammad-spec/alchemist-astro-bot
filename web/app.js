@@ -485,7 +485,6 @@
     return `<section class="stage">
       <p class="name">${esc(m.name)}</p><p class="when"><bdi>${esc(fmtDate(m.local))}</bdi> · ${esc(place)}</p>
       ${mainBadge()}
-      ${S.session.places_on && m.time_known && (S.session.profiles.find((x) => x.id === S.profileId) || {}).is_main ? `<button class="card invite-cta places-cta" data-nav="places">${T("pl_entry")}</button>` : ""}
       ${bigThree(c)}
       <div class="row between">
         <div class="seg" id="sys"><button data-v="western" aria-pressed="${!ved}">${T("western")}</button><button data-v="vedic" aria-pressed="${ved}">${T("vedic")}</button></div>
@@ -494,6 +493,7 @@
       ${ved && S.profileId ? `<select id="varga" class="mt8" aria-label="${T("varga")}">${vargaOptions()}</select>` : ""}
       <div id="svg" class="wheel">${ved ? (S.vargaSvg || c.svg.indian) : c.svg.western}</div>
     </section>
+    ${S.session.places_on && m.time_known && (S.session.profiles.find((x) => x.id === S.profileId) || {}).is_main ? `<button class="card invite-cta places-cta" data-nav="places">${T("pl_entry")}</button>` : ""}
     ${warn}
     ${ved ? vedicDetails(c) : westernDetails(c)}
     <details class="card"><summary>${T("full_text")}</summary><div class="report">${ved ? c.text.vedic : c.text.western}</div></details>
@@ -1741,7 +1741,7 @@
     if (tg) {
       tg.ready(); tg.expand();
       S.theme = tg.colorScheme === "light" ? "light" : "dark";
-      try { const c = S.theme === "light" ? "#eef1ec" : "#141a33"; tg.setHeaderColor(c); tg.setBackgroundColor(c); } catch (e) {}
+      try { const c = S.theme === "light" ? "#f6f2e8" : "#141a33"; tg.setHeaderColor(c); tg.setBackgroundColor(c); } catch (e) {}
     }
     if (qs.get("theme") === "light") S.theme = "light";
     document.documentElement.classList.toggle("light", S.theme === "light");

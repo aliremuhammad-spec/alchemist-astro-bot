@@ -35,3 +35,19 @@ def test_no_beta_leftovers():
 def test_today_reading_comes_before_sky_summary():
     m = re.search(r'\$\("#t-body"\)\.innerHTML = r\.available \? `(.*?)`\s*:', APP, re.S)
     assert m and m[1].index("r.html") < m[1].index("r.overview")
+
+
+def test_chart_screen_shows_wheel_before_places_invite():
+    js = (WEB / "app.js").read_text(encoding="utf-8")
+    view = js[js.index("function chartView()"):js.index("function vargaOptions()")]
+    assert view.index('id="svg" class="wheel"') < view.index("places-cta")
+
+
+def test_light_mode_is_paper_and_matches_telegram_header():
+    css = (WEB / "style.css").read_text(encoding="utf-8")
+    js = (WEB / "app.js").read_text(encoding="utf-8")
+    light = re.search(r"html\.light \{([^}]*)\}", css).group(1)
+    ink = re.search(r"--ink:\s*(#[0-9a-f]{6})", light).group(1)
+    assert ink == "#f6f2e8"
+    assert f'"light" ? "{ink}"' in js  # Telegram header and background follow the page
+    assert re.search(r"html\.light body \{[^}]*radial-gradient", css)  # glow kept in light mode

@@ -18,8 +18,10 @@
   --display: "Reem Kufi", "IBM Plex Sans Arabic", serif;
   color-scheme: dark;
 }
+/* Day manuscript: the same indigo ink and brass, written on warm paper.
+   Paper matches the light chart wheel so the chart sits in the page. */
 html.light {
-  --ink: #eef1ec; --ink-2: #ffffff; --ink-3: #e3e9e3; --line: #d6ddd6;
+  --ink: #f6f2e8; --ink-2: #fffdf8; --ink-3: #ece6d6; --line: #ddd3bd;
   --brass: #7a5a1c; --brass-soft: rgba(122, 90, 28, .1);
   --verdigris: #1a6f58; --verd-soft: rgba(26, 111, 88, .1);
   --parchment: #1d2238; --fog: #5d6478;
@@ -36,7 +38,7 @@ body {
   background-image: radial-gradient(1200px 500px at 50% -200px, rgba(79, 183, 150, .07), transparent 70%);
   background-repeat: no-repeat;
 }
-html.light body { background-image: none; }
+html.light body { background-image: radial-gradient(1200px 500px at 50% -200px, rgba(122, 90, 28, .08), transparent 70%); }
 button, input, select, textarea { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--verdigris); outline-offset: 2px; }
 .num { font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; }
@@ -112,7 +114,7 @@ input, select, textarea {
   background: var(--ink-3); border: 1px solid transparent; outline: none; min-height: 44px;
 }
 select.w-auto { width: auto; }
-html.light input, html.light select, html.light textarea { background: #fff; border-color: #7d887d; }
+html.light input, html.light select, html.light textarea { background: #fffdf8; border-color: #8a7f68; }
 input:focus, select:focus, textarea:focus { border-color: var(--verdigris); box-shadow: 0 0 0 2px var(--verd-soft); }
 input:disabled, select:disabled { opacity: .5; }
 textarea { min-height: 110px; resize: vertical; }

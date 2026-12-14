@@ -6,6 +6,7 @@ import subprocess
 from html import escape
 
 from kerykeion import ChartDrawer
+from kerykeion.utilities.core import inline_css_variables_in_svg
 
 from .names import SIGNS, VEDIC_SHORT
 
@@ -20,11 +21,113 @@ THEMES = {
 }
 
 
+# Brand palettes for the western wheel. Kerykeion's own themes (sky blue, pink,
+# orange) clash with the app's ink, brass and verdigris, so we override its CSS
+# variables before inlining them. Signs cycle fire, earth, air, water.
+_FIRE, _EARTH, _AIR, _WATER = 0, 1, 2, 3
+WHEEL_PALETTES = {
+    "dark": {
+        "base": {
+            "kerykeion-chart-color-paper-0": "#e9e4d8",
+            "kerykeion-chart-color-paper-1": "#0f1629",
+            "kerykeion-color-base-100": "#0f1629",
+            "kerykeion-color-base-200": "#121a31",
+            "kerykeion-color-base-300": "#18213d",
+            "kerykeion-color-base-content": "#e9e4d8",
+            "kerykeion-color-neutral": "#3a4466",
+            "kerykeion-color-neutral-content": "#e9e4d8",
+            "kerykeion-color-primary": "#9fb4e0",    # Mercury, Jupiter, Neptune
+            "kerykeion-color-secondary": "#b9bfd6",  # Moon, Saturn, minor aspects
+            "kerykeion-color-accent": "#d8a08f",     # Venus, Uranus
+            "kerykeion-color-warning": "#e2b866",    # Sun, Mars, nodes
+            "kerykeion-color-success": "#4fb796",    # easy aspects
+            "kerykeion-color-error": "#d9806f",      # hard aspects
+        },
+        "modern": {"planet-ring": "#18203b", "planet-ring-outer": "#141c34", "house-ring": "#1f2947",
+                   "stroke": "#3a4466", "cusp": "#8f7a4e", "cusp-dim": "#3a4466",
+                   "cusp-dim-outer": "#343e5e", "retrograde": "#d9806f", "stationary": "#e2b866",
+                   "indicator": "#9ba3c2"},
+        "sign_bg": ("#3a2e1c", "#2c2f22", "#1f2a47", "#163731"),
+        "sign_icon": ("#e2b866", "#c2b48a", "#a9b6e0", "#6fcfae"),
+    },
+    "light": {
+        "base": {
+            "kerykeion-chart-color-paper-0": "#1f2233",
+            "kerykeion-chart-color-paper-1": "#fbf8f1",
+            "kerykeion-color-base-100": "#fbf8f1",
+            "kerykeion-color-base-200": "#f5f0e4",
+            "kerykeion-color-base-300": "#ede6d4",
+            "kerykeion-color-base-content": "#1f2233",
+            "kerykeion-color-neutral": "#8a7a5a",
+            "kerykeion-color-neutral-content": "#1f2233",
+            "kerykeion-color-primary": "#3d5a8a",
+            "kerykeion-color-secondary": "#5d6478",
+            "kerykeion-color-accent": "#a8584a",
+            "kerykeion-color-warning": "#8a6a2c",
+            "kerykeion-color-success": "#1a6f58",
+            "kerykeion-color-error": "#b2493a",
+        },
+        "modern": {"planet-ring": "#f5f0e4", "planet-ring-outer": "#efe8d8", "house-ring": "#ece4d0",
+                   "stroke": "#d6cdb8", "cusp": "#8a7a5a", "cusp-dim": "#d6cdb8",
+                   "cusp-dim-outer": "#cfc5ae", "retrograde": "#b2493a", "stationary": "#8a6a2c",
+                   "indicator": "#6b6f80"},
+        "sign_bg": ("#ecdcb4", "#e0d9c2", "#dde2ef", "#cfe7df"),
+        "sign_icon": ("#7a5a1c", "#5e5236", "#3f4a73", "#1a6f58"),
+    },
+}
+
+
+# Which palette role each wheel element takes (same grouping as kerykeion's
+# dark theme). Applied to both themes so the light wheel loses its stock reds,
+# purples and greens too.
+_ROLES = {
+    "warning": "sun mars true-node mean-node first-house tenth-house seventh-house fourth-house "
+               "vesta earth sedna kronos earth-percentage fixed-percentage fixed-star-default",
+    "primary": "mercury jupiter neptune pallas east-point makemake quaoar zeus vulkanus air-percentage "
+               "houses-transit-line",
+    "secondary": "quintile biquintile quincunx moon saturn pluto chiron mean-lilith true-lilith "
+                 "interpolated-lilith white-moon vertex pholus ixion cupido apollon poseidon anti-vertex "
+                 "water-percentage",
+    "accent": "venus uranus ceres juno haumea orcus hades admetos pars-amoris fire-percentage "
+              "midpoint-default",
+    "success": "conjunction semi-sextile sextile trine pars-spiritus pars-fortunae pars-fidei "
+               "cardinal-percentage",
+    "error": "semi-square square sesquiquadrate opposition eris mutable-percentage",
+    "neutral": "zodiac-radix-ring-0 zodiac-radix-ring-1 zodiac-radix-ring-2 houses-radix-line "
+               "zodiac-transit-ring-0 zodiac-transit-ring-1 zodiac-transit-ring-2 zodiac-transit-ring-3",
+    "base-content": "house-number",
+}
+
+
+def _wheel_overrides(theme: str) -> str:
+    pal = WHEEL_PALETTES["dark" if theme == "dark" else "light"]
+    css = dict(pal["base"])
+    css.update({f"kerykeion-modern-{k}": v for k, v in pal["modern"].items()})
+    for role, names in _ROLES.items():
+        for n in names.split():
+            css[f"kerykeion-chart-color-{n}"] = pal["base"][f"kerykeion-color-{role}"]
+    for i in range(12):
+        css[f"kerykeion-modern-zodiac-bg-{i}"] = pal["sign_bg"][i % 4]
+        css[f"kerykeion-chart-color-zodiac-icon-{i}"] = pal["sign_icon"][i % 4]
+        css[f"kerykeion-chart-color-zodiac-bg-{i}"] = pal["base"][f"kerykeion-color-base-{200 + 100 * (i % 2)}"]
+    css["kerykeion-modern-zodiac-bg-opacity"] = "1"
+    return "<style>:root{" + "".join(f"--{k}: {v};" for k, v in css.items()) + "}</style>"
+
+
 def western_wheel_svg(chart: dict, theme: str = "dark") -> str:
     subj = chart["_subjects"]["western_data"]
     d = ChartDrawer(subj, theme="dark" if theme == "dark" else "classic",
                     transparent_background=False)
-    return d.generate_wheel_only_svg_string(remove_css_variables=True)
+    return _branded(d, theme)
+
+
+def _branded(drawer: ChartDrawer, theme: str) -> str:
+    svg = drawer.generate_wheel_only_svg_string(remove_css_variables=False)
+    if "</style>" not in svg:  # nothing to override
+        return drawer.generate_wheel_only_svg_string(remove_css_variables=True)
+    # a later definition wins when kerykeion inlines the variables
+    svg = svg.replace("</style>", "</style>" + _wheel_overrides(theme), 1)
+    return inline_css_variables_in_svg(svg)
 
 
 def _placements(chart: dict, lang: str, varga: dict | None = None) -> tuple[int | None, dict[int, list[str]]]:
@@ -134,7 +237,7 @@ def indian_svg(chart: dict, style: str, lang: str, theme: str, varga: dict | Non
 
 def synastry_wheel_svg(dual_data, theme: str = "dark") -> str:
     d = ChartDrawer(dual_data, theme="dark" if theme == "dark" else "classic")
-    return d.generate_wheel_only_svg_string(remove_css_variables=True)
+    return _branded(d, theme)
 
 
 def svg_to_png(svg: str, width: int = 1000) -> bytes | None:
