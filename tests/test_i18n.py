@@ -65,3 +65,14 @@ def test_app_carries_no_dictionary():
     app = (WEB / "app.js").read_text(encoding="utf-8")
     assert "const I18N = {};" in app
     assert len(app.encode()) < 150_000
+
+
+def test_arabic_isolates_commands_and_handles():
+    """A /command or @handle inside Arabic text must sit in its own direction run, or it shows as "paysupport/"."""
+    bad = []
+    for k, v in _load("ar").items():
+        for t in (v if isinstance(v, list) else v.values() if isinstance(v, dict) else [v]):
+            if isinstance(t, str):
+                for m in re.finditer(r"(?<![\w/<⁦])(/[a-z]{3,}|@\w+)", t):
+                    bad.append(f"{k}: {m.group(1)}")
+    assert not bad, bad

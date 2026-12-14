@@ -7,7 +7,7 @@
   /* ───────────── text ─────────────
      Each language lives in web/i18n/<lang>.json and only the reader's language is downloaded.
      Bump I18N_V whenever a language file changes. BOOT holds the few lines needed before a file arrives. */
-  const I18N_V = 1;
+  const I18N_V = 2;
   const LANGS = ["ar", "en"];
   const I18N = {};
   const BOOT = {
@@ -43,6 +43,18 @@
   const sn = (i) => T("signs")[i];
   const deg = (d) => { let a = Math.floor(d), m = Math.round((d - a) * 60); if (m === 60) { a += 1; m = 0; } return `<span class="num">${a}°${String(m).padStart(2, "0")}′</span>`; };
   const fmtNum = (n) => Number(n || 0).toLocaleString("en-US");
+  const LOCALES = { ar: "ar-SY-u-nu-latn", en: "en-GB", ru: "ru-RU", kk: "kk-KZ" };
+  /* One date style everywhere: "6 نيسان 1993" / "6 April 1993", time kept when the source has it. */
+  function fmtDate(iso, o = {}) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/.exec(String(iso || ""));
+    if (!m) return String(iso || "");
+    try {
+      const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+      let out = d.toLocaleDateString(LOCALES[S.lang] || "en-GB", { day: "numeric", month: "long", year: o.year === false ? undefined : "numeric", timeZone: "UTC" });
+      if (m[4] && !o.noTime) out += ` · ${m[4]}:${m[5]}`;
+      return out;
+    } catch (e) { return String(iso); }
+  }
 
   function toast(msg) {
     const el = $("#toast"); el.textContent = msg; el.classList.add("show");
@@ -184,7 +196,7 @@
   function profileChips() {
     const ps = S.session.profiles;
     if (!ps.length) return "";
-    return `<div class="chips">${ps.map((p) =>
+    return `<div class="chips scroll">${ps.map((p) =>
       `<button class="chip ${p.is_main ? "mine" : ""}" data-pid="${p.id}" aria-pressed="${p.id === S.profileId && !S.editing}">${p.is_main ? `<span aria-label="${T("my_chart")}">⭐</span> ` : ""}${esc(p.name)}</button>`).join("")}
       <button class="chip add" data-new aria-pressed="${S.editing}">+ ${T("new_chart")}</button></div>`;
   }
@@ -209,7 +221,7 @@
     const f = S.session.founders;
     if (!f || f.claimed || S.session.is_admin) return "";
     if (!f.started) {
-      const d = new Date(f.start).toLocaleDateString(S.lang === "ar" ? "ar-SY" : "en-GB", { day: "numeric", month: "long" });
+      const d = fmtDate(f.start, { year: false, noTime: true });
       return `<section class="card founders soon"><b>🌟 ${T("fd_title")}</b><p class="small">${T("fd_soon").replace("{n}", f.total).replace("{d}", d)}</p></section>`;
     }
     if (!f.open) return "";
@@ -389,7 +401,7 @@
 
   /* «خارطتي» may change twice per 30 days (server: app/mainchart.py) */
   const mainQ = () => (S.session && S.session.main_quota) || { limit: 2, left: 2, next_at: null, exempt: false };
-  const mainDay = (iso) => { try { return new Date(iso).toLocaleDateString(S.lang === "ar" ? "ar-SY" : "en-GB", { day: "numeric", month: "long" }); } catch (e) { return ""; } };
+  const mainDay = (iso) => fmtDate(iso, { year: false, noTime: true });
   const mainBlocked = () => { const q = mainQ(); return !q.exempt && q.left <= 0; };
   function mainLimitSheet(iso) {
     sheet(`<h3>${T("mc_limit_h")}</h3><p class="small">${T("mc_limit").replace("{d}", mainDay(iso || mainQ().next_at))}</p>
@@ -457,8 +469,8 @@
     const tl = d.timeline.slice(0, 9).map((p) => `<li class="${p.start <= now && now < p.end ? "now" : ""}"><b>${dn(p.lord)}</b><span class="num">${p.start.slice(0, 4)}–${p.end.slice(0, 4)}</span></li>`).join("");
     return `${posCard || `<section class="card"><h3>${T("planets")}</h3><div class="scrollx"><table class="tbl"><thead><tr><th></th><th>${T("sign")}</th><th>${T("house")}</th><th>${T("nak")}</th></tr></thead><tbody>${lag}${rows}</tbody></table></div></section>`}
       <section class="card dasha"><h3>${T("dasha")}</h3>
-        <div class="dnow"><div><small>${T("maha")}</small><b>${dn(d.maha.lord)}</b><span class="muted small">${T("until")} <span class="num">${d.maha.end}</span></span></div>
-        ${d.antar ? `<div><small>${T("antar")}</small><b>${dn(d.antar.lord)}</b><span class="muted small">${T("until")} <span class="num">${d.antar.end}</span></span></div>` : ""}</div>
+        <div class="dnow"><div><small>${T("maha")}</small><b>${dn(d.maha.lord)}</b><span class="muted small">${T("until")} <bdi>${esc(fmtDate(d.maha.end, { noTime: true }))}</bdi></span></div>
+        ${d.antar ? `<div><small>${T("antar")}</small><b>${dn(d.antar.lord)}</b><span class="muted small">${T("until")} <bdi>${esc(fmtDate(d.antar.end, { noTime: true }))}</bdi></span></div>` : ""}</div>
         <h4>${T("timeline")}</h4><ol class="tl">${tl}</ol>
         <p class="muted small">${T("moon_nak")}: ${nk(v.moon_nakshatra)}</p></section>`;
   }
@@ -469,7 +481,7 @@
     const warn = !m.time_known ? `<p class="warn">${T("unknown_note")}</p>` : "";
     const ved = S.system === "vedic";
     return `<section class="stage">
-      <p class="name">${esc(m.name)}</p><p class="when"><span class="num">${esc(m.local)}</span> · ${esc(place)}</p>
+      <p class="name">${esc(m.name)}</p><p class="when"><bdi>${esc(fmtDate(m.local))}</bdi> · ${esc(place)}</p>
       ${mainBadge()}
       ${S.session.places_on && m.time_known && (S.session.profiles.find((x) => x.id === S.profileId) || {}).is_main ? `<button class="card invite-cta places-cta" data-nav="places">${T("pl_entry")}</button>` : ""}
       ${bigThree(c)}
@@ -733,7 +745,7 @@
       document.querySelector("[data-invite]").onclick = () => setTab("invite");
       return;
     }
-    const opt = (sel) => ps.map((p) => `<option value="${p.id}" ${p.id === sel ? "selected" : ""}>${esc(p.name)} · ${p.birth_date}</option>`).join("");
+    const opt = (sel) => ps.map((p) => `<option value="${p.id}" ${p.id === sel ? "selected" : ""}>${esc(p.name)} · ${esc(fmtDate(p.birth_date, { noTime: true }))}</option>`).join("");
     const prem = isPrem();
     $("#view").innerHTML = `${matchEntry}<h2>${T("syn_title")}</h2>${prem ? "" : `<p class="muted">${T("syn_sub")}</p>`}
       <div class="card form"><label for="sa">${T("syn_a")}</label><select id="sa">${opt(S.synA || ps[0].id)}</select>
@@ -988,20 +1000,20 @@
     if (S.tab !== "daily") return;
     const tzOk = tzs.includes(tz) ? tz : "Asia/Damascus";
     const hasProfile = S.session.profiles.length > 0;
-    $("#view").innerHTML = `${sky}<button class="card invite-cta match-cta" data-nav="readings">${T("rd_entry")}</button>
-      <h2>${T("daily_title")}</h2><p class="muted">${T("daily_sub")}</p>
-      <div class="card form"><label class="switch"><input type="checkbox" id="d-on" ${d.subscribed !== false ? "checked" : ""}> ${T("daily_on")}</label>
+    const link = (id, ic, t, sub) => `<button class="card week-link" id="${id}"><span class="wl-ic" aria-hidden="true">${ic}</span><span><b>${T(t)}</b><small class="muted">${T(sub)}</small></span><span aria-hidden="true">‹</span></button>`;
+    $("#view").innerHTML = `<section class="card" id="today"><div class="row between"><h2 class="today-h">${T("today_h")}</h2>
+        <select id="t-sign" class="w-auto" aria-label="${T("sign_pick")}">${T("signs").map((s, i) => `<option value="${i}" ${(d.sign ?? 0) === i ? "selected" : ""}>${GLYPHS[i]} ${s}</option>`).join("")}</select></div>
+        <div id="t-body" class="reading">${skeleton(2)}</div></section>
+      ${link("go-week", "🗓", "week_title", "week_sub")}${link("go-month", "🌙", "mo_title", "mo_sub")}
+      ${S.session.transits_on ? link("go-mt", "🔭", "mt_title", "mt_sub") : ""}
+      ${sky}<button class="card invite-cta match-cta" data-nav="readings">${T("rd_entry")}</button>
+      <details class="card form fold" id="d-fold"><summary><b>${T("daily_settings")}</b><small class="muted">${T("daily_sub")}</small></summary>
+      <label class="switch"><input type="checkbox" id="d-on" ${d.subscribed !== false ? "checked" : ""}> ${T("daily_on")}</label>
       <div class="grid2"><div><label for="d-time">${T("send_time")}</label><input type="time" id="d-time" value="${d.send_time || "08:00"}"></div>
       <div><label for="d-sign">${T("sign_pick")}</label><select id="d-sign">${hasProfile ? `<option value="" ${d.follow_main ? "selected" : ""}>${T("sign_auto")}${mainName() ? ` (⭐ ${esc(mainName())})` : ""}</option>` : ""}
         ${T("signs").map((s, i) => `<option value="${i}" ${d.sign === i && !d.follow_main ? "selected" : ""}>${GLYPHS[i]} ${s}</option>`).join("")}</select></div></div>
       <label for="d-tz">${T("tz")}</label><select id="d-tz">${tzs.map((z) => `<option ${z === tzOk ? "selected" : ""}>${z}</option>`).join("")}</select>
-      <button class="btn block" id="d-save">${T("save")}</button></div>
-      ${S.session.transits_on ? `<button class="card week-link" id="go-mt"><span class="wl-ic" aria-hidden="true">🔭</span><span><b>${T("mt_title")}</b><small class="muted">${T("mt_sub")}</small></span><span aria-hidden="true">‹</span></button>` : ""}
-      <button class="card week-link" id="go-month"><span class="wl-ic" aria-hidden="true">🌙</span><span><b>${T("mo_title")}</b><small class="muted">${T("mo_sub")}</small></span><span aria-hidden="true">‹</span></button>
-      <button class="card week-link" id="go-week"><span class="wl-ic" aria-hidden="true">🗓</span><span><b>${T("week_title")}</b><small class="muted">${T("week_sub")}</small></span><span aria-hidden="true">‹</span></button>
-      <section class="card" id="today"><div class="row between"><h3>${T("today_h")}</h3>
-        <select id="t-sign" aria-label="${T("sign_pick")}">${T("signs").map((s, i) => `<option value="${i}" ${(d.sign ?? 0) === i ? "selected" : ""}>${GLYPHS[i]} ${s}</option>`).join("")}</select></div>
-        <div id="t-body" class="reading">${skeleton(2)}</div></section>`;
+      <button class="btn block" id="d-save">${T("save")}</button></details>`;
     const loadToday = async () => {
       try {
         const r = await api(`/api/daily/today?tz=${encodeURIComponent($("#d-tz").value)}&sign=${$("#t-sign").value}&lang=${S.lang}`);
@@ -1497,7 +1509,7 @@
     $("#view").innerHTML = `<section class="prem-hero"><div class="star" aria-hidden="true">✦</div><h2>${T("prem_title")}</h2><p class="muted">${T("prem_sub")}</p>
       ${fd.claimed ? `<p class="pill gold">🌟 ${T("fd_badge").replace("{n}", fd.number)}</p>` : ""}</section>${foundersBanner()}
       <ul class="perks">${perks}</ul>
-      ${info.active ? `<p class="warn ok">${T("prem_active")}<span class="num">${info.until.slice(0, 10)}</span></p>` : ""}
+      ${info.active ? `<p class="warn ok">${T("prem_active")}<bdi>${esc(fmtDate(info.until, { noTime: true }))}</bdi></p>` : ""}
       <div class="plans" role="list">
         ${info.active ? "" : `<button class="plan" role="listitem" data-plan="m1"><span class="plan-name">${T("pl_m1")}</span>
           <span class="plan-price">⭐ <b class="num">${info.stars}</b> <small>${T("pl_per_m")}</small></span><small class="muted">${T("pl_m1_note")}</small></button>`}
