@@ -321,3 +321,8 @@ CREATE TABLE IF NOT EXISTS transit_reports (
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   PRIMARY KEY (user_id, week_start)
 );
+
+-- Country they live in now: optional, asked once in the app, the user can change or clear it any time.
+-- Two-letter ISO code only (no city, no coordinates). Goes with the users row on /deletemydata.
+ALTER TABLE users ADD COLUMN IF NOT EXISTS country TEXT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS country_asked BOOLEAN NOT NULL DEFAULT FALSE;

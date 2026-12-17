@@ -48,7 +48,8 @@ async def session(user: dict = Depends(current_user)):
     profiles = await db.pool().fetch("SELECT * FROM profiles WHERE user_id=$1 ORDER BY is_main DESC, id", user["id"])
     daily = await db.pool().fetchrow("SELECT * FROM daily_prefs WHERE user_id=$1", user["id"])
     return {
-        "user": {"id": user["id"], "first_name": user["first_name"], "lang": user["lang"], "tz": user["tz"]},
+        "user": {"id": user["id"], "first_name": user["first_name"], "lang": user["lang"], "tz": user["tz"],
+                 "country": user.get("country"), "ask_country": not user.get("country_asked") and bool(profiles)},
         "premium": await db.is_premium(user["id"]),
         "is_admin": user["id"] in settings.admin_ids,
         "report_credits": await db.pool().fetchval("SELECT report_credits FROM users WHERE id=$1", user["id"]) or 0,
@@ -126,6 +127,16 @@ async def set_lang(body: dict, user: dict = Depends(current_user)):
     return {"ok": True}
 
 
+@router.post("/me/country")
+async def set_country(body: dict, user: dict = Depends(current_user)):
+    """Optional country of residence. null (or "") clears it; either way we stop asking."""
+    cc = (body.get("country") or "").strip().upper() or None
+    if cc is not None and cc not in {c["iso"] for c in geo.countries()}:
+        raise HTTPException(400, "country")
+    await db.pool().execute("UPDATE users SET country=$2, country_asked=TRUE WHERE id=$1", user["id"], cc)
+    return {"ok": True, "country": cc}
+
+
 @router.post("/me/delete")
 async def delete_me(body: dict, user: dict = Depends(current_user)):
     """Erase the caller's data. The app asks for a typed confirmation first."""
@@ -148,6 +159,8 @@ async def geo_continents(request: Request, lang: str = "ar"):
 @router.get("/geo/countries")
 async def geo_countries(request: Request, continent: str):
     check_ip(request)
+    if continent.upper() == "ALL":                      # the country-of-residence picker lists every country
+        return [{"iso": c["iso"], "name": c["name"]} for c in geo.countries()]
     return geo.countries_in(continent.upper())
 
 

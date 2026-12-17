@@ -7,7 +7,7 @@
   /* ───────────── text ─────────────
      Each language lives in web/i18n/<lang>.json and only the reader's language is downloaded.
      Bump I18N_V whenever a language file changes. BOOT holds the few lines needed before a file arrives. */
-  const I18N_V = 4;
+  const I18N_V = 5;
   const LANGS = ["ar", "en"];
   const I18N = {};
   const BOOT = {
@@ -506,7 +506,57 @@
       ${S.profileId ? `<button class="btn ghost danger" id="del">${T("del")}</button>` : ""}
     </div>
     ${S.profileId ? quotaLine("natal") : ""}
+    ${S.profileId && S.session.user.ask_country ? countryAskCard() : ""}
     ${S.profileId ? `<button class="card invite-cta" data-invite>${T("inv_cta")}</button>` : ""}`;
+  }
+
+  /* country of residence: optional, asked once under the chart, editable from About */
+  async function countryOptions(selected) {
+    if (!S.allCountries) {
+      S.allCountries = (await api("/api/geo/countries?continent=ALL")).map((c) => ({ ...c, local: countryName(c.iso) }));
+    }
+    const cs = S.allCountries.slice().sort((a, b) => a.local.localeCompare(b.local, S.lang));
+    return `<option value="">${T("res_pick")}</option>` + cs.map((c) => `<option value="${c.iso}" ${c.iso === selected ? "selected" : ""}>${esc(c.local)}</option>`).join("");
+  }
+  function countryAskCard() {
+    return `<section class="card" id="res-ask"><h3>${T("res_h")}</h3><p class="small muted">${T("res_why")}</p>
+      <select id="res-sel" aria-label="${T("res_h")}" disabled><option>…</option></select>
+      <div class="row mt8"><button class="btn small" id="res-save" disabled>${T("save")}</button><button class="btn small ghost" id="res-skip">${T("res_skip")}</button></div></section>`;
+  }
+  async function saveCountry(cc) {
+    await post("/api/me/country", { country: cc || null });
+    S.session.user.country = cc || null; S.session.user.ask_country = false;
+  }
+  async function bindCountryAsk() {
+    const card = $("#res-ask"); if (!card) return;
+    const sel = $("#res-sel"), save = $("#res-save");
+    try { sel.innerHTML = await countryOptions(null); sel.disabled = false; } catch (e) { card.remove(); return; }
+    sel.onchange = () => { save.disabled = !sel.value; };
+    save.onclick = async () => {
+      save.disabled = true;
+      try { await saveCountry(sel.value); haptic("medium"); card.innerHTML = `<p class="small">✅ ${T("res_thanks")}</p>`; }
+      catch (e) { toast(friendlyErr(e)); save.disabled = false; }
+    };
+    $("#res-skip").onclick = async () => {
+      haptic(); card.remove();
+      saveCountry(null).catch(() => {});
+    };
+  }
+  async function editCountry() {
+    const cur = S.session.user.country;
+    const { box, close } = sheet(`<h3>${T("res_h")}</h3><p class="small muted">${T("res_why")}</p>
+      <select id="res-edit" aria-label="${T("res_h")}"><option>…</option></select>
+      <button class="btn block mt8" data-save>${T("save")}</button>
+      ${cur ? `<button class="btn ghost block danger-text" data-clear>${T("res_clear")}</button>` : ""}
+      <button class="btn ghost block" data-close>${T("cancel")}</button>`, async (e, close) => {
+      if (e.target.closest("[data-close]")) return close();
+      const btn = e.target.closest("[data-save],[data-clear]"); if (!btn) return;
+      const cc = btn.hasAttribute("data-clear") ? null : box.querySelector("#res-edit").value || null;
+      btn.disabled = true;
+      try { await saveCountry(cc); haptic("medium"); close(); toast(T("saved")); VIEWS.about(); }
+      catch (err) { toast(friendlyErr(err)); btn.disabled = false; }
+    });
+    try { box.querySelector("#res-edit").innerHTML = await countryOptions(cur); } catch (e) { toast(friendlyErr(e)); close(); }
   }
 
   function vargaOptions() {
@@ -526,6 +576,7 @@
 
   function bindChart() {
     const vs = $("#varga"); if (vs) vs.onchange = () => loadVarga(+vs.value);
+    bindCountryAsk();
     $("#sys").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; S.system = b.dataset.v; haptic(); VIEWS.chart(); };
     $("#sty").onclick = async (e) => {
       const b = e.target.closest("button"); if (!b || b.dataset.v === S.style) return;
@@ -1199,6 +1250,7 @@
       <div class="follow"><a href="#" data-link="${esc(m.source)}">${code}<span>GitHub<small>${T("source_sub")}</small></span></a></div>
       <h3>${T("priv_h")}</h3>
       <div class="follow"><a href="#" data-link="${location.origin}/privacy${S.lang === "en" ? "#en" : ""}"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.7-7 9-4-1.3-7-4.5-7-9V6z"/></svg><span>${T("priv_link")}<small>${T("priv_sub")}</small></span></a></div>
+      <div class="follow"><a href="#" id="res-btn"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg><span>${T("res_h")}<small>${S.session.user.country ? esc(countryName(S.session.user.country)) : T("res_none")}</small></span></a></div>
       ${S.session.is_admin ? "" : `<button class="btn ghost block danger-text" id="del-me">${T("del_btn")}</button>`}
       <h3>${T("ui_lang")}</h3>
       <div class="seg" id="lang"><button data-v="ar" aria-pressed="${S.lang === "ar"}">العربية</button><button data-v="en" aria-pressed="${S.lang === "en"}">English</button></div>`;
@@ -1211,6 +1263,7 @@
       delete a.dataset.busy;
     };
     if ($("#del-me")) $("#del-me").onclick = () => { haptic(); deleteMyData(); };
+    $("#res-btn").onclick = (e) => { e.preventDefault(); haptic(); editCountry(); };
     $("#fb-send").onclick = async () => {
       const text = $("#fb").value.trim(); if (text.length < 3) return;
       const b = $("#fb-send"); b.disabled = true;
@@ -1597,6 +1650,7 @@
       <section class="card"><h3>${T("k_newusers")} · ${T("k_series")}</h3>${seriesChart(o.series)}</section>
       <section class="card"><h3>${T("k_ads")}</h3><p class="muted small">${T("k_req")}: <span class="num">${o.ads_requested}</span></p>${adTable}</section>
       ${adFlagsCard(f)}
+      <section class="card"><h3>${T("k_res")}</h3><p class="muted small">${T("k_res_note").replace("{a}", fmtNum(o.residence_answered || 0)).replace("{s}", fmtNum(o.residence_skipped || 0))}</p>${listBars(o.residence || [], "country", countryName)}</section>
       <section class="card"><h3>${T("k_geo")}</h3><p class="muted small">${T("geo_note")}</p>${listBars(o.countries, "country", countryName)}</section>
       <section class="card two"><div><h3>${T("k_lang")}</h3>${listBars(o.langs, "lang")}</div><div><h3>${T("k_src")}</h3>${listBars(o.sources, "src")}</div></section>
       <section class="card"><h3>${T("k_tz")}</h3>${listBars(o.timezones, "tz")}</section>`;
@@ -1607,19 +1661,31 @@
     }; });
   }
 
-  async function adUsers(q = "") {
-    const rows = await api(`/api/admin/users?q=${encodeURIComponent(q)}`);
+  async function adUsers(q = S.adQ || "") {
+    S.adQ = q; const filt = S.adFilter || "all", sort = S.adSort || "seen";
+    const [rows, counts] = await Promise.all([
+      api(`/api/admin/users?q=${encodeURIComponent(q)}&filter=${filt}&sort=${sort}`),
+      api("/api/admin/users/counts").catch(() => ({}))]);
     const a = $("#admin"); if (!a) return;
+    const daysLeft = (iso) => Math.max(0, Math.ceil((new Date(iso) - Date.now()) / 864e5));
     a.innerHTML = `<input id="uq" placeholder="${T("search_user")}" value="${esc(q)}">
+      <div class="seg mt8" id="ufilt" role="group" aria-label="${T("uf_label")}">${["all", "premium", "free", "expiring"].map((k) =>
+        `<button data-v="${k}" aria-pressed="${filt === k}">${T("uf_" + k)}${counts[k] != null ? ` <span class="num">${fmtNum(counts[k])}</span>` : ""}</button>`).join("")}</div>
+      ${filt === "expiring" ? `<p class="muted small mt8">${T("uf_expiring_note")}</p>` : `<label class="small mt8" for="usort">${T("us_label")}</label>
+      <select id="usort" class="w-auto">${["seen", "joined_new", "joined_old"].map((k) => `<option value="${k}" ${sort === k ? "selected" : ""}>${T("us_" + k)}</option>`).join("")}</select>`}
       <div class="list mt8">${rows.map((u) => `<div class="card user" data-uid="${u.id}">
         <div class="row between"><div><b>${esc(u.first_name || "—")}</b> ${u.username ? `<span class="muted" dir="ltr">@${esc(u.username)}</span>` : ""}
-          <div class="muted small num">${u.id} · ${u.lang} · ${u.last_seen.slice(0, 10)}${u.blocked ? " · ⛔" : ""}</div></div>
-          ${u.premium_until ? `<span class="pill gold">✨ ${T("premium_until")} <span class="num">${u.premium_until.slice(0, 10)}</span></span>` : ""}</div>
+          <div class="muted small num">${u.id} · ${u.lang}${u.country ? ` · ${esc(countryName(u.country))}` : ""}${u.blocked ? " · ⛔" : ""}</div>
+          <div class="muted small">${T("u_joined")} <span class="num">${u.created_at.slice(0, 10)}</span> · ${T("u_seen")} <span class="num">${u.last_seen.slice(0, 10)}</span></div></div>
+          ${u.premium_until ? `<span class="pill gold">✨ ${T("premium_until")} <span class="num">${u.premium_until.slice(0, 10)}</span>${daysLeft(u.premium_until) <= 7 ? ` · <span class="num">${daysLeft(u.premium_until)}</span> ${T("days")}` : ""}</span>` : ""}</div>
         <div class="row"><select data-days class="w-auto"><option value="30">30 ${T("days")}</option><option value="90">90 ${T("days")}</option><option value="180">180 ${T("days")}</option><option value="365">365 ${T("days")}</option></select>
           <button class="btn small" data-grant>${T("upgrade")}</button>
           ${u.premium_until ? `<button class="btn small ghost" data-revoke>${T("revoke")}</button>` : ""}
           <button class="btn small ghost" data-msg>${T("message_user")}</button></div>
-        <input data-note placeholder="${T("note")}" class="mt8"></div>`).join("") || `<p class="muted">${T("no_items")}</p>`}</div>`;
+        <input data-note placeholder="${T("note")}" class="mt8"></div>`).join("") || `<p class="muted">${T("no_items")}</p>`}</div>
+      ${rows.length >= 100 ? `<p class="muted small">${T("u_first100")}</p>` : ""}`;
+    $("#ufilt").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; haptic(); S.adFilter = b.dataset.v; adUsers($("#uq").value); };
+    const us = $("#usort"); if (us) us.onchange = () => { S.adSort = us.value; adUsers($("#uq").value); };
     let t; $("#uq").oninput = (e) => { clearTimeout(t); t = setTimeout(() => adUsers(e.target.value).then(() => { const i = $("#uq"); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }), 350); };
     a.querySelectorAll("[data-uid]").forEach((card) => {
       const uid = +card.dataset.uid;

@@ -74,6 +74,10 @@ async def overview(_: dict = Depends(admin_user)):
     out["countries"] = [dict(r) for r in await p.fetch(
         """SELECT country, count(DISTINCT user_id) n FROM profiles WHERE is_main AND country IS NOT NULL
            GROUP BY country ORDER BY n DESC LIMIT 12""")]
+    out["residence"] = [dict(r) for r in await p.fetch(
+        "SELECT country, count(*) n FROM users WHERE country IS NOT NULL GROUP BY country ORDER BY n DESC LIMIT 12")]
+    out["residence_answered"] = await q("SELECT count(*) FROM users WHERE country IS NOT NULL")
+    out["residence_skipped"] = await q("SELECT count(*) FROM users WHERE country IS NULL AND country_asked")
     out["timezones"] = [dict(r) for r in await p.fetch(
         "SELECT tz, count(*) n FROM users WHERE tz IS NOT NULL GROUP BY tz ORDER BY n DESC LIMIT 8")]
     out["langs"] = [dict(r) for r in await p.fetch("SELECT lang, count(*) n FROM users GROUP BY lang ORDER BY n DESC")]
@@ -115,22 +119,54 @@ async def ad_flags_clear(body: AdClearIn, admin: dict = Depends(admin_user)):
     return {"ok": True}
 
 
+EXPIRING_DAYS = 7
+USER_FILTERS = ("all", "premium", "free", "expiring")
+USER_SORTS = ("seen", "joined_new", "joined_old")
+
+
 @router.get("/users")
-async def users(q: str = "", _: dict = Depends(admin_user)):
+async def users(q: str = "", filter: str = "all", sort: str = "seen", _: dict = Depends(admin_user)):
+    """Users list for the dashboard: search by id, @username or name, filter by plan, sort by
+    last seen or by the day they joined. `expiring` = Premium that ends within EXPIRING_DAYS."""
     q = q.strip().lstrip("@")
-    base = """SELECT u.id, u.first_name, u.username, u.lang, u.blocked, u.created_at, u.last_seen,
+    filt = filter if filter in USER_FILTERS else "all"
+    sort = sort if sort in USER_SORTS else "seen"
+    base = """SELECT * FROM (SELECT u.id, u.first_name, u.username, u.lang, u.country, u.blocked, u.created_at, u.last_seen,
                 (SELECT max(ends_at) FROM subscriptions s WHERE s.user_id=u.id AND s.ends_at > now()) AS premium_until,
                 (SELECT count(*) FROM profiles p WHERE p.user_id=u.id) AS profiles
-              FROM users u"""
+              FROM users u) x"""
+    where, args = [], []
     if q.isdigit():
-        rows = await db.pool().fetch(base + " WHERE u.id=$1", int(q))
+        args.append(int(q)); where.append(f"x.id=${len(args)}")
     elif q:
-        rows = await db.pool().fetch(base + " WHERE u.username ILIKE $1 OR u.first_name ILIKE $1 ORDER BY u.last_seen DESC LIMIT 50",
-                                     f"%{q}%")
-    else:
-        rows = await db.pool().fetch(base + " ORDER BY u.last_seen DESC LIMIT 50")
+        args.append(f"%{q}%"); where.append(f"(x.username ILIKE ${len(args)} OR x.first_name ILIKE ${len(args)})")
+    if filt == "premium":
+        where.append("x.premium_until IS NOT NULL")
+    elif filt == "free":
+        where.append("x.premium_until IS NULL")
+    elif filt == "expiring":
+        where.append(f"x.premium_until < now() + interval '{EXPIRING_DAYS} days'")
+    order = {"seen": "x.last_seen DESC", "joined_new": "x.created_at DESC, x.id DESC",
+             "joined_old": "x.created_at ASC, x.id ASC"}[sort]
+    if filt == "expiring":
+        order = "x.premium_until ASC"
+    sql = base + (" WHERE " + " AND ".join(where) if where else "") + f" ORDER BY {order} LIMIT 100"
+    rows = await db.pool().fetch(sql, *args)
     return [{**dict(r), "created_at": r["created_at"].isoformat(), "last_seen": r["last_seen"].isoformat(),
              "premium_until": r["premium_until"].isoformat() if r["premium_until"] else None} for r in rows]
+
+
+@router.get("/users/counts")
+async def users_counts(_: dict = Depends(admin_user)):
+    """How many users each filter would show (all of them, not just the first 100)."""
+    r = await db.pool().fetchrow(
+        f"""SELECT count(*) AS "all",
+              count(*) FILTER (WHERE p IS NOT NULL) AS premium,
+              count(*) FILTER (WHERE p IS NULL) AS free,
+              count(*) FILTER (WHERE p < now() + interval '{EXPIRING_DAYS} days') AS expiring
+            FROM (SELECT (SELECT max(ends_at) FROM subscriptions s WHERE s.user_id=u.id AND s.ends_at > now()) p
+                  FROM users u) x""")
+    return dict(r)
 
 
 class GrantIn(BaseModel):

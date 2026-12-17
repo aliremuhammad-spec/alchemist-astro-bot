@@ -484,3 +484,53 @@ def test_main_chart_changes_are_limited():
         await mc.change(501, ids[3])
         assert await p.fetchval("SELECT count(*) FROM profiles WHERE user_id=501 AND is_main") == 1
     run(go())
+
+
+# ───────────── admin users: filters and sort · optional country of residence ─────────────
+
+def test_admin_user_filters_and_sort():
+    async def go():
+        db = await fresh_db()
+        from app import admin
+        now = datetime.now(timezone.utc)
+        for uid, days_ago in ((2001, 30), (2002, 10), (2003, 1), (2004, 5)):
+            await add_user(db, uid)
+            await db.pool().execute("UPDATE users SET created_at=$2 WHERE id=$1", uid, now - timedelta(days=days_ago))
+        # 2001 premium for 3 more days (ending soon), 2002 premium for 60 days, 2004 expired
+        for uid, ends in ((2001, now + timedelta(days=3)), (2002, now + timedelta(days=60)), (2004, now - timedelta(days=1))):
+            await db.pool().execute("INSERT INTO subscriptions(user_id, starts_at, ends_at, source) VALUES($1,$2,$3,'test')",
+                                    uid, now - timedelta(days=30), ends)
+        ids = lambda rows: [r["id"] for r in rows]
+        assert ids(await admin.users(filter="premium", sort="joined_old", _={})) == [2001, 2002]
+        assert ids(await admin.users(filter="free", sort="joined_new", _={})) == [2003, 2004]
+        assert ids(await admin.users(filter="expiring", _={})) == [2001]
+        assert ids(await admin.users(sort="joined_new", _={})) == [2003, 2004, 2002, 2001]
+        assert ids(await admin.users(filter="bogus", sort="'; drop table users; --", _={}))  # unknown values fall back
+        assert await admin.users_counts(_={}) == {"all": 4, "premium": 2, "free": 2, "expiring": 1}
+        await db.close()
+    run(go())
+
+
+def test_country_of_residence_is_optional_and_erased(monkeypatch):
+    async def go():
+        db = await fresh_db()
+        from fastapi import HTTPException
+        from app import api, privacy
+        from app.astro import geo
+        monkeypatch.setattr(geo, "countries", lambda: [{"iso": "SY", "name": "Syria"}, {"iso": "RU", "name": "Russia"}])
+        await add_user(db, 2101)
+        user = dict(await db.pool().fetchrow("SELECT * FROM users WHERE id=2101"))
+        with pytest.raises(HTTPException):
+            await api.set_country({"country": "XX"}, user)
+        assert (await api.set_country({"country": "sy"}, user))["country"] == "SY"
+        row = await db.pool().fetchrow("SELECT country, country_asked FROM users WHERE id=2101")
+        assert row["country"] == "SY" and row["country_asked"]
+        await api.set_country({"country": None}, user)           # clearing keeps "asked" so we don't nag
+        row = await db.pool().fetchrow("SELECT country, country_asked FROM users WHERE id=2101")
+        assert row["country"] is None and row["country_asked"]
+        await api.set_country({"country": "RU"}, user)
+        privacy._salt = None
+        await privacy.erase(2101)
+        assert not await db.pool().fetchval("SELECT count(*) FROM users WHERE country IS NOT NULL")
+        await db.close()
+    run(go())

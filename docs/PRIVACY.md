@@ -1,6 +1,6 @@
 # سياسة الخصوصية · الخيميائي للفلك
 
-**آخر تحديث: 14 كانون الأول 2026**
+**آخر تحديث: 17 كانون الأول 2026**
 
 هالسياسة بتشرح شو البيانات اللي بيجمعها بوت **الخيميائي للفلك** (@TheAlchemistAstroBot) وتطبيقه المصغّر داخل تلغرام، وليش، ولمين بتوصل، وكيف بتقدر تمسحها. المشغّل: «الخيميائي» (The Alchemist)، والتواصل معنا بيكون من خلال البوت نفسه.
 
@@ -15,6 +15,7 @@
 - **رسائلك لنا**: الاقتراحات ورسائل الدعم والدفع.
 - **استخدام مبسّط**: أسماء أحداث مع وقتها (مثلاً «تم حساب خارطة» أو «انطلب تقرير»)، وعدد التقارير الشهري لتطبيق الحدود، ونتيجة الإعلانات المكافِئة (اكتمل أو لا) ومدّتها.
 - **بصمة عنوان الشبكة لما تشوف إعلان مكافِئ**: لنمنع الغش بالمكافآت، منحفظ بصمة مشفّرة من عنوان IP تبعك (مش العنوان نفسه) مع كل تذكرة إعلان، ومنمسحها بعد 8 أيام. منستعملها بس لنحسب كم مكافأة طلعت من نفس الشبكة باليوم.
+- **بلد إقامتك، إذا اخترت تعطينا ياه**: سؤال اختياري بالتطبيق «وين عايش هلا؟». منحفظ رمز البلد بس (مثلاً SY)، بلا مدينة ولا إحداثيات. منستعمله لنفهم من وين المستخدمين ونحسّن البوت، وبالإحصائيات منشوف أعداد بس. فيك تتجاهل السؤال، أو تغيّر البلد أو تمسحه بأي وقت من «حول ← بلد إقامتك»، وبينمسح كمان مع «مسح بياناتي».
 
 ما منجمع موقعك الجغرافي من جهازك، ولا منستخدم كوكيز تتبّع أو أدوات تحليل خارجية.
 
@@ -46,7 +47,7 @@
 ## 5. حقوقك ومسح بياناتك
 
 - **تعديل**: بتقدر تعدّل أو تحذف أي خارطة من تبويب «الخرائط».
-- **مسح كل شي**: من التطبيق (حول ← مسح بياناتي) أو بالأمر **/deletemydata** بالبوت. بعد التأكيد بنمسح فوراً حسابك وخرائطك وإعداداتك واشتراكك ودعواتك ورسائلك وسجل استخدامك. **الاشتراك المميز الحالي بينتهي مع المسح وما بيرجع.**
+- **مسح كل شي**: من التطبيق (حول ← مسح بياناتي) أو بالأمر **/deletemydata** بالبوت. بعد التأكيد بنمسح فوراً حسابك وخرائطك وإعداداتك وبلد إقامتك واشتراكك ودعواتك ورسائلك وسجل استخدامك. **الاشتراك المميز الحالي بينتهي مع المسح وما بيرجع.**
 - شو بيضل بعد المسح، وليش:
   - **سجل الدفعات** (رقم العملية والمبلغ والتاريخ مع المعرّف الرقمي فقط، بلا اسم ولا خرائط)، لأنه لازم للرد على طلبات الاسترداد ونزاعات الدفع عند تلغرام.
   - **بصمة مشفّرة باتجاه واحد** لرقم المعرّف، ما فيها تنرجع للرقم الأصلي بدون مفتاح سري بيضل على الخادم وما بيدخل بأي نسخة احتياطية. وظيفتها الوحيدة تمنع إنو نفس الحساب ياخد هدية العضوية التأسيسية أو هدية الدعوة مرة تانية.
@@ -105,7 +106,7 @@
 
 # Privacy Policy · The Alchemist Astro
 
-**Last updated: 14 December 2026**
+**Last updated: 17 December 2026**
 
 This policy explains what data **The Alchemist Astro** bot (@TheAlchemistAstroBot) and its Telegram Mini App collect, why, who receives it, and how to delete it. Operator: “The Alchemist”; you can reach us through the bot itself.
 
@@ -120,6 +121,7 @@ This policy explains what data **The Alchemist Astro** bot (@TheAlchemistAstroBo
 - **Your messages to us**: suggestions, support and payment messages.
 - **Light usage data**: event names with a timestamp (e.g. “chart cast”, “report requested”), your monthly report count to apply limits, and rewarded-ad outcomes (completed or not) and how long they took.
 - **A network-address fingerprint when you watch a rewarded ad**: to stop reward cheating, we store a keyed hash of your IP address (not the address itself) with each ad ticket, and delete it after 8 days. It is used only to count how many rewards came from the same network in a day.
+- **The country you live in, if you choose to tell us**: an optional question in the app (“Where do you live now?”). We store the country code only (e.g. SY), with no city or coordinates. We use it to understand where our users are and improve the bot, and statistics show counts only. You can ignore the question, or change or clear the country any time from About → Country you live in, and it is also erased by “Delete my data”.
 
 We do not collect your device location, and we use no tracking cookies or third-party analytics.
 
@@ -151,7 +153,7 @@ These providers' servers may be outside your country.
 ## 5. Your rights and deleting your data
 
 - **Correct**: edit or delete any chart from the “Charts” tab.
-- **Delete everything**: in the app (About → Delete my data) or with **/deletemydata** in the bot. After you confirm, we immediately delete your account, charts, settings, subscription, invites, messages and usage history. **Any active Premium ends with the deletion and is not refunded.**
+- **Delete everything**: in the app (About → Delete my data) or with **/deletemydata** in the bot. After you confirm, we immediately delete your account, charts, settings, country of residence, subscription, invites, messages and usage history. **Any active Premium ends with the deletion and is not refunded.**
 - What remains after deletion, and why:
   - **Payment records** (charge ID, amount and date, with the numeric ID only, no name or charts), needed to handle refund requests and Telegram payment disputes.
   - **A one-way encrypted fingerprint** of your numeric ID, which cannot be turned back into the ID without a secret key that stays on the server and is never included in any backup. Its only purpose is to stop the same account from claiming the founder gift or invite gift twice.
