@@ -30,6 +30,7 @@ from .astro.names import PLANETS, SIGN_KEYS, SIGNS
 from .astro.render import svg_to_png, western_wheel_svg
 from .config import settings
 from .ratelimit import check
+from .langs import base, pick
 
 log = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/places")
@@ -109,18 +110,18 @@ def lines_for(p: dict) -> dict:
 # ───────────── texts ─────────────
 
 def _L(lang: str) -> str:
-    return "en" if lang == "en" else "ar"
+    return "ar" if lang == "ar" else "en"
 
 
 def line_name(planet: str, angle: str, lang: str) -> str:
     lang = _L(lang)
-    return f"{PLANETS[planet][1 if lang == 'ar' else 2]} · {ANGLE_NAMES[lang][angle]}"
+    return f"{PLANETS[planet][1 if lang == 'ar' else 2]} · {ANGLE_NAMES[base(lang)][angle]}"
 
 
 def _entry(d: dict | None, lang: str) -> dict | None:
     if not d:
         return None
-    x = d.get(_L(lang)) or {}
+    x = pick(d, lang) or {}
     out = {k: x.get(k) for k in ("title", "summary", "text", "advice") if x.get(k)}
     return out or None
 

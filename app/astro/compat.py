@@ -11,6 +11,7 @@ from __future__ import annotations
 import math
 
 from .. import interp
+from ..langs import base, pick
 
 ORDER = ["sun", "moon", "mercury", "venus", "mars", "jupiter", "saturn", "uranus", "neptune", "pluto", "asc"]
 PLANETS10 = ORDER[:10]
@@ -62,7 +63,7 @@ def fill(text: str | None, x: str, y: str) -> str:
 def _text(entry: dict | None, lang: str, x: str = "", y: str = "") -> dict | None:
     if not entry:
         return None
-    loc = entry.get(lang) or entry.get("ar") or {}
+    loc = pick(entry, lang) or {}
     return {"id": entry["id"], "tone": entry.get("tone"),
             "title": fill(loc.get("title"), x, y), "summary": fill(loc.get("summary"), x, y),
             "text": fill(loc.get("text"), x, y), "advice": fill(loc.get("advice"), x, y)}
@@ -452,10 +453,10 @@ def analyse(ca: dict, cb: dict, names: tuple[str, str], lang: str = "ar", policy
 def footer(lang: str, booking: str | None = None, instagram: str | None = None) -> str:
     """Mandatory closing note of the compatibility database (never shortened or reworded)."""
     bi = (store().reference.get("_bot_instructions") or {}).get("report_footer") or {}
-    text = bi.get(lang) or bi.get("ar")
+    text = pick(bi, lang)
     if not text:
         e = store().get("combined", "footer", "report")
-        text = ((e or {}).get(lang) or {}).get("text") or ""
+        text = (pick(e or {}, lang) or {}).get("text") or ""
     for ph, val in (("{BOT_BOOKING_COMMAND}", booking), ("{INSTAGRAM_HANDLE}", instagram)):
         if val:
             text = text.replace(ph, val)

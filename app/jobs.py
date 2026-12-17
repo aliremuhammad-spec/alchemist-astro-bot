@@ -103,7 +103,7 @@ async def _run(bot: Bot, job_id: int, wait_for_lease: bool = False) -> None:
             break
         gone = []
         for r in rows:
-            lang = "en" if r["lang"] == "en" else "ar"
+            lang = "ar" if r["lang"] == "ar" else "en"
             res = await _deliver(bot, kind, payload, r["id"], lang)
             if res is True:
                 ok += 1

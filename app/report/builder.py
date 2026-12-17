@@ -149,7 +149,7 @@ class Report:
 
     def pname(self, key: str) -> str:
         if key in ("rahu", "ketu"):
-            return {"rahu": ("راهو", "Rahu"), "ketu": ("كيتو", "Ketu")}[key][self.lang == "en"]
+            return {"rahu": ("راهو", "Rahu"), "ketu": ("كيتو", "Ketu")}[key][self.lang != "ar"]
         return PLANETS[key][1 if self.lang == "ar" else 2]
 
     def glyph(self, key: str) -> str:

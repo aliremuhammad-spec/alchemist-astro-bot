@@ -10,6 +10,7 @@ from html import escape
 from pathlib import Path
 
 from .content import GUIDE
+from ..langs import base
 
 HERE = Path(__file__).parent
 PDF_DIR = HERE / "pdf"
@@ -18,11 +19,11 @@ LANGS = ("ar", "en")
 
 
 def pdf_path(lang: str) -> Path:
-    return PDF_DIR / f"alchemist-guide-{'en' if lang == 'en' else 'ar'}.pdf"
+    return PDF_DIR / f"alchemist-guide-{base(lang)}.pdf"
 
 
 def filename(lang: str) -> str:
-    return "The-Alchemist-guide.pdf" if lang == "en" else "دليل-الخيميائي.pdf"
+    return "دليل-الخيميائي.pdf" if base(lang) == "ar" else "The-Alchemist-guide.pdf"
 
 
 CAPTION = {
@@ -37,7 +38,7 @@ _file_ids: dict[str, str] = {}   # Telegram file_id per language after the first
 async def send(bot, chat_id: int, lang: str) -> None:
     """Send the guide PDF in `lang` to a chat. Reuses Telegram's file_id so the file is uploaded once per run."""
     from aiogram.types import BufferedInputFile
-    lang = "en" if lang == "en" else "ar"
+    lang = base(lang)          # ru/kk get the English guide; unknown codes get Arabic
     fid = _file_ids.get(lang)
     if fid:
         try:
@@ -80,7 +81,7 @@ SIGIL = """<svg class="sigil" viewBox="0 0 200 200" xmlns="http://www.w3.org/200
 
 
 def build_html(lang: str, bot: str = "TheAlchemistAstroBot", instagram: str = "the.alchemist.astro") -> str:
-    lang = "en" if lang == "en" else "ar"
+    lang = base(lang)          # ru/kk get the English guide; unknown codes get Arabic
     g = GUIDE[lang]
     f = lambda s: _fill(s, bot)  # noqa: E731
     secs = g["sections"]

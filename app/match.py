@@ -70,7 +70,7 @@ BANDS = {   # (min score, headline) per kind and language
 
 
 def L(lang: str | None) -> str:
-    return "en" if lang == "en" else "ar"
+    return "ar" if lang == "ar" else "en"
 
 
 async def enabled(uid: int) -> bool:

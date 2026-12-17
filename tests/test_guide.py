@@ -99,6 +99,8 @@ def test_unknown_language_gets_arabic():
     b = DocBot()
     run(guide.send(b, 1, "fr"))
     assert b.docs[0][1].filename == guide.filename("ar")
+    run(guide.send(b, 1, "kk"))                       # Kazakh and Russian readers get the English guide
+    assert b.docs[1][1].filename == guide.filename("en")
 
 
 def test_mini_app_has_guide_button_and_strings():

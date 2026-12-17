@@ -18,6 +18,7 @@ from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 from .astro.names import SIGN_KEYS, SIGNS
+from .langs import base, pick
 
 SOURCE_TZ = ZoneInfo("Asia/Dubai")
 _AR_SIGN = {n: SIGN_KEYS[i] for i, n in enumerate(SIGNS["ar"])}
@@ -171,7 +172,7 @@ def localise_daily(text: str, day: date, tz: str, lang: str = "ar") -> str:
         src = datetime(day.year, day.month, day.day, h, mi, tzinfo=SOURCE_TZ)
         return fmt_local(src.astimezone(timezone.utc), tz, day, lang)
 
-    your = YOUR_TIME.get(lang, YOUR_TIME["ar"])
+    your = YOUR_TIME[base(lang)]
     # "17:47 بتوقيت دبي": the label follows the time.
     text = _DUBAI_CLOCK.sub(lambda m: f"{local(int(m[1]), int(m[2]))} {your}", text)
     # "بتوقيت دبي: ... الساعة 17:47": the label opens the line, so every clock after it is Dubai time.
@@ -188,7 +189,7 @@ def daily_sign_html(data: dict, key: str, lang: str, tz: str) -> str:
     """Telegram-HTML body for one sign (Markdown format) or the legacy plain text."""
     entry = data["signs"].get(key) or {}
     if data.get("format") != "md":
-        return entry.get(lang) or entry.get("ar") or ""
+        return pick(entry, lang) or ""
     day = date.fromisoformat(data["date"])
     icons = {"general": "🌗", "love": "💞", "money": "💰", "career": "💼", "advice": "🗝"}
     out = []
@@ -205,7 +206,7 @@ def daily_sign_short(data: dict, key: str, lang: str, tz: str, sentences: int = 
     """Compact text for channel digests: first sentences of the general paragraph."""
     entry = data["signs"].get(key) or {}
     if data.get("format") != "md":
-        return entry.get(lang) or entry.get("ar") or ""
+        return pick(entry, lang) or ""
     day = date.fromisoformat(data["date"])
     gen = next((p["text"] for p in entry.get("parts", []) if p["k"] == "general"), "")
     gen = localise_daily(gen, day, tz, lang)

@@ -134,7 +134,7 @@ async def _reload() -> None:
 
 
 def _lang(lang: str | None) -> str:
-    return "en" if lang == "en" else "ar"
+    return "ar" if lang == "ar" else "en"
 
 
 async def _content(day, lang: str = "ar"):

@@ -245,9 +245,26 @@ T = {
 }
 
 
+def _load_extra() -> None:
+    """Russian and Kazakh messages live in i18n/<lang>.json (same keys as T["en"])."""
+    import json
+    from pathlib import Path
+    for lang in ("ru", "kk"):
+        p = Path(__file__).with_name("i18n") / f"{lang}.json"
+        if p.exists():
+            T[lang] = json.loads(p.read_text(encoding="utf-8"))
+
+
+_load_extra()
+
+
 def t(lang: str, key: str, **kw) -> str:
-    lang = "en" if lang == "en" else "ar"
-    return T[lang][key].format(bot=settings.bot_username, **kw)
+    from ..langs import CHAIN, norm
+    for l in CHAIN[norm(lang)]:
+        s = T.get(l, {}).get(key)
+        if s:
+            return s.format(bot=settings.bot_username, **kw)
+    raise KeyError(key)
 
 
 def add_channel_link() -> str:

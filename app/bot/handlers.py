@@ -14,6 +14,7 @@ from aiogram.types import (CallbackQuery, ChatMemberUpdated, InlineKeyboardButto
 
 from .. import content, db
 from ..config import settings
+from ..langs import LANGS, base
 from .texts import add_channel_link, add_group_link, t
 
 log = logging.getLogger(__name__)
@@ -24,7 +25,8 @@ _awaiting_paysupport: set[int] = set()
 
 
 def lang_of(code: str | None) -> str:
-    return "en" if code and not code.startswith("ar") else "ar"
+    from ..langs import from_telegram
+    return from_telegram(code)
 
 
 def app_button(lang: str, path: str = "") -> InlineKeyboardButton:
@@ -227,7 +229,7 @@ async def start(m: Message, command: CommandObject):
             await m.answer(await welcome_text(lang, u), reply_markup=main_keyboard(lang),
                            disable_web_page_preview=True)
             await m.answer(t(lang, "ref_gift"))
-        await m.answer(START_TEXT["en" if lang == "en" else "ar"],
+        await m.answer(START_TEXT[base(lang)],
                        reply_markup=InlineKeyboardMarkup(inline_keyboard=[[app_button(lang, "#places")]]))
         return
     if referral.inviter_from(command.args) and await referral.attach(u.id, command.args):
@@ -319,7 +321,7 @@ async def cmd_guide(m: Message, bot: Bot):
     """Send the user guide PDF, in the language the person chose in the app (else their Telegram language)."""
     from .. import guide
     saved = await db.pool().fetchval("SELECT lang FROM users WHERE id=$1", m.from_user.id)
-    lang = saved if saved in ("ar", "en") else lang_of(m.from_user.language_code)
+    lang = saved if saved in LANGS else lang_of(m.from_user.language_code)
     await guide.send(bot, m.chat.id, lang)
 
 

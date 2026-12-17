@@ -4,7 +4,7 @@ import re
 from pathlib import Path
 
 WEB = Path(__file__).resolve().parent.parent / "web"
-LANGS = ["ar", "en"]
+LANGS = ["ar", "en", "ru", "kk"]
 
 
 def _load(lang):
@@ -76,3 +76,75 @@ def test_arabic_isolates_commands_and_handles():
                 for m in re.finditer(r"(?<![\w/<⁦])(/[a-z]{3,}|@\w+)", t):
                     bad.append(f"{k}: {m.group(1)}")
     assert not bad, bad
+
+
+def _strings(v):
+    if isinstance(v, str):
+        yield v
+    elif isinstance(v, list):
+        for x in v:
+            yield from _strings(x)
+    elif isinstance(v, dict):
+        for x in v.values():
+            yield from _strings(x)
+
+
+def _marks(s):
+    return (sorted(re.findall(r"\{[a-z0-9_]+\}", s)), sorted(re.findall(r"</?[a-z]+", s)))
+
+
+def test_translations_keep_placeholders_and_tags():
+    """ru/kk were translated from English: every {placeholder} and HTML tag must survive."""
+    en = _load("en")
+    for lang in ("ru", "kk"):
+        other = _load(lang)
+        for k, v in en.items():
+            for a, b in zip(_strings(v), _strings(other[k])):
+                assert _marks(a) == _marks(b), f"{lang}.{k}: {b!r}"
+
+
+def test_bot_messages_in_every_language():
+    from app.bot import texts
+    for lang in ("ru", "kk"):
+        assert set(texts.T[lang]) == set(texts.T["en"]), lang
+        for k, v in texts.T["en"].items():
+            assert _marks(v) == _marks(texts.T[lang][k]), f"bot {lang}.{k}"
+    assert texts.t("kk", "cancelled") != texts.t("en", "cancelled")
+
+
+def test_language_fallback_chain():
+    from app import langs
+    assert langs.from_telegram("ru-RU") == "ru" and langs.from_telegram("kk") == "kk"
+    assert langs.from_telegram(None) == "ar" and langs.from_telegram("de") == "en"
+    d = {"ar": "ع", "en": "E", "ru": ""}
+    assert langs.pick(d, "kk") == "E" and langs.pick(d, "ru") == "E" and langs.pick(d, "ar") == "ع"
+    assert langs.pick({"ar": "ع", "ru": "Р"}, "kk") == "Р"
+    assert langs.base("kk") == "en" and langs.base("ar") == "ar"
+
+
+def test_bot_menus_fit_telegram_limits():
+    from app import main
+    for code, items in main.COMMANDS.items():
+        assert [c for c, _ in items] == [c for c, _ in main.COMMANDS["ar"]], code
+        assert all(1 <= len(d) <= 256 for _, d in items), code
+    for code, d in main.DESCRIPTIONS.items():
+        assert len(d["long"]) <= 512 and len(d["short"]) <= 120, (code, len(d["long"]), len(d["short"]))
+
+
+def test_policy_pages_in_four_languages():
+    from app import main
+    html = main._doc_html("PRIVACY.md", "x")
+    for code in ("ar", "en", "ru", "kk"):
+        assert f'id="{code}"' in html
+    assert html.count("<h2>") >= 4 * 13
+
+
+def test_interp_rows_carry_ru_kk_when_present():
+    from app.interp import _row_to_data
+    from app.langs import pick
+    flat = {"ar_title": "ع", "en_title": "E", "ru_title": "Р", "kk_title": None}
+    d = _row_to_data(flat)
+    assert d["ru"]["title"] == "Р" and "kk" not in d
+    assert pick(d, "kk")["title"] == "Р" and pick(d, "ar")["title"] == "ع"
+    nested = _row_to_data({"ar": {"title": "ع"}, "en": {"title": "E"}, "kk": {"title": "Қ"}})
+    assert pick(nested, "kk")["title"] == "Қ" and pick(nested, "ru")["title"] == "E"

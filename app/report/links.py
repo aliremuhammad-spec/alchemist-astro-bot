@@ -20,7 +20,7 @@ def bot_url() -> str:
 
 
 def footer_html(lang: str) -> str:
-    t = TEXT["en" if lang == "en" else "ar"]
+    t = TEXT["ar" if lang == "ar" else "en"]
     parts = [f'<a href="{escape(bot_url())}">{t["bot"]}</a>']
     if settings.instagram_main:
         parts.append(f'<a href="https://instagram.com/{escape(settings.instagram_main)}">{t["ig"]}</a>')

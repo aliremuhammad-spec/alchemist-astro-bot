@@ -38,6 +38,12 @@ COMMANDS = {
     "en": [("start", "Start"), ("app", "Open the app"), ("guide", "User guide (PDF)"), ("invite", "Invite friends, earn Premium days"), ("channel", "Horoscopes for your channel"),
            ("month", "Monthly forecast"), ("suggest", "Suggest an improvement"), ("paysupport", "Payment support & refunds"),
            ("privacy", "Privacy policy"), ("deletemydata", "Delete my data"), ("about", "About & source code")],
+    "ru": [("start", "Начать"), ("app", "Открыть приложение"), ("guide", "Руководство (PDF)"), ("invite", "Пригласить друзей и получить дни Премиум"), ("channel", "Гороскопы для твоего канала"),
+           ("month", "Прогноз на месяц"), ("suggest", "Предложить улучшение"), ("paysupport", "Поддержка по оплате и возвратам"),
+           ("privacy", "Политика конфиденциальности"), ("deletemydata", "Удалить мои данные"), ("about", "О боте и исходный код")],
+    "kk": [("start", "Бастау"), ("app", "Қолданбаны ашу"), ("guide", "Пайдалану нұсқаулығы (PDF)"), ("invite", "Достарды шақырып, Премиум күндерін алу"), ("channel", "Арнаңызға арналған жұлдызнамалар"),
+           ("month", "Айлық болжам"), ("suggest", "Жақсарту ұсынысы"), ("paysupport", "Төлем және қайтару бойынша көмек"),
+           ("privacy", "Құпиялылық саясаты"), ("deletemydata", "Деректерімді жою"), ("about", "Бот туралы және бастапқы код")],
 }
 
 
@@ -61,6 +67,26 @@ DESCRIPTIONS = {
                  "• Free daily horoscopes for your channel or group\n\n"
                  "Tap Start and cast your chart in a minute 👇"),
         "short": "Your Western & Vedic birth chart, a daily horoscope in your time, and detailed compatibility 🔭",
+    },
+    "ru": {
+        "long": ("🔭 The Alchemist: западная и ведическая астрология с точными расчётами\n\n"
+                 "• Твоя натальная карта в обеих системах, в северно- или южноиндийском стиле\n"
+                 "• Гороскоп на день в час, который ты выберешь, по твоему времени\n"
+                 "• Подробная совместимость двух людей и отчёты в PDF\n"
+                 "• Лучшие окна недели для важных дел\n"
+                 "• Бесплатные ежедневные гороскопы для твоего канала или группы\n\n"
+                 "Нажми «Начать» и построй карту за минуту 👇"),
+        "short": "Западная и ведическая натальная карта, гороскоп на день по твоему времени и подробная совместимость 🔭",
+    },
+    "kk": {
+        "long": ("🔭 The Alchemist: дәл есептелген батыстық және ведалық астрология\n\n"
+                 "• Екі жүйедегі туу картаңыз, солтүстік немесе оңтүстік үнді стилінде\n"
+                 "• Өзіңіз таңдаған сағатта, өз уақытыңызбен келетін күнделікті жұлдызнама\n"
+                 "• Екі адамның толық үйлесімділігі және PDF есептер\n"
+                 "• Аптаның ең қолайлы сәттері\n"
+                 "• Арнаңызға немесе тобыңызға тегін күнделікті жұлдызнамалар\n\n"
+                 "«Бастау» түймесін басып, картаңызды бір минутта жасаңыз 👇"),
+        "short": "Батыстық және ведалық туу картасы, өз уақытыңызбен күнделікті жұлдызнама және толық үйлесімділік 🔭",
     },
 }
 AVATAR_VERSION = "2026-11-27"
@@ -91,8 +117,9 @@ async def configure_bot(bot: Bot) -> None:
     await bot.set_chat_menu_button(menu_button=MenuButtonWebApp(
         text="🔭 الخيميائي", web_app=WebAppInfo(url=settings.public_url)))
     await bot.set_my_commands([BotCommand(command=c, description=d) for c, d in COMMANDS["ar"]])
-    await bot.set_my_commands([BotCommand(command=c, description=d) for c, d in COMMANDS["en"]],
-                              language_code="en")
+    for code in ("en", "ru", "kk"):
+        await bot.set_my_commands([BotCommand(command=c, description=d) for c, d in COMMANDS[code]],
+                                  language_code=code)
     for code, d in DESCRIPTIONS.items():
         try:
             await bot.set_my_description(d["long"], language_code=code)
@@ -224,12 +251,19 @@ _PRIVACY: str | None = None
 
 
 def _doc_html(name: str, title: str) -> str:
-    """A bilingual markdown doc (Arabic, then English after a --- line) as one standalone page."""
+    """A policy page: Arabic and English from docs/<name> (split at a --- line), plus Russian and Kazakh
+    from docs/<stem>.ru.md / .kk.md when present. The app links to #ar, #en, #ru or #kk."""
     import markdown
-    src = (Path(__file__).resolve().parents[1] / "docs" / name).read_text(encoding="utf-8")
-    ar, en = src.split("\n---\n", 1)
-    body = (f'<article lang="ar" dir="rtl" id="ar">{markdown.markdown(ar)}</article><hr>'
-            f'<article lang="en" dir="ltr" id="en">{markdown.markdown(en)}</article>')
+    docs = Path(__file__).resolve().parents[1] / "docs"
+    ar, en = (docs / name).read_text(encoding="utf-8").split("\n---\n", 1)
+    parts = [("ar", "rtl", "العربية", ar), ("en", "ltr", "English", en)]
+    stem = name.rsplit(".", 1)[0]
+    for code, label in (("ru", "Русский"), ("kk", "Қазақша")):
+        f = docs / f"{stem}.{code}.md"
+        if f.exists():
+            parts.append((code, "ltr", label, f.read_text(encoding="utf-8")))
+    body = "<hr>".join(f'<article lang="{c}" dir="{d}" id="{c}">{markdown.markdown(src)}</article>' for c, d, _, src in parts)
+    nav = "".join(f"<a href='#{c}'>{label}</a>" for c, _, label, _ in parts)
     return ("<!DOCTYPE html><html><head><meta charset='utf-8'>"
             "<meta name='viewport' content='width=device-width,initial-scale=1'>"
             f"<title>{title}</title><style>"
@@ -238,26 +272,13 @@ def _doc_html(name: str, title: str) -> str:
             "h2{font-size:1.1rem;margin-top:1.8em;color:#e8c77a}a{color:#9fb7ff}li{margin:.3em 0}"
             "hr{border:0;border-top:1px solid #2e3160;max-width:44rem;margin:0 auto}"
             "nav{text-align:center;padding:14px}nav a{margin:0 10px}</style></head><body>"
-            "<nav><a href='#ar'>العربية</a><a href='#en'>English</a></nav>" + body + "</body></html>")
+            f"<nav>{nav}</nav>" + body + "</body></html>")
 
 
 def _privacy_html() -> str:
     global _PRIVACY
     if _PRIVACY is None:
-        import markdown
-        src = (Path(__file__).resolve().parents[1] / "docs" / "PRIVACY.md").read_text(encoding="utf-8")
-        ar, en = src.split("\n---\n", 1)
-        body = (f'<article lang="ar" dir="rtl" id="ar">{markdown.markdown(ar)}</article><hr>'
-                f'<article lang="en" dir="ltr" id="en">{markdown.markdown(en)}</article>')
-        _PRIVACY = ("<!DOCTYPE html><html><head><meta charset='utf-8'>"
-                    "<meta name='viewport' content='width=device-width,initial-scale=1'>"
-                    "<title>سياسة الخصوصية · Privacy Policy — The Alchemist Astro</title><style>"
-                    "body{margin:0;background:#12142a;color:#e9e6f5;font:16px/1.75 system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif}"
-                    "article{max-width:44rem;margin:0 auto;padding:28px 20px}h1{font-size:1.5rem;line-height:1.35;color:#e8c77a}"
-                    "h2{font-size:1.1rem;margin-top:1.8em;color:#e8c77a}a{color:#9fb7ff}li{margin:.3em 0}"
-                    "hr{border:0;border-top:1px solid #2e3160;max-width:44rem;margin:0 auto}"
-                    "nav{text-align:center;padding:14px}nav a{margin:0 10px}</style></head><body>"
-                    "<nav><a href='#ar'>العربية</a><a href='#en'>English</a></nav>" + body + "</body></html>")
+        _PRIVACY = _doc_html("PRIVACY.md", "سياسة الخصوصية · Privacy Policy — The Alchemist Astro")
     return _PRIVACY
 
 

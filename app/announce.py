@@ -21,7 +21,7 @@ MONTH_EN = ["January", "February", "March", "April", "May", "June", "July", "Aug
 
 def text(lang: str, month: str) -> str:
     y, m = month.split("-")
-    if lang == "en":
+    if lang != "ar":
         return (f"🌙 <b>The {MONTH_EN[int(m) - 1]} {y} forecast is now in the bot!</b>\n"
                 "What the month holds for your sign in love, money and work, week by week. "
                 "Tap below to read yours 👇")
@@ -31,7 +31,7 @@ def text(lang: str, month: str) -> str:
 
 
 def button(lang: str) -> InlineKeyboardMarkup:
-    label = "🌙 Monthly forecast" if lang == "en" else "🌙 توقعات الشهر"
+    label = "🌙 توقعات الشهر" if lang == "ar" else "🌙 Monthly forecast"
     return InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(
         text=label, web_app=WebAppInfo(url=f"{settings.public_url}/#monthly"))]])
 

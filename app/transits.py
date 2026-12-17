@@ -31,6 +31,7 @@ from .api import _lang, _profile_birth, current_user
 from .astro import ephem
 from .astro import transits as calc
 from .config import settings
+from .langs import base, pick
 
 log = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/transits")
@@ -77,7 +78,7 @@ TX = {
 
 
 def L(lang: str | None) -> str:
-    return "en" if lang == "en" else "ar"
+    return "ar" if lang == "ar" else "en"
 
 
 # ───────────── who gets what ─────────────
@@ -190,7 +191,7 @@ def _d(iso: str | None, tz: str, lang: str, year: int | None = None) -> str:
     if not iso:
         return ""
     t = datetime.fromisoformat(iso).astimezone(ZoneInfo(tz))
-    m = MONTHS[lang][t.month - 1]
+    m = MONTHS[base(lang)][t.month - 1]
     s = f"{t.day} {m}" if lang == "ar" else f"{m} {t.day}"
     return s if year == t.year else f"{s} {t.year}"
 
@@ -207,7 +208,7 @@ def _range(data: dict, lang: str) -> str:
 
 
 def _when(h: dict, data: dict, lang: str) -> str:
-    x, tz = TX[lang], data["tz"]
+    x, tz = TX[base(lang)], data["tz"]
     y = datetime.fromisoformat(data["start"]).astimezone(ZoneInfo(tz)).year
     k = h["kind"]
     if k == "aspect":
@@ -229,20 +230,19 @@ def _when(h: dict, data: dict, lang: str) -> str:
 
 def items(data: dict, lang: str) -> list[dict]:
     """Everything to show, in order, with its texts in `lang`. Entries missing from the database
-    (a newer upload dropped them) are skipped."""
-    lang = L(lang)
+    (a newer upload dropped them) are skipped. Entry texts follow the ru/kk -> en fallback."""
     out = []
     for group in ("western", "dasha", "gochara"):
         for h in data.get(group) or []:
             e = interp.timing.by_id(h["id"])
             if not e:
                 continue
-            tx = e.get(lang) or e.get("ar") or {}
+            tx = pick(e, lang) or {}
             out.append({"id": h["id"], "group": "western" if group == "western" else "vedic", "kind": h["kind"],
                         "tone": e.get("tone") or "neutral", "title": tx.get("title") or "",
                         "summary": tx.get("summary") or "", "text": tx.get("text") or "",
                         "advice": tx.get("advice") or "", "when": _when(h, data, lang),
-                        "note": TX[lang]["soft"] if h.get("softened") else ""})
+                        "note": TX[base(lang)]["soft"] if h.get("softened") else ""})
     return out
 
 
@@ -260,8 +260,7 @@ def _item_html(it: dict) -> str:
 
 
 def message(data: dict, lang: str, member: bool) -> str:
-    lang = L(lang)
-    x = TX[lang]
+    x = TX[base(lang)]
     its = items(data, lang)
     head = x["title"].format(range=_range(data, lang))
     name = f"«{escape_t(data.get('name') or '')}»"
@@ -277,13 +276,13 @@ def message(data: dict, lang: str, member: bool) -> str:
         parts.append(x["vedic"] + "\n\n" + "\n\n".join(_item_html(i) for i in ved))
     if not data.get("time_known"):
         parts.append(x["no_time"])
-    disc = (interp.timing.meta.get("disclaimer") or {}).get(lang)
+    disc = pick(interp.timing.meta.get("disclaimer") or {}, lang)
     parts.append(f"<i>{escape_t(disc)}</i>" if disc else "")
     return "\n\n".join(p for p in parts if p)
 
 
 def keyboard(lang: str, member: bool) -> InlineKeyboardMarkup:
-    x = TX[L(lang)]
+    x = TX[base(lang)]
     url = f"{settings.public_url}/#" + ("mytransits" if member else "premium")
     rows = [[InlineKeyboardButton(text=x["more"] if member else x["premium_btn"], web_app=WebAppInfo(url=url))]]
     return InlineKeyboardMarkup(inline_keyboard=rows)
@@ -414,7 +413,7 @@ async def me(lang: str | None = None, user: dict = Depends(current_user)):
         out["teaser"] = {k: top[k] for k in ("title", "summary", "tone")} if top else None
         return out
     out["items"] = its
-    out["disclaimer"] = (interp.timing.meta.get("disclaimer") or {}).get(lang)
+    out["disclaimer"] = pick(interp.timing.meta.get("disclaimer") or {}, lang)
     return out
 
 

@@ -21,6 +21,7 @@ from .auth import tg_user
 from .bot.handlers import save_feedback
 from .bot.texts import add_channel_link, add_group_link, t
 from .config import settings
+from .langs import LANGS
 
 router = APIRouter(prefix="/api")
 HHMM = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
@@ -35,7 +36,7 @@ async def current_user(auth: dict = Depends(tg_user)) -> dict:
 
 
 def _lang(req_lang: str | None, user: dict) -> str:
-    return req_lang if req_lang in ("ar", "en") else user["lang"]
+    return req_lang if req_lang in LANGS else user["lang"]
 
 
 # ───────────── session & meta ─────────────
@@ -121,7 +122,7 @@ def meta() -> dict:
 @router.post("/lang")
 async def set_lang(body: dict, user: dict = Depends(current_user)):
     lang = body.get("lang")
-    if lang not in ("ar", "en"):
+    if lang not in LANGS:
         raise HTTPException(400, "lang")
     await db.pool().execute("UPDATE users SET lang=$2 WHERE id=$1", user["id"], lang)
     return {"ok": True}

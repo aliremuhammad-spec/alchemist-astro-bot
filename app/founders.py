@@ -179,7 +179,7 @@ async def remind_expiring(bot: Bot) -> int:
             continue
         days = max(1, round((r["ends_at"] - now()).total_seconds() / 86400))
         founder = r["source"] == "founder"
-        if r["lang"] == "en":
+        if r["lang"] != "ar":
             txt = (f"⏳ Your {'founding-member ' if founder else ''}Premium ends in <b>{days} day{'s' if days > 1 else ''}</b> "
                    f"({ref}).\nKeep your divisional charts, ad-free detailed compatibility and monthly PDF reports: "
                    f"extend for <b>{price} ⭐ a month</b>, or invite friends: every active friend adds 3 free days.")

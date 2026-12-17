@@ -34,7 +34,8 @@ async def close() -> None:
 
 async def upsert_user(uid: int, first_name: str | None, username: str | None, lang: str | None,
                       start_param: str | None = None) -> asyncpg.Record:
-    lang = "ar" if (lang or "ar").startswith("ar") else ("en" if lang else "ar")
+    from .langs import from_telegram
+    lang = from_telegram(lang)
     return await pool().fetchrow(
         """INSERT INTO users (id, first_name, username, lang, start_param)
            VALUES ($1,$2,$3,$4,$5)

@@ -8,11 +8,13 @@
      Each language lives in web/i18n/<lang>.json and only the reader's language is downloaded.
      Bump I18N_V whenever a language file changes. BOOT holds the few lines needed before a file arrives. */
   const I18N_V = 5;
-  const LANGS = ["ar", "en"];
+  const LANGS = ["ar", "en", "ru", "kk"];
   const I18N = {};
   const BOOT = {
     ar: { err: "صار خطأ: ", e_net: "ما في اتصال بالإنترنت. تأكد من الشبكة وجرّب مرة تانية.", e_timeout: "السيرفر عم ياخد وقت أطول من العادة. جرّب مرة تانية.", e_server: "صار خلل عنا، مو منك. جرّب بعد شوي.", e_busy: "طلبات كتير ورا بعض. استنى دقيقة وجرّب.", e_auth: "انتهت الجلسة. سكّر التطبيق وافتحه من جديد.", e_generic: "ما زبط الطلب. جرّب مرة تانية.", e_title: "ما قدرنا نجيب هالصفحة", retry: "جرّب مرة تانية", waking: "عم نصحّي السيرفر، لحظات…", slow: "لسا شغالين عليها، لحظة…", open_in_tg: "افتح التطبيق من داخل تلغرام عبر البوت." },
     en: { err: "Error: ", e_net: "No internet connection. Check your network and try again.", e_timeout: "The server is taking longer than usual. Try again.", e_server: "Something went wrong on our side, not yours. Try again shortly.", e_busy: "Too many requests in a row. Wait a minute and try again.", e_auth: "Your session expired. Close the app and open it again.", e_generic: "That didn't work. Try again.", e_title: "We couldn't load this page", retry: "Try again", waking: "Waking the server, one moment…", slow: "Still working on it, one moment…", open_in_tg: "Open the app from inside Telegram via the bot." },
+    ru: {"err": "Ошибка: ", "e_net": "Нет подключения к интернету. Проверь сеть и попробуй ещё раз.", "e_timeout": "Сервер отвечает дольше обычного. Попробуй ещё раз.", "e_server": "Что-то пошло не так на нашей стороне, а не на твоей. Попробуй чуть позже.", "e_busy": "Слишком много запросов подряд. Подожди минуту и попробуй снова.", "e_auth": "Сессия истекла. Закрой приложение и открой его снова.", "e_generic": "Не получилось. Попробуй ещё раз.", "e_title": "Не удалось загрузить эту страницу", "retry": "Попробовать снова", "waking": "Будим сервер, секунду…", "slow": "Всё ещё работаем, секунду…", "open_in_tg": "Открой приложение внутри Telegram через бота."},
+    kk: {"err": "Қате: ", "e_net": "Интернет байланысы жоқ. Желіні тексеріп, қайталап көріңіз.", "e_timeout": "Сервер әдеттегіден ұзағырақ жауап беріп жатыр. Қайталап көріңіз.", "e_server": "Ақау Сіздің емес, біздің тарапта шықты. Сәлден соң қайталап көріңіз.", "e_busy": "Қатарынан тым көп сұраныс. Бір минут күтіп, қайталап көріңіз.", "e_auth": "Сессияңыздың мерзімі өтті. Қолданбаны жауып, қайта ашыңыз.", "e_generic": "Болмады. Қайталап көріңіз.", "e_title": "Бұл бетті жүктей алмадық", "retry": "Қайталау", "waking": "Сервер оянып жатыр, сәл күтіңіз…", "slow": "Әлі өңделуде, сәл күтіңіз…", "open_in_tg": "Қолданбаны Telegram ішінде бот арқылы ашыңыз."},
   };
   async function loadLang(l) {
     if (!LANGS.includes(l)) l = "en";
@@ -1249,11 +1251,12 @@
       <h3>${T("source")}</h3>
       <div class="follow"><a href="#" data-link="${esc(m.source)}">${code}<span>GitHub<small>${T("source_sub")}</small></span></a></div>
       <h3>${T("priv_h")}</h3>
-      <div class="follow"><a href="#" data-link="${location.origin}/privacy${S.lang === "en" ? "#en" : ""}"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.7-7 9-4-1.3-7-4.5-7-9V6z"/></svg><span>${T("priv_link")}<small>${T("priv_sub")}</small></span></a></div>
+      <div class="follow"><a href="#" data-link="${location.origin}/privacy${S.lang === "ar" ? "" : "#" + S.lang}"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.7-7 9-4-1.3-7-4.5-7-9V6z"/></svg><span>${T("priv_link")}<small>${T("priv_sub")}</small></span></a></div>
       <div class="follow"><a href="#" id="res-btn"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg><span>${T("res_h")}<small>${S.session.user.country ? esc(countryName(S.session.user.country)) : T("res_none")}</small></span></a></div>
       ${S.session.is_admin ? "" : `<button class="btn ghost block danger-text" id="del-me">${T("del_btn")}</button>`}
       <h3>${T("ui_lang")}</h3>
-      <div class="seg" id="lang"><button data-v="ar" aria-pressed="${S.lang === "ar"}">العربية</button><button data-v="en" aria-pressed="${S.lang === "en"}">English</button></div>`;
+      <div class="seg four" id="lang">${[["ar", "العربية"], ["en", "English"], ["ru", "Русский"], ["kk", "Қазақша"]].map(([v, n]) =>
+        `<button data-v="${v}" lang="${v}" aria-pressed="${S.lang === v}">${n}</button>`).join("")}</div>`;
     $("#view").querySelectorAll("[data-link]").forEach((a) => a.onclick = (e) => { e.preventDefault(); openLink(a.dataset.link); });
     $("#guide-btn").onclick = async (e) => {
       e.preventDefault(); const a = $("#guide-btn"); if (a.dataset.busy) return;
@@ -1820,7 +1823,7 @@
     if (qs.get("theme") === "light") S.theme = "light";
     document.documentElement.classList.toggle("light", S.theme === "light");
     const code = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.language_code) || navigator.language || "ar";
-    S.lang = code.startsWith("ar") ? "ar" : "en";
+    S.lang = ["ar", "ru", "kk"].find((l) => code.toLowerCase().startsWith(l)) || "en";
     try { S.lang = await loadLang(S.lang); } catch (e) { document.documentElement.dir = S.lang === "ar" ? "rtl" : "ltr"; return renderErr($("#view"), e, () => { $("#view").innerHTML = skeleton(5); boot(); }); }
     applyLang();
     document.querySelectorAll(".tabs button").forEach((b) => b.onclick = () => { haptic(); setTab(b.dataset.tab, "root"); });

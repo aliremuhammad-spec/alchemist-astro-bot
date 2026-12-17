@@ -28,6 +28,7 @@ from aiogram.types import (ChosenInlineResult, InlineKeyboardButton, InlineKeybo
 from .. import db
 from ..astro.names import SIGN_GLYPH, SIGN_KEYS, SIGNS
 from ..config import settings
+from ..langs import base, pick
 
 log = logging.getLogger("inline")
 router = Router(name="inline")
@@ -367,7 +368,7 @@ def _esc(s: str) -> str:
 
 
 def tx(lang: str, key: str, **kw) -> str:
-    s = TX.get(lang, TX["ar"])[key]
+    s = TX[base(lang)][key]
     return s.format(**kw) if kw else s
 
 
@@ -455,7 +456,7 @@ def distinct_sentence(data: dict, key: str, lang: str, tz: str) -> str:
 def daily_result(data: dict, day: date, key: str, lang: str, tz: str, personal: bool = False) -> InlineQueryResultArticle:
     from .. import forecasts
     i = SIGN_KEYS.index(key)
-    name = SIGNS[lang][i]
+    name = SIGNS[base(lang)][i]
     body = _relabel(forecasts.daily_sign_html(data, key, lang, tz), tz, lang)
     head = tx(lang, "daily_head", g=SIGN_GLYPH[i], s=name, d=day.strftime("%d/%m"))
     text = fit(f"{head}\n\n{body}", lang, "daily")
@@ -472,17 +473,17 @@ def pair_result(a: str, b: str, day: date, lang: str) -> InlineQueryResultArticl
     from .. import interp
     ref = interp.natal.reference.get("signs") or {}
     ia, ib = SIGN_KEYS.index(a), SIGN_KEYS.index(b)
-    na, nb = SIGNS[lang][ia], SIGNS[lang][ib]
+    na, nb = SIGNS[base(lang)][ia], SIGNS[base(lang)][ib]
     ra, rb = ref.get(a) or {}, ref.get(b) or {}
     if not (ra and rb):
         return None
     lines = [f"💞 <b>{_esc(na)} و{_esc(nb)}</b>" if lang == "ar" else f"💞 <b>{_esc(na)} &amp; {_esc(nb)}</b>",
-             _esc(tx(lang, "elem", a=na, b=nb, ea=ra["element"][lang], ma=ra["modality"][lang],
-                            eb=rb["element"][lang], mb=rb["modality"][lang]))]
+             _esc(tx(lang, "elem", a=na, b=nb, ea=ra["element"][base(lang)], ma=ra["modality"][base(lang)],
+                            eb=rb["element"][base(lang)], mb=rb["modality"][base(lang)]))]
     e = interp.compat.get("western", "sign_pair", "sun_sun", a, b) or interp.compat.get("western", "sign_pair", "sun_sun", b, a)
-    desc = f"{ra['element'][lang]} + {rb['element'][lang]}"
+    desc = f"{ra['element'][base(lang)]} + {rb['element'][base(lang)]}"
     if e:
-        d = e.get(lang) or e.get("ar") or {}
+        d = pick(e, lang) or {}
         paras = [p for p in (d.get("text") or "").split("\n\n") if "{X}" not in p and "{Y}" not in p][:2]
         lines += [_esc(p) for p in paras]
         if d.get("advice"):
@@ -502,7 +503,7 @@ def none_daily(lang: str) -> InlineQueryResultArticle:
 
 def _count(n: int, what: str, lang: str) -> str:
     """Arabic number agreement: وقت مميز / وقتين مميزين / 3 أوقات مميزة …"""
-    if lang == "en":
+    if lang != "ar":
         return {"top": f"{n} standout window{'s' if n != 1 else ''}",
                 "avoid": f"{n} stretch{'es' if n != 1 else ''}"}[what]
     if what == "top":
@@ -551,11 +552,11 @@ def lookup_place(p: Place) -> dict | None:
 def place_title(p: Place, lang: str) -> str:
     from .. import interp
     ref = interp.natal.reference
-    pl = lambda k: (ref.get("western_planets", {}).get(k) or {}).get(lang, k)       # noqa: E731
-    sg = lambda k: (ref.get("signs", {}).get(k) or {}).get(lang, k)                 # noqa: E731
+    pl = lambda k: (ref.get("western_planets", {}).get(k) or {}).get(base(lang), k)       # noqa: E731
+    sg = lambda k: (ref.get("signs", {}).get(k) or {}).get(base(lang), k)                 # noqa: E731
     if p.category == "aspect":
         a, b, typ = p.keys
-        return f"{pl(a)} {(ref.get('western_aspect_types', {}).get(typ) or {}).get(lang, typ)} {pl(b)}"
+        return f"{pl(a)} {(ref.get('western_aspect_types', {}).get(typ) or {}).get(base(lang), typ)} {pl(b)}"
     if p.category == "planet_in_sign":
         return f"{pl(p.keys[0])} {'في' if lang == 'ar' else 'in'} {sg(p.keys[1])}"
     if p.category == "planet_in_house":
@@ -572,15 +573,15 @@ def place_result(p: Place, lang: str) -> tuple[InlineQueryResultArticle, dict | 
         t = place_title(p, lang)
         return article(rid, f"{t} · {tx(lang, 'missing_t')}", tx(lang, "missing_d"),
                        f"🔭 {_esc(t)}\n\n{tx(lang, 'missing_t')}", kb(lang, "place")), None
-    d = e.get(lang) or e.get("ar") or {}
+    d = pick(e, lang) or {}
     extra = e.get("extra") or {}
     title = d.get("title") or place_title(p, lang)
     if p.category == "aspect" and extra.get("possible") is False:
         from .. import interp
         ref = interp.natal.reference
         a, b, _ = p.keys
-        pa = (ref.get("western_planets", {}).get(a) or {}).get(lang, a)
-        pb = (ref.get("western_planets", {}).get(b) or {}).get(lang, b)
+        pa = (ref.get("western_planets", {}).get(a) or {}).get(base(lang), a)
+        pb = (ref.get("western_planets", {}).get(b) or {}).get(base(lang), b)
         why = tx(lang, "impossible_why", a=pa, b=pb, x=f"{extra.get('angle', '')}°")
         text = f"🚫 <b>{_esc(title)}</b>\n\n{_esc(tx(lang, 'impossible'))}. {_esc(why)}"
         return article(rid, f"🚫 {title}", tx(lang, "impossible"), text, kb(lang, "place")), {"title": title,

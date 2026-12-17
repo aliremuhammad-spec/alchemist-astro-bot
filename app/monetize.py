@@ -481,7 +481,7 @@ def _place(p: dict, lang: str, country_name: str | None) -> tuple[str, str]:
     city = ((row.get("ar") if lang == "ar" else None) or row["name"]) if row else p["city"]
     cn = (country_name or "").strip()
     if not cn or len(cn) > 60 or any(ch in cn for ch in "<>{}"):
-        cn = next((x["name"] for x in geo.countries() if x["iso"] == p["country"]), p["country"]) if lang == "en" else p["country"]
+        cn = next((x["name"] for x in geo.countries() if x["iso"] == p["country"]), p["country"]) if lang != "ar" else p["country"]
     return city, cn
 
 

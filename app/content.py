@@ -109,7 +109,7 @@ def _unchanged(url: str, text: str) -> bool:
 
 
 def _t(kind: str, lang: str) -> str:
-    return f"content_{kind}" + ("_en" if lang == "en" else "")
+    return f"content_{kind}" + ("" if lang == "ar" else "_en")
 
 
 # (kind, lang, settings key) for every forecast file the bot follows
@@ -179,6 +179,7 @@ async def fetch_weekly(url: str, only_if_changed: bool = False, lang: str = "ar"
 
 
 async def weekly_current(lang: str = "ar") -> dict | None:
+    lang = "ar" if lang == "ar" else "en"      # ru/kk read the English files
     rows = await db.pool().fetch(f"SELECT data FROM {_t('weekly', lang)} ORDER BY week_start DESC LIMIT 2")
     for r in rows:
         d = json.loads(r["data"]) if isinstance(r["data"], str) else r["data"]
@@ -188,6 +189,7 @@ async def weekly_current(lang: str = "ar") -> dict | None:
 
 
 async def daily_for(d: date, lang: str = "ar") -> dict | None:
+    lang = "ar" if lang == "ar" else "en"      # ru/kk read the English files
     row = await db.pool().fetchval(f"SELECT data FROM {_t('daily', lang)} WHERE day=$1", d)
     return json.loads(row) if isinstance(row, str) else row
 
@@ -219,6 +221,7 @@ def this_month() -> str:
 
 async def monthly_current(lang: str = "ar") -> dict | None:
     """This month's forecast if it is in; else the latest one (a new month's file may land a day early)."""
+    lang = "ar" if lang == "ar" else "en"      # ru/kk read the English files
     hit = _monthly_cache.get(lang)
     if hit and hit.get("_for") == this_month():
         return hit

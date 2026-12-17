@@ -62,7 +62,7 @@ async def save(items) -> list[dict]:
 
 
 def localized(items: list[dict], lang: str) -> list[dict]:
-    en = lang == "en"
+    en = lang != "ar"
     return [{"id": i["id"], "region": i["region"], "url": i["url"], "official": i["official"],
              "name": i["name_en" if en else "name_ar"] or i["name_ar"],
              "note": i["note_en" if en else "note_ar"] or i["note_ar"]} for i in items]

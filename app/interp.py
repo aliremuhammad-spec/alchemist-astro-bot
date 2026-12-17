@@ -57,6 +57,7 @@ def _flatten_tree(data: dict) -> list[dict]:
             ks = (keys + [None, None, None])[:3]
             out.append({"id": node["id"], "system": system, "category": category, "k1": ks[0], "k2": ks[1],
                         "k3": ks[2], "tone": node.get("tone"), "ar": node.get("ar") or {}, "en": node.get("en") or {},
+                        **{l: node[l] for l in ("ru", "kk") if isinstance(node.get(l), dict)},
                         "extra": node.get("extra") or {}})
             return
         if isinstance(node, dict):
@@ -108,13 +109,24 @@ def parse_upload(raw: bytes, filename: str = "") -> dict:
     raise ValueError("unsupported file: upload astro_db.sqlite or its .json.gz export")
 
 
+FIELDS = ("title", "summary", "text", "advice")
+EXTRA_LANGS = ("ru", "kk")      # optional columns/keys: ru_title … kk_advice, or "ru": {...} in a tree
+
+
 def _row_to_data(e: dict) -> dict:
     if "ar" in e and isinstance(e["ar"], dict):
-        ar, en = e["ar"], e["en"]
+        out = {"ar": e["ar"], "en": e["en"]}
+        for l in EXTRA_LANGS:
+            if isinstance(e.get(l), dict) and any(e[l].values()):
+                out[l] = e[l]
     else:
-        ar = {k: e.get(f"ar_{k}") for k in ("title", "summary", "text", "advice")}
-        en = {k: e.get(f"en_{k}") for k in ("title", "summary", "text", "advice")}
-    return {"ar": ar, "en": en, "extra": e.get("extra") or {}}
+        out = {l: {k: e.get(f"{l}_{k}") for k in FIELDS} for l in ("ar", "en")}
+        for l in EXTRA_LANGS:
+            x = {k: e.get(f"{l}_{k}") for k in FIELDS}
+            if any(x.values()):
+                out[l] = x
+    out["extra"] = e.get("extra") or {}
+    return out
 
 
 class Store:

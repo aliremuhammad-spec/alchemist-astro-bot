@@ -5,6 +5,7 @@ from html import escape
 
 from .names import (ASPECTS, DASHA_NAMES, ELEMENTS, MOON_PHASES, PLANETS, QUALITIES, SIGN_GLYPH,
                     VEDIC_NAMES, sign_name)
+from ..langs import base, pick
 
 L = {
     "ar": {
@@ -56,7 +57,7 @@ def header(chart: dict, lang: str) -> str:
 
 
 def western_text(chart: dict, lang: str) -> str:
-    t = L[lang]
+    t = L[base(lang)]
     w = chart["western"]
     out = [header(chart, lang), "", t["west"], ""]
     if not chart["meta"]["time_known"]:
@@ -83,8 +84,8 @@ def western_text(chart: dict, lang: str) -> str:
         out.append(f"{n1} {g} {n2} — {ar if lang == 'ar' else en} (\u200e{a['orb']:.1f}\u200e°\u200e، {mv})"
                    if lang == "ar" else f"{n1} {g} {n2} — {en} ({a['orb']:.1f}°, {mv})")
     out.append("")
-    el = " · ".join(f"{ELEMENTS[lang][k]} {v}%" for k, v in w["elements"].items())
-    ql = " · ".join(f"{QUALITIES[lang][k]} {v}%" for k, v in w["qualities"].items())
+    el = " · ".join(f"{ELEMENTS[base(lang)][k]} {v}%" for k, v in w["elements"].items())
+    ql = " · ".join(f"{QUALITIES[base(lang)][k]} {v}%" for k, v in w["qualities"].items())
     mp = w["moon_phase"]
     out += [f"🔥 {t['elements']}: {el}", f"⚖️ {t['qualities']}: {ql}",
             f"{mp['emoji']} {t['moon_phase']}: {MOON_PHASES.get(mp['name'], mp['name']) if lang == 'ar' else mp['name']}"]
@@ -95,7 +96,7 @@ def western_text(chart: dict, lang: str) -> str:
 
 
 def vedic_text(chart: dict, lang: str) -> str:
-    t = L[lang]
+    t = L[base(lang)]
     v = chart["vedic"]
     out = [t["vedic"], ""]
     if v["lagna"]:
@@ -128,7 +129,7 @@ def vedic_text(chart: dict, lang: str) -> str:
 def _nak(nk: dict, lang: str) -> str:
     name = nk["name_ar"] if lang == "ar" else nk["name"]
     lord = _dn(nk["lord"], lang)
-    return f"{name} ({L[lang]['pada']} {nk['pada']}) · {lord}"
+    return f"{name} ({L[base(lang)]['pada']} {nk['pada']}) · {lord}"
 
 
 def _dn(lord: str, lang: str) -> str:
