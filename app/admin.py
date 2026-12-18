@@ -10,7 +10,7 @@ from aiogram.exceptions import TelegramForbiddenError, TelegramRetryAfter
 from fastapi import APIRouter, Depends, File, HTTPException, Request, UploadFile
 from pydantic import BaseModel, Field
 
-from . import content, db, interp, scheduler
+from . import content, db, donate, interp, scheduler
 from .api import current_user
 from .config import settings
 
@@ -59,6 +59,7 @@ async def overview(_: dict = Depends(admin_user)):
         "reports": await q("SELECT count(*) FROM report_log WHERE kind='natal'"),
         "syn_reports": await q("SELECT count(*) FROM report_log WHERE kind='synastry'"),
     }
+    out["donations"] = await donate.totals()
     out["ads"] = [dict(r) for r in await p.fetch(
         """SELECT provider, status, count(*) n FROM ad_events
            WHERE created_at > now() - interval '30 days' AND status <> 'requested'
@@ -254,6 +255,7 @@ async def content_status(_: dict = Depends(admin_user)):
             "SELECT day FROM content_daily_en ORDER BY day DESC LIMIT 7")],
         "premium_stars": int(await db.kv_get("premium_stars", str(settings.premium_stars))),
         "syn_report_stars": int(await db.kv_get("syn_report_stars", "50")),
+        "gift_url": await donate.gift_url(),
         "days": [{"day": r["day"].isoformat(), "fetched_at": r["fetched_at"].isoformat()} for r in days],
         "weeks": [{"week_start": r["week_start"].isoformat(), "fetched_at": r["fetched_at"].isoformat()} for r in weeks],
         "has_today": any(r["day"] == today for r in days),
@@ -267,6 +269,7 @@ class SettingsIn(BaseModel):
     weekly_url_en: str | None = None
     premium_stars: int | None = Field(None, ge=1, le=10000)
     syn_report_stars: int | None = Field(None, ge=1, le=10000)
+    gift_url: str | None = None
 
 
 @router.post("/settings")
@@ -286,7 +289,14 @@ async def save_settings(body: SettingsIn, _: dict = Depends(admin_user)):
         await db.kv_set("premium_stars", str(body.premium_stars))
     if body.syn_report_stars is not None:
         await db.kv_set("syn_report_stars", str(body.syn_report_stars))
-    return {"ok": True}
+    out = {"ok": True}
+    if body.gift_url is not None:
+        try:
+            out["gift_url"] = donate.clean_gift_url(body.gift_url)
+        except ValueError:
+            raise HTTPException(400, "gift_url")
+        await db.kv_set("gift_url", out["gift_url"])
+    return out
 
 
 @router.post("/fetch")

@@ -312,6 +312,38 @@ def test_refund_policy_window():
     assert not refund_policy(pay("plan:m6:1", days=21, minutes=1))[0]
     assert not refund_policy(pay("premium:1", hours=1))[0]
     assert not refund_policy(pay("natrep:1", hours=1))[0]
+    assert refund_policy(pay("donate:1", days=20))[0]           # a mistaken donation can come back
+    assert not refund_policy(pay("donate:1", days=22))[0]
+
+
+def test_donate_rules():
+    import json
+    from pathlib import Path
+
+    from app import donate
+    from app.bot.texts import t
+    assert donate.valid_amount(1) and donate.valid_amount(10000)
+    assert not any(donate.valid_amount(v) for v in (0, 10001, True, 5.0, "50", None))
+    assert donate.clean_gift_url("") == ""
+    assert donate.clean_gift_url("@alchemist_astro") == "https://t.me/alchemist_astro"
+    assert donate.clean_gift_url("t.me/alchemist_astro/") == "https://t.me/alchemist_astro"
+    for bad in ("https://evil.com/x", "javascript:alert(1)", "https://t.me/ab", "https://t.me/a b"):
+        try:
+            donate.clean_gift_url(bad)
+            raise AssertionError(bad)
+        except ValueError:
+            pass
+    keys = ("don_btn", "don_intro", "don_gift_note", "don_gift", "don_title", "don_desc",
+            "don_pay", "don_pay_btn", "don_thanks", "what_donate")
+    for lang in ("ar", "en", "ru", "kk"):
+        for k in keys:
+            assert t(lang, k, n=50), (lang, k)
+        assert "/donate" in t(lang, "help")
+    web = Path(__file__).resolve().parents[1] / "web" / "i18n"
+    ar = json.loads((web / "ar.json").read_text())
+    for lang in ("en", "ru", "kk"):
+        other = json.loads((web / f"{lang}.json").read_text())
+        assert not [k for k in ar if k.startswith(("don_", "gift_", "k_don")) and k not in other], lang
 
 
 def _monthly_md(lang="ar"):

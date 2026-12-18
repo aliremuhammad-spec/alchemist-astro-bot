@@ -110,12 +110,22 @@ T = {
         "del_admin": "حسابات الإدارة ما بتنمسح من هون.",
         "privacy": "🔐 <b>سياسة الخصوصية</b>\nشو منجمع وليش وكيف تمسحه:\n{url}\n\nلمسح كل بياناتك: /deletemydata",
         "pay_thanks": "✅ وصلت رسالتك للإدارة، رح نرد عليك قريباً.",
+        "don_btn": "💚 ادعم البوت",
+        "don_intro": "💚 <b>ادعم بوت الخيميائي</b>\nمعظم البوت مجاني، ودعمك بيساعدنا نغطي الاستضافة ونضيف ميزات جديدة. اختار عدد النجوم:\n\nالتبرع ما بيفتح ميزات إضافية، هو شكر منك إلنا 🙏",
+        "don_gift_note": "🎁 تلغرام ما بيسمح ترسل هدية لبوت، فالهدية بتوصل لحساب الخيميائي.",
+        "don_gift": "🎁 أرسل هدية",
+        "don_title": "دعم بوت الخيميائي",
+        "don_desc": "تبرع بالنجوم لدعم البوت، وما بيفتح ميزات إضافية. إذا تبرعت بالغلط، اطلب الاسترداد خلال 21 يوم عبر /paysupport.",
+        "don_pay": "اضغط الزر لتدعم البوت بـ {n} نجمة ⭐",
+        "don_pay_btn": "💚 ادعم بـ {n} نجمة",
+        "don_thanks": "💚 <b>شكراً من القلب!</b> وصل دعمك ({n} نجمة)، وهاد بيساعدنا نكمّل ونطوّر البوت.",
+        "what_donate": "تبرع",
         "help": (
             "✍️ اكتب @{bot} بأي محادثة: برجك، أو «القمر في الأسد»، أو «الاختيارات الأسبوعية»\n"
             "🌙 /month توقعات الشهر لبرجك\n"
             "🔭 /app فتح التطبيق · 📘 /guide دليل الاستخدام\n🎁 /invite ادعُ أصحابك واربح أيام مميز\n📢 /channel الأبراج لقناتك أو مجموعتك\n💡 /suggest اقتراح للتطوير\n"
             "🧾 /paysupport دعم الدفعات والاسترداد\n🔐 /privacy سياسة الخصوصية · /deletemydata مسح بياناتي\n"
-            "ℹ️ /about عن البوت والكود المصدري"
+            "💚 /donate ادعم البوت\nℹ️ /about عن البوت والكود المصدري"
         ),
         "about": (
             "✨ <b>بوت الخيميائي للفلك</b> · من تطوير الخيميائي.\n\n"
@@ -234,7 +244,17 @@ T = {
         "del_admin": "Admin accounts can't be erased from here.",
         "privacy": "🔐 <b>Privacy policy</b>\nWhat we collect, why, and how to delete it:\n{url}\n\nTo delete all your data: /deletemydata",
         "pay_thanks": "✅ Your message reached the team; we'll reply soon.",
-        "help": "✍️ Type @{bot} in any chat: your sign, “Moon in Leo”, or “weekly picks”\n🌙 /month this month's forecast\n🔭 /app open the app · 📘 /guide user guide\n🎁 /invite invite friends, earn Premium days\n📢 /channel horoscopes for your channel\n💡 /suggest suggest an improvement\n🧾 /paysupport payment support & refunds\n🔐 /privacy privacy policy · /deletemydata delete my data\nℹ️ /about about & source code",
+        "don_btn": "💚 Support the bot",
+        "don_intro": "💚 <b>Support The Alchemist bot</b>\nMost of the bot is free, and your support helps cover hosting and new features. Pick an amount of Stars:\n\nA donation unlocks no extra features; it's a thank-you from you to us 🙏",
+        "don_gift_note": "🎁 Telegram doesn't allow gifts to bots, so a gift goes to The Alchemist's account.",
+        "don_gift": "🎁 Send a gift",
+        "don_title": "Support The Alchemist",
+        "don_desc": "A Stars donation to support the bot; it unlocks no extra features. Donated by mistake? Ask for a refund within 21 days via /paysupport.",
+        "don_pay": "Tap the button to support the bot with {n} Stars ⭐",
+        "don_pay_btn": "💚 Support with {n} Stars",
+        "don_thanks": "💚 <b>Thank you so much!</b> Your support ({n} Stars) arrived and helps us keep the bot going and growing.",
+        "what_donate": "Donation",
+        "help": "✍️ Type @{bot} in any chat: your sign, “Moon in Leo”, or “weekly picks”\n🌙 /month this month's forecast\n🔭 /app open the app · 📘 /guide user guide\n🎁 /invite invite friends, earn Premium days\n📢 /channel horoscopes for your channel\n💡 /suggest suggest an improvement\n🧾 /paysupport payment support & refunds\n🔐 /privacy privacy policy · /deletemydata delete my data\n💚 /donate support the bot\nℹ️ /about about & source code",
         "about": (
             "✨ <b>The Alchemist Astro</b> · developed by The Alchemist.\n\n"
             "Calculations use the Swiss Ephemeris via kerykeion. Open source under AGPL-3.0:\n{source}\n\n"

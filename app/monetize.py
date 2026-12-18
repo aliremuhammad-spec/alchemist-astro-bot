@@ -44,7 +44,7 @@ def refund_policy(payment) -> tuple[bool, str]:
     payload = payment["payload"] or ""
     delta = datetime.now(timezone.utc) - payment["created_at"]
     age = delta.days
-    if payload.startswith("plan:"):
+    if payload.startswith(("plan:", "donate:")):        # a donation sent by mistake: same window as a plan
         if delta.total_seconds() < REFUND_DAYS * 86400:     # strictly inside the hold, never after Stars unlock
             return True, f"ضمن مهلة الاسترداد ({age} من {REFUND_DAYS} يوم)"
         return False, f"انتهت مهلة الاسترداد (صرلها {age} يوم). استرد بس إذا في عطل حقيقي"

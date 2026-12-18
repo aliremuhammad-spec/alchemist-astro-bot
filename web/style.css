@@ -12,6 +12,8 @@
   --fog: #9ba3c2;
   --danger: #e07a6a;
   --danger-solid: #a8402f;   /* fill behind white text: 6:1 */
+  --rose: #ec93a6;           /* support the bot: the one warm colour, never used for state */
+  --rose-ink: #131930;
   --r-s: 10px;
   --r-l: 18px;
   --font: "IBM Plex Sans Arabic", system-ui, sans-serif;
@@ -30,6 +32,7 @@ html.light {
   --verdigris: #1a6f58; --verd-soft: rgba(26, 111, 88, .1);
   --parchment: #1d2238; --fog: #5d6478;
   --danger: #b3412f; --danger-solid: #b3412f;
+  --rose: #a8344f; --rose-ink: #fff;
   color-scheme: light;
 }
 * { box-sizing: border-box; }
@@ -509,3 +512,20 @@ details.fold[open] > summary { margin-bottom: 4px; }
 /* today: the reading first, the sky summary folded under it */
 .sky-ov { margin: 10px 0 4px; }
 .sky-ov summary { cursor: pointer; color: var(--brass); }
+
+/* Support the bot */
+.donate-card { display: flex; align-items: center; gap: 12px; width: 100%; margin: 14px 0 4px; padding: 14px 16px; text-align: start;
+  font: inherit; color: inherit; cursor: pointer; border-radius: var(--r-l);
+  border: 1px solid color-mix(in srgb, var(--rose) 60%, transparent);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--rose) 22%, var(--ink-2)), var(--ink-2) 70%); }
+.donate-card svg { width: 30px; height: 30px; flex: none; fill: var(--rose); stroke: none; }
+.donate-card b { display: block; color: var(--parchment); }
+.donate-card small { display: block; color: var(--fog); font-size: 12.5px; }
+.donate-card:active { transform: scale(.99); }
+.donate-card:focus-visible { outline: 2px solid var(--rose); outline-offset: 2px; }
+.btn.donate, html.light .btn.donate { background: var(--rose); color: var(--rose-ink); border: none; font-weight: 600; }
+.btn.donate:disabled { opacity: .55; }
+.don-amounts { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.don-amounts .chip { min-height: 40px; min-width: 72px; cursor: pointer; }
+.don-amounts .chip[aria-pressed="true"] { border-color: var(--rose); background: color-mix(in srgb, var(--rose) 18%, transparent); color: var(--parchment); }
+.sheet input#don-n { width: 100%; margin: 6px 0 2px; }

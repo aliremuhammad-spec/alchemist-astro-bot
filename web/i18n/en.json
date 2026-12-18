@@ -533,5 +533,19 @@
   "u_seen": "last active",
   "u_first100": "Showing the first 100. Use search to find someone specific.",
   "k_res": "Country of residence",
-  "k_res_note": "Chosen by users themselves: {a} answered, {s} chose “No, thanks”."
+  "k_res_note": "Chosen by users themselves: {a} answered, {s} chose “No, thanks”.",
+  "don_btn": "Support the bot",
+  "don_btn_sub": "Donate Stars to keep it growing",
+  "don_h": "Support The Alchemist",
+  "don_sub": "Your support covers hosting and helps us build new features.",
+  "don_custom": "Another amount of Stars",
+  "don_go": "Support with {n} Stars",
+  "don_thanks": "Thank you so much! Your support arrived 💚",
+  "don_gift": "🎁 Send a gift",
+  "don_gift_note": "Telegram doesn't allow gifts to bots, so a gift goes to The Alchemist's account.",
+  "don_note": "A donation unlocks no extra features. Donated by mistake? Ask for a refund within 21 days via /paysupport.",
+  "k_don": "support Stars ({n} donations)",
+  "gift_h": "Gift link",
+  "gift_sub": "A Telegram account or channel that receives gifts from the support button. Leave empty to hide the gift button.",
+  "gift_bad": "The link must be t.me/name or @name"
 }

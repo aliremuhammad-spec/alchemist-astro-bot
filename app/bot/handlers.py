@@ -50,7 +50,31 @@ def main_keyboard(lang: str) -> InlineKeyboardMarkup:
     rows.append([InlineKeyboardButton(text=t(lang, "add_channel"), url=add_channel_link()),
                  InlineKeyboardButton(text=t(lang, "add_group"), url=add_group_link())])
     rows.append([InlineKeyboardButton(text=t(lang, "suggest_btn"), callback_data="suggest")])
+    rows.append([donate_button(lang)])
     return InlineKeyboardMarkup(inline_keyboard=rows)
+
+
+def donate_button(lang: str) -> InlineKeyboardButton:
+    """The one coloured button in the menu (Telegram's green "success" style)."""
+    return InlineKeyboardButton(text=t(lang, "don_btn"), callback_data="donate", style="success")
+
+
+async def donate_keyboard(lang: str) -> InlineKeyboardMarkup:
+    from .. import donate
+    rows = [[InlineKeyboardButton(text=f"⭐ {n}", callback_data=f"don:{n}") for n in donate.AMOUNTS[:3]],
+            [InlineKeyboardButton(text=f"⭐ {n}", callback_data=f"don:{n}") for n in donate.AMOUNTS[3:]],
+            [app_button(lang, "#donate")]]
+    gift = await donate.gift_url()
+    if gift:
+        rows.append([InlineKeyboardButton(text=t(lang, "don_gift"), url=gift)])
+    return InlineKeyboardMarkup(inline_keyboard=rows)
+
+
+async def send_donate(m: Message, lang: str) -> None:
+    from .. import donate
+    gift = await donate.gift_url()
+    await m.answer(t(lang, "don_intro") + ("\n\n" + t(lang, "don_gift_note") if gift else ""),
+                   reply_markup=await donate_keyboard(lang))
 
 
 def channel_keyboard(lang: str) -> InlineKeyboardMarkup:
@@ -248,6 +272,9 @@ async def start(m: Message, command: CommandObject):
     if command.args == "invite":
         await send_invite(m, lang)
         return
+    if command.args == "donate":
+        await send_donate(m, lang)
+        return
     if command.args == "channel":
         await m.answer(t(lang, "channel_info"), reply_markup=channel_keyboard(lang))
         return
@@ -308,6 +335,33 @@ async def cmd_app(m: Message):
 async def cmd_channel(m: Message):
     lang = lang_of(m.from_user.language_code)
     await m.answer(t(lang, "channel_info"), reply_markup=channel_keyboard(lang))
+
+
+@router.message(Command("donate"), F.chat.type == ChatType.PRIVATE)
+async def cmd_donate(m: Message):
+    row = await db.upsert_user(m.from_user.id, m.from_user.first_name, m.from_user.username, m.from_user.language_code)
+    await send_donate(m, row["lang"])
+
+
+@router.callback_query(F.data == "donate")
+async def cb_donate(c: CallbackQuery):
+    lang = await db.pool().fetchval("SELECT lang FROM users WHERE id=$1", c.from_user.id) or lang_of(c.from_user.language_code)
+    await send_donate(c.message, lang)
+    await c.answer()
+
+
+@router.callback_query(F.data.startswith("don:"))
+async def cb_donate_amount(c: CallbackQuery, bot: Bot):
+    from .. import donate
+    v = c.data.split(":", 1)[1]
+    if not v.isdigit() or not donate.valid_amount(int(v)):
+        return await c.answer()
+    lang = await db.pool().fetchval("SELECT lang FROM users WHERE id=$1", c.from_user.id) or lang_of(c.from_user.language_code)
+    link = await donate.invoice_link(bot, c.from_user.id, lang, int(v))
+    await c.message.answer(t(lang, "don_pay", n=int(v)),
+                           reply_markup=InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(
+                               text=t(lang, "don_pay_btn", n=int(v)), url=link, style="success")]]))
+    await c.answer()
 
 
 @router.message(Command("help"), F.chat.type == ChatType.PRIVATE)
@@ -507,6 +561,9 @@ async def pre_checkout(q: PreCheckoutQuery):
         parts = q.invoice_payload.split(":")
         ok = (len(parts) == 3 and parts[2] == str(q.from_user.id) and q.total_amount == await match.price()
               and not await db.pool().fetchval("SELECT report_at FROM matches WHERE id=$1", int(parts[1])))
+    if not ok and q.currency == "XTR" and q.invoice_payload == f"donate:{q.from_user.id}":
+        from .. import donate
+        ok = donate.valid_amount(q.total_amount)
     if ok and q.invoice_payload.startswith(("natrep:", "synrep:")):   # an old link must not be paid at an old price
         from .. import founders
         kind = "natal" if q.invoice_payload.startswith("natrep:") else "synastry"
@@ -529,6 +586,18 @@ async def paid(m: Message):
             for a in settings.admin_ids:
                 try:
                     await m.bot.send_message(a, f"⭐ دفعة {m.successful_payment.total_amount} نجمة (تقرير لعبة التوافق) من "
+                                                f"{escape(m.from_user.full_name)} (<code>{m.from_user.id}</code>)")
+                except Exception:
+                    pass
+        return
+    if m.successful_payment.invoice_payload.startswith("donate:"):
+        from .. import donate
+        if await donate.record(m.from_user.id, m.successful_payment):
+            ulang = await db.pool().fetchval("SELECT lang FROM users WHERE id=$1", m.from_user.id) or lang
+            await m.answer(t(ulang, "don_thanks", n=m.successful_payment.total_amount))
+            for a in settings.admin_ids:
+                try:
+                    await m.bot.send_message(a, f"💚 تبرع {m.successful_payment.total_amount} نجمة من "
                                                 f"{escape(m.from_user.full_name)} (<code>{m.from_user.id}</code>)")
                 except Exception:
                     pass
@@ -707,7 +776,7 @@ def _what(lang: str, payload: str | None) -> str:
     if kind == "plan":
         six = (payload or "").startswith("plan:m6")
         return ("مميز 6 أشهر" if six else "مميز سنة") if lang == "ar" else ("Premium 6 months" if six else "Premium 1 year")
-    return t(lang, f"what_{kind}") if kind in ("premium", "natrep", "synrep") else kind
+    return t(lang, f"what_{kind}") if kind in ("premium", "natrep", "synrep", "donate") else kind
 
 
 async def _payments_list(uid: int, lang: str, limit: int = 5) -> tuple[list, str]:
@@ -771,6 +840,8 @@ async def do_refund(bot: Bot, payment_id: int) -> str:
             await c.execute("UPDATE users SET report_credits=GREATEST(report_credits-1,0) WHERE id=$1", row["user_id"])
         elif payload.startswith("synrep:"):
             await c.execute("UPDATE users SET syn_report_credits=GREATEST(syn_report_credits-1,0) WHERE id=$1", row["user_id"])
+        elif payload.startswith("donate:"):
+            pass                                  # a donation bought nothing, so nothing to take back
         else:   # premium: end the period this payment bought and pull later periods back
             from ..monetize import revoke_period
             await revoke_period(c, row["user_id"], row["charge_id"])

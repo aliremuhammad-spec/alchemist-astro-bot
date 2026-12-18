@@ -206,6 +206,32 @@ def test_refund_claim_is_single(monkeypatch):
     run(go())
 
 
+def test_donation_recorded_once_and_refund_keeps_premium():
+    async def go():
+        db = await fresh_db()
+        from app import donate
+        from app.bot import handlers
+        await add_user(db, 701)
+        sp = _sp("dn-1", "donate:701", 250)
+        assert await donate.record(701, sp) is True
+        assert await donate.record(701, sp) is False
+        tot = await donate.totals()
+        assert (tot["n"], tot["people"], tot["stars"]) == (1, 1, 250)
+        await db.pool().execute("UPDATE users SET report_credits=2 WHERE id=701")
+        pid = await db.pool().fetchval("SELECT id FROM payments WHERE charge_id='dn-1'")
+        calls = []
+
+        class B(FakeBot):
+            async def refund_star_payment(self, **kw):
+                calls.append(kw)
+        await handlers.do_refund(B(), pid)
+        assert len(calls) == 1
+        assert await db.pool().fetchval("SELECT report_credits FROM users WHERE id=701") == 2
+        assert (await donate.totals())["n"] == 0
+        await db.close()
+    run(go())
+
+
 # ───────────── restart-safe jobs ─────────────
 
 def test_job_resumes_without_duplicates():

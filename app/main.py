@@ -18,6 +18,7 @@ from fastapi.staticfiles import StaticFiles
 from . import db, interp, scheduler
 from .api import router as api_router
 from .monetize import router as monetize_router
+from .donate import router as donate_router
 from .admin import router as admin_router
 from .places import router as places_router
 from .transits import router as transits_router
@@ -33,16 +34,16 @@ WEBHOOK_SECRET = settings.webhook_secret or hashlib.sha256(f"wh:{settings.bot_to
 
 COMMANDS = {
     "ar": [("start", "البداية"), ("app", "فتح التطبيق"), ("guide", "دليل الاستخدام"), ("invite", "ادعُ أصحابك واربح أيام مميز"), ("channel", "الأبراج لقناتك أو مجموعتك"),
-           ("month", "توقعات الشهر"), ("suggest", "اقتراح للتطوير"), ("paysupport", "دعم الدفعات والاسترداد"),
+           ("month", "توقعات الشهر"), ("suggest", "اقتراح للتطوير"), ("paysupport", "دعم الدفعات والاسترداد"), ("donate", "ادعم البوت"),
            ("privacy", "سياسة الخصوصية"), ("deletemydata", "مسح بياناتي"), ("about", "عن البوت والكود المصدري")],
     "en": [("start", "Start"), ("app", "Open the app"), ("guide", "User guide (PDF)"), ("invite", "Invite friends, earn Premium days"), ("channel", "Horoscopes for your channel"),
-           ("month", "Monthly forecast"), ("suggest", "Suggest an improvement"), ("paysupport", "Payment support & refunds"),
+           ("month", "Monthly forecast"), ("suggest", "Suggest an improvement"), ("paysupport", "Payment support & refunds"), ("donate", "Support the bot"),
            ("privacy", "Privacy policy"), ("deletemydata", "Delete my data"), ("about", "About & source code")],
     "ru": [("start", "Начать"), ("app", "Открыть приложение"), ("guide", "Руководство (PDF)"), ("invite", "Пригласить друзей и получить дни Премиум"), ("channel", "Гороскопы для твоего канала"),
-           ("month", "Прогноз на месяц"), ("suggest", "Предложить улучшение"), ("paysupport", "Поддержка по оплате и возвратам"),
+           ("month", "Прогноз на месяц"), ("suggest", "Предложить улучшение"), ("paysupport", "Поддержка по оплате и возвратам"), ("donate", "Поддержать бота"),
            ("privacy", "Политика конфиденциальности"), ("deletemydata", "Удалить мои данные"), ("about", "О боте и исходный код")],
     "kk": [("start", "Бастау"), ("app", "Қолданбаны ашу"), ("guide", "Пайдалану нұсқаулығы (PDF)"), ("invite", "Достарды шақырып, Премиум күндерін алу"), ("channel", "Арнаңызға арналған жұлдызнамалар"),
-           ("month", "Айлық болжам"), ("suggest", "Жақсарту ұсынысы"), ("paysupport", "Төлем және қайтару бойынша көмек"),
+           ("month", "Айлық болжам"), ("suggest", "Жақсарту ұсынысы"), ("paysupport", "Төлем және қайтару бойынша көмек"), ("donate", "Ботты қолдау"),
            ("privacy", "Құпиялылық саясаты"), ("deletemydata", "Деректерімді жою"), ("about", "Бот туралы және бастапқы код")],
 }
 
@@ -222,6 +223,7 @@ app.include_router(api_router)
 app.include_router(places_router)
 app.include_router(transits_router)
 app.include_router(monetize_router)
+app.include_router(donate_router)
 app.include_router(admin_router)
 
 

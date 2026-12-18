@@ -921,6 +921,41 @@
     });
   }
 
+  async function openDonate() {
+    let info;
+    try { info = await api("/api/donate"); } catch (e) { return toast(friendlyErr(e)); }
+    let pick = info.amounts[1] || info.amounts[0];
+    const { box } = sheet(`<h3>${T("don_h")}</h3><p class="small">${T("don_sub")}</p>
+      <div class="don-amounts" role="group" aria-label="${T("don_h")}">${info.amounts.map((n) =>
+        `<button class="chip" data-n="${n}" aria-pressed="${n === pick}">⭐ ${n}</button>`).join("")}</div>
+      <label class="small" for="don-n">${T("don_custom")}</label>
+      <input id="don-n" type="number" inputmode="numeric" min="${info.min}" max="${info.max}" dir="ltr" placeholder="${pick}">
+      <button class="btn donate block" data-go>${T("don_go").replace("{n}", pick)}</button>
+      ${info.gift_url ? `<button class="btn ghost block" data-gift>${T("don_gift")}</button><p class="small muted">${T("don_gift_note")}</p>` : ""}
+      <p class="small muted">${T("don_note")}</p>
+      <button class="btn ghost block" data-close>${T("cancel")}</button>`, async (e, close) => {
+      const chip = e.target.closest("[data-n]");
+      if (chip) { haptic(); pick = +chip.dataset.n; inp.value = ""; sync(); return; }
+      if (e.target.closest("[data-gift]")) { haptic(); openTg(info.gift_url); return; }
+      if (e.target.closest("[data-close]")) return close();
+      const go = e.target.closest("[data-go]");
+      if (!go || go.disabled) return;
+      go.disabled = true; haptic("medium");
+      try {
+        const { link } = await post("/api/donate/invoice", { stars: pick });
+        const done = (status) => { go.disabled = false; if (status === "paid") { close(); toast(T("don_thanks")); haptic("heavy"); } };
+        if (tg && tg.openInvoice) tg.openInvoice(link, done); else { openTg(link); go.disabled = false; }
+      } catch (err) { toast(friendlyErr(err)); go.disabled = false; }
+    });
+    const inp = box.querySelector("#don-n"), go = box.querySelector("[data-go]");
+    function sync() {
+      box.querySelectorAll("[data-n]").forEach((b) => b.setAttribute("aria-pressed", +b.dataset.n === pick));
+      const ok = Number.isInteger(pick) && pick >= info.min && pick <= info.max;
+      go.disabled = !ok; go.textContent = T("don_go").replace("{n}", ok ? pick : "…");
+    }
+    inp.oninput = () => { const v = parseInt(inp.value, 10); pick = Number.isNaN(v) ? (info.amounts[1] || info.amounts[0]) : v; sync(); };
+  }
+
   function deleteMyData() {
     const prem = S.session.premium && !S.session.is_admin;
     const { box } = sheet(`<h3>${T("del_h")}</h3><p class="small">${T("del_body")}</p>
@@ -1239,6 +1274,7 @@
     const ig = `<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6"/></svg>`;
     const code = `<svg viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg>`;
     $("#view").innerHTML = `<h2>${T("about_title")}</h2><p>${T("about_body")}</p>
+      <button class="donate-card" id="don-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><span><b>${T("don_btn")}</b><small>${T("don_btn_sub")}</small></span></button>
       <div class="follow"><a href="#" id="guide-btn"><svg viewBox="0 0 24 24"><path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v16H5.5c-.8 0-1.5-.7-1.5-1.5zM20 5.5c0-.8-.7-1.5-1.5-1.5H13v16h5.5c.8 0 1.5-.7 1.5-1.5z"/></svg><span>${T("guide_h")}<small>${T("guide_sub")}</small></span></a></div>
       <h3>${T("follow")}</h3>
       <div class="follow">
@@ -1265,6 +1301,7 @@
       catch (err) { toast(friendlyErr(err)); }
       delete a.dataset.busy;
     };
+    $("#don-btn").onclick = () => { haptic(); openDonate(); };
     if ($("#del-me")) $("#del-me").onclick = () => { haptic(); deleteMyData(); };
     $("#res-btn").onclick = (e) => { e.preventDefault(); haptic(); editCountry(); };
     $("#fb-send").onclick = async () => {
@@ -1649,7 +1686,7 @@
     $("#admin").innerHTML = `<div class="kpis">${kpi(o.users, T("k_users"))}${kpi(o.new_today, T("k_new"))}${kpi(o.active7, T("k_active"))}
       ${kpi(o.daily_subs, T("k_daily"))}${kpi(o.chats, T("k_chats"))}${kpi(o.charts, T("k_charts"))}${kpi(o.synastry, T("k_syn"))}
       ${kpi(o.premium, T("k_prem"))}${kpi(o.stars, "⭐ " + T("k_stars"))}${kpi(o.blocked, T("k_blocked"))}
-      ${kpi(o.founders, "🌟 " + T("k_founders"))}${kpi(o.invited, T("k_inv"))}${kpi(o.invited_active, T("k_inv_act"))}${kpi(o.reports, T("k_reports"))}${kpi(o.syn_reports, T("k_syn_reports"))}</div>
+      ${kpi(o.founders, "🌟 " + T("k_founders"))}${kpi(o.invited, T("k_inv"))}${kpi(o.invited_active, T("k_inv_act"))}${kpi(o.reports, T("k_reports"))}${kpi(o.syn_reports, T("k_syn_reports"))}${kpi(o.donations ? o.donations.stars : 0, "💚 " + T("k_don").replace("{n}", o.donations ? o.donations.n : 0))}</div>
       <section class="card"><h3>${T("k_newusers")} · ${T("k_series")}</h3>${seriesChart(o.series)}</section>
       <section class="card"><h3>${T("k_ads")}</h3><p class="muted small">${T("k_req")}: <span class="num">${o.ads_requested}</span></p>${adTable}</section>
       ${adFlagsCard(f)}
@@ -1748,6 +1785,9 @@
       <label for="pr">${T("price")}</label><input id="pr" type="number" min="1" max="10000" value="${c.premium_stars}">
       <label for="spr">${T("syn_price")}</label><input id="spr" type="number" min="1" max="10000" value="${c.syn_report_stars}">
       <div class="row mt8"><button class="btn" id="cs">${T("save")}</button><button class="btn ghost" id="cf2">${T("fetch_now")}</button></div></div>
+      <section class="card form"><h3>${T("gift_h")}</h3><p class="muted small">${T("gift_sub")}</p>
+      <input id="gfu" dir="ltr" placeholder="https://t.me/…" value="${esc(c.gift_url || "")}">
+      <div class="row mt8"><button class="btn" id="gfs">${T("save")}</button></div></section>
       <section class="card form"><h3>${T("rs_h")}</h3><p class="muted small">${T("rs_sub")}</p>
       <textarea id="rsj" dir="ltr" rows="10" spellcheck="false">${esc(JSON.stringify(rs.items, null, 1))}</textarea>
       <div class="row mt8"><button class="btn" id="rss">${T("save")}</button><button class="btn ghost" id="rsd">${T("rs_reset")}</button></div></section>
@@ -1756,6 +1796,10 @@
     $("#cs").onclick = async () => {
       try { await post("/api/admin/settings", { daily_url: $("#du").value, weekly_url: $("#wu").value, daily_url_en: $("#due").value, weekly_url_en: $("#wue").value, premium_stars: +$("#pr").value, syn_report_stars: +$("#spr").value }); toast(T("saved")); }
       catch (e) { toast(friendlyErr(e)); }
+    };
+    $("#gfs").onclick = async () => {
+      try { const r = await post("/api/admin/settings", { gift_url: $("#gfu").value }); if (r.gift_url !== undefined) $("#gfu").value = r.gift_url; toast(T("saved")); }
+      catch (e) { toast(e.message === "gift_url" ? T("gift_bad") : friendlyErr(e)); }
     };
     $("#ipu").onclick = async () => {
       const f = $("#ipf").files[0]; if (!f) return;
@@ -1842,7 +1886,8 @@
       if (mt) { S.matchToken = mt[1]; h = "match"; }
       const start = (/^[a-z]+$/.test(h) && h) || (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || "chart";
       const main = S.session.profiles[0];
-      if (main && start === "chart") { S.style = main.indian_style; setTab("chart", "root"); await loadProfile(main.id); }
+      if (start === "donate") { setTab("about", "root"); openDonate(); }
+      else if (main && start === "chart") { S.style = main.indian_style; setTab("chart", "root"); await loadProfile(main.id); }
       else setTab(VIEWS[start] ? start : "chart", "root");
     } catch (e) {
       renderErr($("#view"), e, () => { $("#view").innerHTML = skeleton(5); boot(); });
