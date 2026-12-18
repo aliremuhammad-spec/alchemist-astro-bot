@@ -3,6 +3,10 @@
 @font-face { font-family: "PlexLat"; font-weight: 500; src: url(fonts/plex-lat-500.woff); }
 @font-face { font-family: "PlexLat"; font-weight: 600; src: url(fonts/plex-lat-600.woff); }
 @font-face { font-family: "PlexLat"; font-weight: 700; src: url(fonts/plex-lat-700.woff); }
+@font-face { font-family: "PlexCyr"; font-weight: 400; src: url(fonts/plex-cyr-400.woff); }
+@font-face { font-family: "PlexCyr"; font-weight: 500; src: url(fonts/plex-cyr-500.woff); }
+@font-face { font-family: "PlexCyr"; font-weight: 600; src: url(fonts/plex-cyr-600.woff); }
+@font-face { font-family: "PlexCyr"; font-weight: 700; src: url(fonts/plex-cyr-700.woff); }
 @font-face { font-family: "PlexAr"; font-weight: 400; src: url(fonts/plex-ar-400.woff); }
 @font-face { font-family: "PlexAr"; font-weight: 500; src: url(fonts/plex-ar-500.woff); }
 @font-face { font-family: "PlexAr"; font-weight: 600; src: url(fonts/plex-ar-600.woff); }
@@ -21,24 +25,24 @@
 @page {
   size: A4; margin: 22mm 19mm 20mm 19mm; background: var(--paper);
   @top-center { content: element(hdr); width: 100%; }
-  @bottom-center { content: counter(page); font: 500 8pt "PlexLat", "PlexAr"; color: var(--mute); vertical-align: bottom; padding-bottom: 4mm; }
+  @bottom-center { content: counter(page); font: 500 8pt "PlexLat", "PlexCyr", "PlexAr"; color: var(--mute); vertical-align: bottom; padding-bottom: 4mm; }
 }
 @page cover { margin: 0; background: var(--night); @top-center { content: none; } @bottom-center { content: none; } }
 @page opener { margin: 0; background: var(--night); @top-center { content: none; } @bottom-center { content: none; } }
 
-html { font-family: "PlexLat", "PlexAr", "DejaVu Sans", sans-serif; font-size: 10.4pt; color: var(--ink); line-height: 1.75; }
+html { font-family: "PlexLat", "PlexCyr", "PlexAr", "DejaVu Sans", sans-serif; font-size: 10.4pt; color: var(--ink); line-height: 1.75; }
 body { margin: 0; }
 .ltr { white-space: nowrap; }
-h1, h2, h3, h4 { font-family: "PlexLat", "PlexAr", sans-serif; font-weight: 700; line-height: 1.35; margin: 0; }
+h1, h2, h3, h4 { font-family: "PlexLat", "PlexCyr", "PlexAr", sans-serif; font-weight: 700; line-height: 1.35; margin: 0; }
 p { margin: 0 0 0.55em; }
 
-.running { position: running(hdr); display: flex; justify-content: space-between; font: 500 8pt "KufiLat", "KufiAr";
+.running { position: running(hdr); display: flex; justify-content: space-between; font: 500 8pt "KufiLat", "PlexCyr", "KufiAr";
   color: var(--mute); border-bottom: 0.6pt solid var(--brass); padding-bottom: 2mm; }
 .pageno-label { display: none; }
 /* footer on every page: page number + clickable links to the bot and the Telegram channel */
 /* position: fixed repeats it on every page, and unlike margin boxes its links stay clickable */
 .runfoot { position: fixed; bottom: -11mm; left: 0; right: 0; text-align: center;
-  font: 500 8pt "PlexLat", "PlexAr"; color: var(--brass); border-top: 0.6pt solid var(--brass); padding-top: 1.4mm; }
+  font: 500 8pt "PlexLat", "PlexCyr", "PlexAr"; color: var(--brass); border-top: 0.6pt solid var(--brass); padding-top: 1.4mm; }
 .runfoot a { color: var(--brass); text-decoration: none; }
 .runfoot .sep { color: var(--mute); margin: 0 2.5mm; }
 .stamp { font-size: 7.5pt; color: var(--mute); text-align: center; margin-top: 6mm; }
@@ -46,10 +50,10 @@ p { margin: 0 0 0.55em; }
 /* cover */
 .cover { page: cover; height: 297mm; color: #ece9f7; text-align: center; padding: 22mm 20mm 0; box-sizing: border-box;
   page-break-after: always; }
-.cv-brand { font: 700 13pt "KufiLat", "KufiAr"; color: var(--brass-lt); letter-spacing: 0.04em; }
+.cv-brand { font: 700 13pt "KufiLat", "PlexCyr", "KufiAr"; color: var(--brass-lt); letter-spacing: 0.04em; }
 .sigil { width: 92mm; height: 92mm; margin: 14mm auto 10mm; display: block; }
-.cv-kicker { font: 500 12pt "KufiLat", "KufiAr"; color: var(--brass-lt); }
-.cv-name { font-family: "KufiLat", "KufiAr"; font-size: 46pt; color: #fff; margin: 3mm 0 5mm; }
+.cv-kicker { font: 500 12pt "KufiLat", "PlexCyr", "KufiAr"; color: var(--brass-lt); }
+.cv-name { font-family: "KufiLat", "PlexCyr", "KufiAr"; font-size: 46pt; color: #fff; margin: 3mm 0 5mm; }
 .cv-data { display: flex; justify-content: center; gap: 9mm; font-size: 10.5pt; color: #cbc6e6; }
 .cv-warn { color: #f0c9a8; font-size: 9.5pt; margin-top: 3mm; }
 .bigthree { display: flex; justify-content: center; margin-top: 16mm; border-top: 0.6pt solid rgba(201,164,100,.55);
@@ -58,7 +62,7 @@ p { margin: 0 0 0.55em; }
 .bt:first-child { border-inline-start: none; }
 .btg { font: 18pt "DejaVu Sans"; color: var(--brass-lt); line-height: 1.2; }
 .btl { font-size: 8pt; color: #a9a3cc; margin-top: 1.5mm; }
-.btv { font: 700 11.5pt "KufiLat", "KufiAr"; color: #fff; }
+.btv { font: 700 11.5pt "KufiLat", "PlexCyr", "KufiAr"; color: #fff; }
 
 /* contents */
 .contents { page-break-after: always; }
@@ -74,7 +78,7 @@ p { margin: 0 0 0.55em; }
 .opener { page: opener; height: 297mm; box-sizing: border-box; padding-top: 100mm; color: #fff; text-align: center; page-break-after: always; }
 .op-num { font: 700 64pt "KufiLat"; color: var(--brass-lt); line-height: 1; margin-bottom: 8mm;
   border: 0.8pt solid var(--brass-lt); border-radius: 50%; width: 40mm; height: 40mm; line-height: 40mm; margin: 0 auto 8mm; font-size: 40pt; }
-.opener h2 { font-family: "KufiLat", "KufiAr"; font-size: 32pt; }
+.opener h2 { font-family: "KufiLat", "PlexCyr", "KufiAr"; font-size: 32pt; }
 .opener p { color: #cbc6e6; font-size: 11pt; margin-top: 3mm; }
 .part { page-break-after: always; }
 
@@ -99,7 +103,7 @@ p { margin: 0 0 0.55em; }
 .advice b { color: var(--verd); font-weight: 600; margin-inline-end: 1mm; }
 .advice.pada { background: var(--gold-lt); border-color: var(--brass); margin: -2mm 0 5mm; }
 
-.pill { font: 500 7.6pt "PlexLat", "PlexAr"; border-radius: 3mm; padding: 0.3mm 2.4mm; white-space: nowrap; }
+.pill { font: 500 7.6pt "PlexLat", "PlexCyr", "PlexAr"; border-radius: 3mm; padding: 0.3mm 2.4mm; white-space: nowrap; }
 .pill.good { background: var(--verd-lt); color: var(--verd); }
 .pill.calm { background: var(--mist); color: var(--mute); }
 .pill.mixed { background: var(--gold-lt); color: #85642c; }
@@ -112,13 +116,14 @@ p { margin: 0 0 0.55em; }
 
 .cols { display: grid; grid-template-columns: 1fr 1fr; column-gap: 7mm; }
 .entry.compact { break-inside: avoid; font-size: 9.4pt; margin-bottom: 4mm; }
+.cols.flow .entry.compact { break-inside: auto; }
 .entry.compact h4 { font-size: 10pt; }
 .entry.compact .glyph { font-size: 8.5pt; min-width: 6.4mm; height: 6.4mm; }
 .entry.compact .meta { padding-inline-start: 0; }
 
 .facets { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5mm; margin: -1mm 0 4mm; }
 .facet { box-sizing: border-box; background: var(--mist); padding: 2mm 3mm; font-size: 9pt; break-inside: avoid; }
-.facet b { display: block; color: var(--night); font: 700 9pt "KufiLat", "KufiAr"; }
+.facet b { display: block; color: var(--night); font: 700 9pt "KufiLat", "PlexCyr", "KufiAr"; }
 
 .balance { display: flex; gap: 10mm; }
 .bars { flex: 1; }
@@ -134,7 +139,7 @@ p { margin: 0 0 0.55em; }
 .d1 { display: flex; gap: 6mm; align-items: flex-start; break-inside: avoid; }
 .d1 img { width: 70mm; }
 table.pos { border-collapse: collapse; width: 100%; font-size: 8.8pt; }
-table.pos th { font: 700 8.4pt "KufiLat", "KufiAr"; color: var(--brass); text-align: start; border-bottom: 0.8pt solid var(--brass); padding: 1.2mm 1.5mm; }
+table.pos th { font: 700 8.4pt "KufiLat", "PlexCyr", "KufiAr"; color: var(--brass); text-align: start; border-bottom: 0.8pt solid var(--brass); padding: 1.2mm 1.5mm; }
 table.pos td { padding: 1.1mm 1.5mm; border-bottom: 0.3pt solid #e4e2ec; }
 table.pos tr.cur td { background: var(--verd-lt); font-weight: 600; }
 table.drishti { border-collapse: collapse; width: 100%; font-size: 8.6pt; }
@@ -151,7 +156,7 @@ table.drishti tr { break-inside: avoid; }
 .dasha .now { display: flex; gap: 5mm; margin-bottom: 4mm; }
 .dasha .now > div { flex: 1; background: var(--night); color: #fff; padding: 3.5mm 4.5mm; border-radius: 1.5mm; }
 .dasha .now span { display: block; font-size: 8.4pt; color: var(--brass-lt); }
-.dasha .now b { display: block; font: 700 15pt "KufiLat", "KufiAr"; }
+.dasha .now b { display: block; font: 700 15pt "KufiLat", "PlexCyr", "KufiAr"; }
 .dasha .now .ltr { font-size: 8.4pt; color: #cbc6e6; }
 
 .closing .lead { font-size: 11.5pt; color: var(--night); }

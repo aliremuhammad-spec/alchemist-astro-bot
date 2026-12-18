@@ -505,8 +505,11 @@ async def profile_report(pid: int, request: Request, body: dict | None = None, u
     style = (body or {}).get("style") or p["indian_style"]
     birth, place = _profile_birth(p), _place(p, lang, (body or {}).get("country_name"))
     safe = "".join(ch for ch in p["name"] if ch.isalnum() or ch in " _-").strip().replace(" ", "_") or "chart"
-    caption = (f"📄 التقرير الفلكي لخارطة <b>{escape(p['name'])}</b>\nمن الخيميائي 🜍" if lang == "ar"
-               else f"📄 Astrological report: <b>{escape(p['name'])}</b>\nfrom The Alchemist 🜍")
+    n = escape(p["name"])
+    caption = {"ar": f"📄 التقرير الفلكي لخارطة <b>{n}</b>\nمن الخيميائي 🜍",
+               "ru": f"📄 Астрологический отчёт: <b>{n}</b>\nот Алхимика 🜍",
+               "kk": f"📄 Астрологиялық есеп: <b>{n}</b>\nАлхимиктен 🜍"}.get(
+        lang, f"📄 Astrological report: <b>{n}</b>\nfrom The Alchemist 🜍")
 
     def build():
         c = compute(birth)
@@ -591,8 +594,11 @@ async def synastry_report(body: SynReportIn, request: Request, user: dict = Depe
     ba, bb, names = _profile_birth(pa), _profile_birth(pb), [pa["name"], pb["name"]]
     fctx = await footer_ctx()
     safe = "_".join("".join(ch for ch in n if ch.isalnum()) or "x" for n in names)
-    cap = (f"💞 تقرير التوافق الفلكي: <b>{escape(names[0])}</b> و<b>{escape(names[1])}</b>\nمن الخيميائي 🜍" if lang == "ar"
-           else f"💞 Compatibility report: <b>{escape(names[0])}</b> &amp; <b>{escape(names[1])}</b>\nfrom The Alchemist 🜍")
+    n0, n1 = escape(names[0]), escape(names[1])
+    cap = {"ar": f"💞 تقرير التوافق الفلكي: <b>{n0}</b> و<b>{n1}</b>\nمن الخيميائي 🜍",
+           "ru": f"💞 Отчёт о совместимости: <b>{n0}</b> и <b>{n1}</b>\nот Алхимика 🜍",
+           "kk": f"💞 Үйлесімділік есебі: <b>{n0}</b> және <b>{n1}</b>\nАлхимиктен 🜍"}.get(
+        lang, f"💞 Compatibility report: <b>{n0}</b> &amp; <b>{n1}</b>\nfrom The Alchemist 🜍")
 
     def build():
         s = compute_synastry(ba, bb)

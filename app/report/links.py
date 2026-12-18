@@ -12,7 +12,9 @@ from ..config import settings
 LINKS = {"channel": ""}
 
 TEXT = {"ar": {"bot": "🔭 بوت الخيميائي", "channel": "📢 قناتنا على تلغرام", "ig": "📸 الخيميائي على إنستغرام"},
-        "en": {"bot": "🔭 The Alchemist bot", "channel": "📢 Our Telegram channel", "ig": "📸 The Alchemist on Instagram"}}
+        "en": {"bot": "🔭 The Alchemist bot", "channel": "📢 Our Telegram channel", "ig": "📸 The Alchemist on Instagram"},
+        "ru": {"bot": "🔭 Бот Алхимика", "channel": "📢 Наш канал в Telegram", "ig": "📸 Алхимик в Instagram"},
+        "kk": {"bot": "🔭 Алхимик боты", "channel": "📢 Telegram арнамыз", "ig": "📸 Алхимик Instagram-да"}}
 
 
 def bot_url() -> str:
@@ -20,12 +22,12 @@ def bot_url() -> str:
 
 
 def footer_html(lang: str) -> str:
-    t = TEXT["ar" if lang == "ar" else "en"]
+    t = TEXT.get(lang) or TEXT["en"]
     parts = [f'<a href="{escape(bot_url())}">{t["bot"]}</a>']
     if settings.instagram_main:
         parts.append(f'<a href="https://instagram.com/{escape(settings.instagram_main)}">{t["ig"]}</a>')
     if settings.instagram_partner:
-        label = settings.instagram_partner_label if lang != "en" else "The Emerald Tablet"
+        label = settings.instagram_partner_label if lang == "ar" else "The Emerald Tablet"
         parts.append(f'<a href="https://instagram.com/{escape(settings.instagram_partner)}">📜 {escape(label)}</a>')
     ch = LINKS.get("channel") or ""
     if ch.startswith("https://t.me/"):

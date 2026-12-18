@@ -313,6 +313,13 @@ async def _lang(uid: int) -> str:
     return L(await db.pool().fetchval("SELECT lang FROM users WHERE id=$1", uid))
 
 
+async def _report_lang(uid: int) -> str:
+    """Reports are built in all four languages, unlike this module's ar/en texts."""
+    from .langs import LANGS
+    lg = await db.pool().fetchval("SELECT lang FROM users WHERE id=$1", uid)
+    return lg if lg in LANGS else "en"
+
+
 def _out(row, a_name: str, b_name: str, lang: str) -> dict:
     data = row["data"] if isinstance(row["data"], dict) else json.loads(row["data"])
     return {"id": row["id"], "kind": row["kind"], "score": row["score"], "names": data.get("names") or [a_name, b_name],
@@ -446,16 +453,18 @@ async def queue_report(bot: Bot, row: dict, paid_with: str, payer: int) -> None:
         raise LookupError("profile")
     ba, bb = _profile_birth(dict(pa)), _profile_birth(dict(pb))
     fctx = await footer_ctx()
-    people = {row["a_uid"]: await _lang(row["a_uid"]), row["b_uid"]: await _lang(row["b_uid"])}
+    people = {row["a_uid"]: await _report_lang(row["a_uid"]), row["b_uid"]: await _report_lang(row["b_uid"])}
     by_lang: dict[str, list[int]] = {}
     for u, lg in people.items():
         by_lang.setdefault(lg, []).append(u)
     safe = "_".join("".join(ch for ch in n if ch.isalnum()) or "x" for n in names)
     first = True
     for lang, uids in by_lang.items():
-        cap = (f"💞 تقرير التوافق الكامل: <b>{html.escape(names[0])}</b> و<b>{html.escape(names[1])}</b>\nمن الخيميائي 🜍"
-               if lang == "ar" else
-               f"💞 Full compatibility report: <b>{html.escape(names[0])}</b> &amp; <b>{html.escape(names[1])}</b>\nfrom The Alchemist 🜍")
+        n0, n1 = html.escape(names[0]), html.escape(names[1])
+        cap = {"ar": f"💞 تقرير التوافق الكامل: <b>{n0}</b> و<b>{n1}</b>\nمن الخيميائي 🜍",
+               "ru": f"💞 Полный отчёт о совместимости: <b>{n0}</b> и <b>{n1}</b>\nот Алхимика 🜍",
+               "kk": f"💞 Толық үйлесімділік есебі: <b>{n0}</b> және <b>{n1}</b>\nАлхимиктен 🜍"}.get(
+            lang, f"💞 Full compatibility report: <b>{n0}</b> &amp; <b>{n1}</b>\nfrom The Alchemist 🜍")
 
         def build(lang=lang, cap=cap):
             s = compute_synastry(ba, bb)

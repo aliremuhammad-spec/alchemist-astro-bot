@@ -7,7 +7,9 @@ from datetime import date
 from pathlib import Path
 
 from .. import interp
-from ..astro.names import (DASHA_NAMES, NAKSHATRAS, PLANETS, SIGN_GLYPH, SIGN_KEYS, SIGNS, VEDIC_NAMES)
+from ..astro.names import (NAKSHATRAS, PLANETS, SIGN_GLYPH, SIGN_KEYS, SIGNS, dasha_name, nakshatra_name,
+                           planet_name)
+from ..langs import CHAIN, pick
 from ..astro.render import indian_svg, svg_to_png, western_wheel_svg
 from ..astro.vargas import varga_chart
 from .links import footer_html
@@ -33,7 +35,9 @@ T = {
         "asc_h": "الطالع: الواجهة والجسد وطريقة الدخول إلى الحياة", "planets_h": "الكواكب في الأبراج والبيوت",
         "aspects_h": "الجوانب بين الكواكب", "balance_h": "توازن العناصر والطبائع",
         "in_sign": "في البرج", "in_house": "في البيت", "house": "البيت", "retro": "متراجع",
-        "advice": "نصيحة",
+        "advice": "نصيحة", "orb": "orb",
+        "facets": {"persona": "الانطباع", "look": "الملامح", "strengths": "نقاط القوة",
+                   "challenges": "التحديات", "career": "العمل", "love": "الحب", "health": "الصحة"},
         "lagna_h": "اللاغنا", "nak_h": "نكشترا الطالع", "grahas_h": "الكواكب التسعة حسب الطالع",
         "table_h": "مواقع الكواكب", "yogas_h": "اليوغات المكتشفة", "conj_h": "الاقترانات",
         "drishti_h": "النظرات (دريشتي)", "vargas_h": "الخرائط التقسيمية", "dasha_h": "أدوار الدشا (فمشوتاري)",
@@ -66,7 +70,9 @@ T = {
         "asc_h": "Ascendant: persona, body and approach to life", "planets_h": "Planets in signs and houses",
         "aspects_h": "Aspects between planets", "balance_h": "Elements and modalities",
         "in_sign": "in sign", "in_house": "in house", "house": "House", "retro": "retrograde",
-        "advice": "Advice",
+        "advice": "Advice", "orb": "orb",
+        "facets": {"persona": "Persona", "look": "Look", "strengths": "Strengths",
+                   "challenges": "Challenges", "career": "Career", "love": "Love", "health": "Health"},
         "lagna_h": "Lagna", "nak_h": "Ascendant nakshatra", "grahas_h": "The nine grahas by lagna",
         "table_h": "Planetary positions", "yogas_h": "Detected yogas", "conj_h": "Conjunctions",
         "drishti_h": "Aspects (drishti)", "vargas_h": "Divisional charts", "dasha_h": "Dasha periods (Vimshottari)",
@@ -90,6 +96,84 @@ T = {
         "tone": {"strong": "Strong", "very_favorable": "Very favorable", "favorable": "Favorable",
                  "supportive": "Supportive", "neutral": "Neutral", "mixed": "Mixed",
                  "challenging": "Needs awareness", "difficult": "Difficult"},
+    },
+    "ru": {
+        "title": "Отчёт по натальной карте", "brand": "Алхимик", "prepared": "Подготовлено",
+        "born": "Рождение", "place": "Место", "time_unknown": "Время рождения неизвестно",
+        "sun": "Солнце", "moon": "Луна", "asc": "Асцендент", "lagna": "Лагна (ведическая)", "nak": "Накшатра Луны",
+        "contents": "В этом отчёте",
+        "part_w": "Западная астрология", "part_w_sub": "Тропический зодиак, дома Плацидуса",
+        "part_v": "Ведическая астрология", "part_v_sub": "Сидерический зодиак (Лахири), дома по целым знакам",
+        "asc_h": "Асцендент: образ, тело и подход к жизни", "planets_h": "Планеты в знаках и домах",
+        "aspects_h": "Аспекты между планетами", "balance_h": "Стихии и модальности",
+        "in_sign": "в знаке", "in_house": "в доме", "house": "Дом", "retro": "ретроградный",
+        "advice": "Совет", "orb": "орб",
+        "lagna_h": "Лагна", "nak_h": "Накшатра асцендента", "grahas_h": "Девять грах по лагне",
+        "table_h": "Положения планет", "yogas_h": "Найденные йоги", "conj_h": "Соединения",
+        "drishti_h": "Аспекты (дришти)", "vargas_h": "Дробные карты", "dasha_h": "Периоды даш (Вимшоттари)",
+        "planet": "Планета", "sign": "Знак", "degree": "Градус", "nakshatra": "Накшатра", "pada": "Пада",
+        "maha": "Текущая махадаша", "antar": "Антардаша", "from": "С", "to": "По",
+        "no_yogas": "Йоги из поддерживаемого списка не найдены.",
+        "moon_lagna": "Время рождения неизвестно, поэтому лагной взят знак Луны (Чандра-лагна). Положения в домах "
+                      "приблизительные, а дробные карты опущены: для них нужно точное время.",
+        "w_no_time": "Время рождения неизвестно: положения рассчитаны на полдень, поэтому в западной части нет "
+                     "асцендента и домов.",
+        "fire": "Огонь", "earth": "Земля", "air": "Воздух", "water": "Вода",
+        "cardinal": "Кардинальный", "fixed": "Фиксированный", "mutable": "Мутабельный",
+        "closing_h": "Прежде чем закрыть отчёт",
+        "closing": "Карта не выносит приговор, она описывает материал, с которым ты работаешь. Обрати внимание на то, "
+                   "что повторяется в разных разделах: это самая ясная нить. То, что сегодня кажется непохожим на "
+                   "тебя, может проявиться в одном из следующих планетных периодов.",
+        "method": "Метод расчёта",
+        "method_txt": "Положения рассчитаны по Swiss Ephemeris через Kerykeion. Западная часть: тропический зодиак, "
+                      "дома Плацидуса. Ведическая: сидерический зодиак с аянамшей Лахири, дома по целым знакам, "
+                      "средние узлы. Тексты из базы толкований Алхимика (версия {v}).",
+        "follow": "Мы в соцсетях", "page": "Стр.",
+        "disc": "Материал носит культурный, развлекательный и ознакомительный характер и не является медицинской, финансовой или юридической консультацией.",
+        "tone": {"strong": "Сильно", "very_favorable": "Очень благоприятно", "favorable": "Благоприятно",
+                 "supportive": "Поддерживает", "neutral": "Нейтрально", "mixed": "Смешанно",
+                 "challenging": "Требует внимания", "difficult": "Трудно"},
+        "facets": {"persona": "Образ", "look": "Внешность", "strengths": "Сильные стороны",
+                   "challenges": "Вызовы", "career": "Карьера", "love": "Любовь", "health": "Здоровье"},
+    },
+    "kk": {
+        "title": "Натал картаның есебі", "brand": "Алхимик", "prepared": "Дайындалған күні",
+        "born": "Туған", "place": "Орны", "time_unknown": "Туған уақыты белгісіз",
+        "sun": "Күн", "moon": "Ай", "asc": "Асцендент", "lagna": "Лагна (ведалық)", "nak": "Айдың накшатрасы",
+        "contents": "Бұл есепте",
+        "part_w": "Батыстық астрология", "part_w_sub": "Тропикалық зодиак, Плацидус үйлері",
+        "part_v": "Ведалық астрология", "part_v_sub": "Сидерикалық зодиак (Лахири), бүтін белгі үйлері",
+        "asc_h": "Асцендент: бейне, дене және өмірге көзқарас", "planets_h": "Белгілер мен үйлердегі планеталар",
+        "aspects_h": "Планеталар арасындағы аспектілер", "balance_h": "Стихиялар мен модальділіктер",
+        "in_sign": "белгісінде", "in_house": "үйінде", "house": "Үй", "retro": "ретроград",
+        "advice": "Кеңес", "orb": "орб",
+        "lagna_h": "Лагна", "nak_h": "Асцендент накшатрасы", "grahas_h": "Лагна бойынша тоғыз граха",
+        "table_h": "Планеталардың орны", "yogas_h": "Табылған йогалар", "conj_h": "Қосылулар",
+        "drishti_h": "Аспектілер (дришти)", "vargas_h": "Бөлшек карталар", "dasha_h": "Даша кезеңдері (Вимшоттари)",
+        "planet": "Планета", "sign": "Белгі", "degree": "Градус", "nakshatra": "Накшатра", "pada": "Пада",
+        "maha": "Қазіргі махадаша", "antar": "Антардаша", "from": "Басы", "to": "Соңы",
+        "no_yogas": "Қолдау көрсетілетін тізімнен йога табылмады.",
+        "moon_lagna": "Туған уақыты белгісіз, сондықтан лагна ретінде Айдың белгісі алынды (Чандра лагна). Үйлердегі "
+                      "орындар шамамен берілген, ал бөлшек карталар алынып тасталды: оларға нақты уақыт керек.",
+        "w_no_time": "Туған уақыты белгісіз: орындар түс уақытына есептелді, сондықтан батыстық бөлімде асцендент "
+                     "пен үйлер жоқ.",
+        "fire": "От", "earth": "Жер", "air": "Ауа", "water": "Су",
+        "cardinal": "Кардинал", "fixed": "Тұрақты", "mutable": "Өзгермелі",
+        "closing_h": "Есепті жаппас бұрын",
+        "closing": "Карта Сізге үкім шығармайды, ол Сіз жұмыс істейтін материалды сипаттайды. Бірнеше бөлімде "
+                   "қайталанатын нәрсеге назар аударыңыз: бұл ең айқын желі. Бүгін Сізге ұқсамайтын нәрсе кейінгі "
+                   "планеталық кезеңде көрінуі мүмкін.",
+        "method": "Есептеу әдісі",
+        "method_txt": "Орындар Kerykeion арқылы Swiss Ephemeris бойынша есептелді. Батыстық бөлім: тропикалық "
+                      "зодиак, Плацидус үйлері. Ведалық бөлім: Лахири аянамшасымен сидерикалық зодиак, бүтін белгі "
+                      "үйлері, орташа түйіндер. Мәтіндер Алхимиктің түсіндірмелер базасынан алынды (нұсқасы {v}).",
+        "follow": "Бізге жазылыңыз", "page": "Бет",
+        "disc": "Мазмұн мәдени, көңіл көтеру және танымдық мақсатта берілген, медициналық, қаржылық немесе заңгерлік кеңес емес.",
+        "tone": {"strong": "Күшті", "very_favorable": "Өте қолайлы", "favorable": "Қолайлы",
+                 "supportive": "Қолдаушы", "neutral": "Бейтарап", "mixed": "Аралас",
+                 "challenging": "Назар қажет", "difficult": "Қиын"},
+        "facets": {"persona": "Бейне", "look": "Келбет", "strengths": "Күшті жақтары",
+                   "challenges": "Қиындықтар", "career": "Мансап", "love": "Махаббат", "health": "Денсаулық"},
     },
 }
 TONE_CLASS = {"strong": "good", "very_favorable": "good", "favorable": "good", "supportive": "good",
@@ -126,6 +210,17 @@ def dms(deg: float) -> str:
     return f"{d}°{m:02d}′"
 
 
+LONG_COL_ENTRY = 1000  # characters of text: a two-column entry longer than this may split across pages
+
+
+def cols(items: list[str]) -> str:
+    """Two-column grid of compact entries. Grid rows cannot break across pages in WeasyPrint, so when an entry
+    is long (Russian and Kazakh texts run up to twice the English) its entries are allowed to split."""
+    import re
+    long = any(len(re.sub(r"<[^>]+>", "", x)) > LONG_COL_ENTRY for x in items)
+    return f'<div class="cols{" flow" if long else ""}">' + "".join(items) + "</div>"
+
+
 def png_uri(svg: str, width: int = 1400) -> str:
     png = svg_to_png(svg, width)
     if not png:
@@ -136,21 +231,25 @@ def png_uri(svg: str, width: int = 1400) -> str:
 class Report:
     def __init__(self, chart: dict, lang: str = "ar", style: str = "north"):
         self.c = chart
-        self.lang = "ar" if lang == "ar" else "en"
+        self.lang = lang if lang in T else "en"
         self.t = T[self.lang]
         self.style = style if style in ("north", "south") else "north"
 
     # ---------- helpers ----------
     def loc(self, d: dict | None, field: str) -> str:
-        return ((d or {}).get(self.lang) or {}).get(field) or ""
+        for l in CHAIN[self.lang]:
+            v = ((d or {}).get(l) or {}).get(field)
+            if v:
+                return v
+        return ""
 
     def sign(self, idx: int) -> str:
         return SIGNS[self.lang][idx % 12]
 
     def pname(self, key: str) -> str:
         if key in ("rahu", "ketu"):
-            return {"rahu": ("راهو", "Rahu"), "ketu": ("كيتو", "Ketu")}[key][self.lang != "ar"]
-        return PLANETS[key][1 if self.lang == "ar" else 2]
+            return dasha_name(key, self.lang)
+        return planet_name(key, self.lang)
 
     def glyph(self, key: str) -> str:
         return V_GLYPH.get(key) or PLANETS[key][0]
@@ -193,7 +292,7 @@ class Report:
         if v["lagna"]:
             big.append((t["lagna"], self.sign(v["lagna"]["sign"]), SIGN_GLYPH[v["lagna"]["sign"]]))
         nk = v["moon_nakshatra"]
-        big.append((t["nak"], nk["name_ar"] if self.lang == "ar" else nk["name"], "✶"))
+        big.append((t["nak"], nakshatra_name(nk["name"], self.lang, nk.get("name_ar", "")), "✶"))
         cells = "".join(f'<div class="bt"><span class="btg">{g_}</span><span class="btl">{e(l)}</span>'
                         f'<span class="btv">{e(val)}</span></div>' for l, val, g_ in ((a, b, tvs(c)) for a, b, c in big))
         place = ", ".join(x for x in (m.get("city"), m.get("country")) if x)
@@ -241,11 +340,8 @@ class Report:
             out.append(self.entry(d, SIGN_GLYPH[w["asc"]["sign"]], ltr(dms(w["asc"]["deg"])) + " " + e(self.sign(w["asc"]["sign"]))))
             secs = ((d or {}).get("extra") or {}).get("sections") or {}
             if secs:
-                labels = {"ar": {"persona": "الانطباع", "look": "الملامح", "strengths": "نقاط القوة",
-                                 "challenges": "التحديات", "career": "العمل", "love": "الحب", "health": "الصحة"},
-                          "en": {"persona": "Persona", "look": "Look", "strengths": "Strengths",
-                                 "challenges": "Challenges", "career": "Career", "love": "Love", "health": "Health"}}[self.lang]
-                cells = "".join(f'<div class="facet"><b>{labels.get(k, k)}</b><span>{e(v.get(self.lang))}</span></div>'
+                labels = t["facets"]
+                cells = "".join(f'<div class="facet"><b>{labels.get(k, k)}</b><span>{e(pick(v, self.lang, ""))}</span></div>'
                                 for k, v in secs.items())
                 out.append(f'<div class="facets">{cells}</div>')
         else:
@@ -279,11 +375,10 @@ class Report:
             if d:
                 asp.append((a, k1, k2, d))
         if asp:
-            out.append(f'<h2 class="sh">{t["aspects_h"]}</h2><div class="cols">')
-            for a, k1, k2, d in asp[:16]:
-                g = f"{PLANETS[k1][0]} {PLANETS[k2][0]}"
-                out.append(self.entry(d, g, f'orb {ltr(f"{a["orb"]:.1f}°")}', cls="compact"))
-            out.append("</div>")
+            out.append(f'<h2 class="sh">{t["aspects_h"]}</h2>')
+            out.append(cols([self.entry(d, f"{PLANETS[k1][0]} {PLANETS[k2][0]}",
+                                        f'{t["orb"]} {ltr(f"{a["orb"]:.1f}°")}', cls="compact")
+                             for a, k1, k2, d in asp[:16]]))
 
         out.append(f'<h2 class="sh">{t["balance_h"]}</h2><div class="balance">')
         for group, keys in (("elements", ("fire", "earth", "air", "water")), ("qualities", ("cardinal", "fixed", "mutable"))):
@@ -314,7 +409,8 @@ class Report:
             key = NAKSHATRAS[nk["index"]][0].lower().replace(" ", "_")
             d = interp.get("vedic", "lagna_in_nakshatra", key)
             if d:
-                pada = (((d.get("extra") or {}).get("padas") or {}).get(str(nk["pada"])) or {}).get(self.lang)
+                pada = (((d.get("extra") or {}).get("padas") or {}).get(str(nk["pada"])) or {})
+                pada = pick(pada, self.lang, "")
                 out.append(self.entry(d, "✶", f'{t["pada"]} {nk["pada"]}'))
                 if pada:
                     out.append(f'<aside class="advice pada">{e(pada)}</aside>')
@@ -328,7 +424,7 @@ class Report:
                          f'<tr><td>{tvs(self.glyph(g))} {e(self.pname(g))}'
                          f'{" ℞" if p["retro"] and g not in ("rahu", "ketu") else ""}</td>'
                          f'<td>{e(self.sign(p["sign"]))}</td><td>{ltr(dms(p["deg"]))}</td><td>{house[g]}</td>'
-                         f'<td>{e(nk["name_ar"] if self.lang == "ar" else nk["name"])} · {nk["pada"]}</td></tr>'))
+                         f'<td>{e(nakshatra_name(nk["name"], self.lang, nk.get("name_ar", "")))} · {nk["pada"]}</td></tr>'))
         table = "".join(r for _, r in sorted(rows))
         out.append(f'<h2 class="sh">{t["table_h"]}</h2><div class="d1">'
                    + (f'<img src="{d1}">' if d1 else "")
@@ -345,7 +441,7 @@ class Report:
         found = [interp.get("vedic", "yoga", k) for k, _ in detect(signs, L)]
         found = [d for d in found if d]
         if found:
-            out.append('<div class="cols">' + "".join(self.entry(d, "✧", cls="compact") for d in found) + "</div>")
+            out.append(cols([self.entry(d, "✧", cls="compact") for d in found]))
         else:
             out.append(f'<p class="note">{t["no_yogas"]}</p>')
 
@@ -357,7 +453,7 @@ class Report:
                     if d:
                         conj.append(self.entry(d, f"{self.glyph(a)} {self.glyph(b)}", cls="compact"))
         if conj:
-            out.append(f'<h2 class="sh">{t["conj_h"]}</h2><div class="cols">{"".join(conj)}</div>')
+            out.append(f'<h2 class="sh">{t["conj_h"]}</h2>' + cols(conj))
 
         dr = []
         for a in V_ORDER:
@@ -395,7 +491,7 @@ class Report:
         out.append(f'<h2 class="sh">{t["dasha_h"]}</h2><div class="dasha">')
 
         def dn(lord):
-            return DASHA_NAMES[lord][0 if self.lang == "ar" else 1]
+            return dasha_name(lord, self.lang)
         out.append(f'<div class="now"><div><span>{t["maha"]}</span><b>{e(dn(da["maha"]["lord"]))}</b>'
                    f'{ltr(da["maha"]["start"] + " → " + da["maha"]["end"])}</div>')
         if da.get("antar"):
@@ -414,7 +510,8 @@ class Report:
     def closing(self) -> str:
         t = self.t
         st = interp.status()
-        disc = (interp._meta.get("disclaimer") or {}).get(self.lang, "")
+        meta_disc = interp._meta.get("disclaimer") or {}
+        disc = meta_disc.get(self.lang) or t.get("disc") or pick(meta_disc, self.lang, "")
         return f"""
 <section class="closing">
   <h2 class="sh">{t['closing_h']}</h2>

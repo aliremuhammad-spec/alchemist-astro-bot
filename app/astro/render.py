@@ -8,7 +8,7 @@ from html import escape
 from kerykeion import ChartDrawer
 from kerykeion.utilities.core import inline_css_variables_in_svg
 
-from .names import SIGNS, VEDIC_SHORT
+from .names import SIGNS, VEDIC_SHORT, name_lang, nakshatra_name
 
 FONT = "Readex Pro, Noto Sans Arabic, Noto Naskh Arabic, DejaVu Sans, Arial, sans-serif"
 LRI, PDI = "⁦", "⁩"  # isolate numbers inside Arabic text
@@ -132,7 +132,7 @@ def _branded(drawer: ChartDrawer, theme: str) -> str:
 
 def _placements(chart: dict, lang: str, varga: dict | None = None) -> tuple[int | None, dict[int, list[str]]]:
     v = chart["vedic"]
-    labels = VEDIC_SHORT["ar" if lang == "ar" else "en"]
+    labels = VEDIC_SHORT[name_lang(lang)]
     by_sign: dict[int, list[str]] = {i: [] for i in range(12)}
     if varga:  # divisional chart: signs only, no degrees
         for key, p in varga["points"].items():
@@ -184,13 +184,15 @@ def north_indian_svg(chart: dict, lang: str = "ar", theme: str = "dark", varga: 
                  f'fill="{c["muted"]}">{sign + 1}</text>')
         lines = list(by_sign[sign])
         if house == 1:
-            lines.insert(0, ("الطالع" if lang == "ar" else "Asc") if asc is not None
-                         else ("القمر" if lang == "ar" else "Moon ↑"))
+            lines.insert(0, _ASC_LABEL[name_lang(lang)] if asc is not None else _MOON_LABEL[name_lang(lang)])
         size = 13 if len(lines) <= 3 else 11
         b.append(_lines(tx, ty, lines, size, c["text"]))
     b.append("</g>")
     return _frame("".join(b), c)
 
+
+_ASC_LABEL = {"ar": "الطالع", "en": "Asc", "ru": "Асц", "kk": "Асц"}
+_MOON_LABEL = {"ar": "القمر", "en": "Moon ↑", "ru": "Луна ↑", "kk": "Ай ↑"}
 
 _SOUTH_POS = {11: (0, 0), 0: (0, 1), 1: (0, 2), 2: (0, 3), 3: (1, 3), 4: (2, 3),
               5: (3, 3), 6: (3, 2), 7: (3, 1), 8: (3, 0), 9: (2, 0), 10: (1, 0)}
@@ -199,7 +201,7 @@ _SOUTH_POS = {11: (0, 0), 0: (0, 1), 1: (0, 2), 2: (0, 3), 3: (1, 3), 4: (2, 3),
 def south_indian_svg(chart: dict, lang: str = "ar", theme: str = "dark", varga: dict | None = None) -> str:
     c = THEMES[theme]
     asc, by_sign = _placements(chart, lang, varga)
-    names = SIGNS["ar" if lang == "ar" else "en"]
+    names = SIGNS[name_lang(lang)]
     s = 100
     b = ['<g transform="translate(20,20)">']
     for sign, (r, col) in _SOUTH_POS.items():
@@ -211,16 +213,17 @@ def south_indian_svg(chart: dict, lang: str = "ar", theme: str = "dark", varga: 
         lines = list(by_sign[sign])
         if asc is not None and sign == asc:
             b.append(f'<path d="M{x},{y + 22} L{x + 22},{y} L{x},{y} Z" fill="{c["asc"]}"/>')
-            lines.insert(0, "الطالع" if lang == "ar" else "Asc")
+            lines.insert(0, _ASC_LABEL[name_lang(lang)])
         size = 12 if len(lines) <= 3 else 10.5
         b.append(_lines(x + s / 2, y + s / 2 + 8, lines, size, c["text"]))
     # centre panel
     m = chart["meta"]
     nak = chart["vedic"]["moon_nakshatra"]
-    nak_name = nak["name_ar"] if lang == "ar" else nak["name"]
-    centre = [m.get("name") or "", m["local"], m.get("city") or "",
-              ("\u202b" + f"نكشترا القمر: {nak_name} (بادا {nak['pada']})" + "\u202c" if lang == "ar"
-               else f"Moon: {nak_name} pada {nak['pada']}")]
+    nak_name = nakshatra_name(nak["name"], lang, nak.get("name_ar", ""))
+    moon_line = {"ar": "\u202b" + f"نكشترا القمر: {nak_name} (بادا {nak['pada']})" + "\u202c",
+                 "ru": f"Луна: {nak_name}, пада {nak['pada']}",
+                 "kk": f"Ай: {nak_name}, пада {nak['pada']}"}.get(lang, f"Moon: {nak_name} pada {nak['pada']}")
+    centre = [m.get("name") or "", m["local"], m.get("city") or "", moon_line]
     b.append(f'<rect x="{s + 1}" y="{s + 1}" width="{2 * s - 2}" height="{2 * s - 2}" fill="{c["bg"]}"/>')
     b.append(_lines(2 * s, 2 * s - 10, [t for t in centre if t], 12.5, c["text"]))
     tag = f"D{varga['n']} · Lahiri" if varga else "Lahiri · Whole Sign"

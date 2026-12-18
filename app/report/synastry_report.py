@@ -8,9 +8,10 @@ from __future__ import annotations
 from datetime import date
 
 from .. import interp
-from ..astro.names import ASPECTS, PLANETS, SIGN_GLYPH, SIGNS
+from ..astro.names import ASPECTS, PLANETS, SIGN_GLYPH, SIGNS, aspect_name, nakshatra_name, planet_name
+from ..langs import pick
 from ..astro.render import synastry_wheel_svg
-from .builder import HERE, SIGIL, e, ltr, png_uri, tvs
+from .builder import HERE, SIGIL, cols, e, ltr, png_uri, tvs
 from .links import footer_html
 
 L = {
@@ -69,6 +70,62 @@ L = {
         "disc": "For cultural and reflective purposes; it does not replace the couple's own judgment or professional advice.",
         "prepared": "Prepared on", "fire": "Fire", "earth": "Earth", "air": "Air", "water": "Water",
     },
+    "ru": {
+        "brand": "Алхимик", "title": "Отчёт о совместимости", "and": "и",
+        "ak": "Аштакута (ведическая)", "harm": "Западная гармония", "score": "Индекс контактов",
+        "part_w": "Западная совместимость", "part_w_sub": "Контакты между двумя картами и дома, которые каждый включает у другого",
+        "part_v": "Ведическая совместимость", "part_v_sub": "Сопоставление гун (36 баллов) и проверка на Манглик по сидерической Луне",
+        "themes_h": "Темы отношений", "soft": "Гармонично", "hard": "Напряжённо", "intense": "Интенсивно",
+        "no_contacts": "Здесь нет основных контактов, так что это не центральная тема союза.",
+        "elements_h": "Баланс стихий", "overlays_h": "Дома, которые включает каждый",
+        "overlay_line": "Планеты {b} в домах {a}", "no_time": "Нужно точное время рождения: {a}.",
+        "house": "Дом", "planet": "Планета", "aspects_h": "Самые сильные контакты",
+        "ak_h": "Сопоставление по аштакуте", "koota": "Кута", "points": "Баллы",
+        "ak_note": "Классически первая карта читается как сторона жениха, а вторая как сторона невесты для пяти кут "
+                   "(Варна, Вашья, Тара, Йони, Гана).",
+        "verdict": {"excellent": "Отлично (33+)", "good": "Хорошо (25–32)", "average": "Приемлемо (18–24)",
+                    "low": "Низко (меньше 18)"},
+        "dosha_h": "Предупреждения", "dosha": {"nadi": "Нади-доша: у обоих одинаковая Нади; советуем показать карты специалисту.",
+                                               "bhakoot": "Бхакут-доша: знаки Луны стоят в положении 2/12, 5/9 или 6/8.",
+                                               "gana": "Разные ганы: разный базовый темперамент, нужны терпение и понимание."},
+        "manglik_h": "Проверка на Манглик (Куджа-доша)", "manglik_yes": "Манглик", "manglik_no": "Не Манглик",
+        "from_lagna": "от лагны", "from_moon": "от Луны",
+        "manglik_bal": "У обоих одинаковое положение, и по традиции это смягчает влияние.",
+        "manglik_unbal": "Положение у партнёров разное; стоит посмотреть периоды и полные карты.",
+        "moon_h": "Сидерическая Луна", "closing_h": "Прежде чем закрыть отчёт",
+        "closing": "Совместимость не приговор отношениям, а карта лёгких мест и мест, где нужны усилия. Напряжённые "
+                   "темы становятся источником роста, когда оба их замечают, а гармоничным тоже нужна забота.",
+        "disc": "Материал носит культурный и ознакомительный характер и не заменяет решения пары и совета специалиста.",
+        "prepared": "Подготовлено", "fire": "Огонь", "earth": "Земля", "air": "Воздух", "water": "Вода",
+    },
+    "kk": {
+        "brand": "Алхимик", "title": "Үйлесімділік есебі", "and": "және",
+        "ak": "Аштакута (ведалық)", "harm": "Батыстық үйлесім", "score": "Байланыс көрсеткіші",
+        "part_w": "Батыстық үйлесімділік", "part_w_sub": "Екі карта арасындағы байланыстар және әрқайсысы екіншісінде белсендіретін үйлер",
+        "part_v": "Ведалық үйлесімділік", "part_v_sub": "Гуна сәйкестігі (36 ұпай) және сидерикалық Ай бойынша Манглик тексеруі",
+        "themes_h": "Қарым-қатынас тақырыптары", "soft": "Үйлесімді", "hard": "Шиеленісті", "intense": "Қарқынды",
+        "no_contacts": "Бұл жерде негізгі байланыстар жоқ, сондықтан бұл одақтың басты тақырыбы емес.",
+        "elements_h": "Стихиялар тепе-теңдігі", "overlays_h": "Әрқайсысы белсендіретін үйлер",
+        "overlay_line": "{b} планеталары {a} үйлерінде", "no_time": "Нақты туған уақыты керек: {a}.",
+        "house": "Үй", "planet": "Планета", "aspects_h": "Ең күшті байланыстар",
+        "ak_h": "Аштакута сәйкестігі", "koota": "Кута", "points": "Ұпай",
+        "ak_note": "Дәстүр бойынша бірінші карта күйеу жігіттің, екіншісі қалыңдықтың жағы ретінде бес кута бойынша "
+                   "оқылады (Варна, Вашья, Тара, Йони, Гана).",
+        "verdict": {"excellent": "Тамаша (33+)", "good": "Жақсы (25–32)", "average": "Қолайлы (18–24)",
+                    "low": "Төмен (18-ден аз)"},
+        "dosha_h": "Ескертулер", "dosha": {"nadi": "Нади доша: екеуінің Надиі бірдей; маманға көрсеткен жөн.",
+                                           "bhakoot": "Бхакут доша: Ай белгілері 2/12, 5/9 немесе 6/8 қатынасында.",
+                                           "gana": "Ганалар әртүрлі: негізгі мінез әртүрлі, сабыр мен түсіністік керек."},
+        "manglik_h": "Манглик тексеруі (Куджа доша)", "manglik_yes": "Манглик", "manglik_no": "Манглик емес",
+        "from_lagna": "лагнадан", "from_moon": "Айдан",
+        "manglik_bal": "Екеуінде жағдай бірдей, дәстүр бойынша бұл әсерді жұмсартады.",
+        "manglik_unbal": "Екеуінде жағдай әртүрлі; кезеңдер мен толық карталарды қараған жөн.",
+        "moon_h": "Сидерикалық Ай", "closing_h": "Есепті жаппас бұрын",
+        "closing": "Үйлесімділік қарым-қатынасқа үкім емес, жеңіл жерлер мен күш қажет жерлердің картасы. Шиеленісті "
+                   "тақырыптар екеуі де байқағанда өсу көзіне айналады, ал үйлесімдісіне де қамқорлық керек.",
+        "disc": "Мазмұн мәдени және танымдық мақсатта берілген, жұптың өз шешімі мен маман кеңесін алмастырмайды.",
+        "prepared": "Дайындалған күні", "fire": "От", "earth": "Жер", "air": "Ауа", "water": "Су",
+    },
 }
 HOUSES_FALLBACK = {
     "ar": ["الذات", "المال والقيم", "التواصل", "البيت والجذور", "الحب والإبداع", "العمل اليومي والصحة",
@@ -76,17 +133,24 @@ HOUSES_FALLBACK = {
     "en": ["Self", "Money & values", "Communication", "Home & roots", "Love & creativity", "Daily work & health",
            "Partnership", "Intimacy & shared resources", "Vision & travel", "Career & status", "Friends & hopes",
            "Inner life & retreat"],
+    "ru": ["Личность", "Деньги и ценности", "Общение", "Дом и корни", "Любовь и творчество", "Работа и здоровье",
+           "Партнёрство", "Близость и общие ресурсы", "Мировоззрение и путешествия", "Карьера и статус",
+           "Друзья и надежды", "Внутренний мир и уединение"],
+    "kk": ["Тұлға", "Ақша және құндылықтар", "Қарым-қатынас", "Үй және тамыр", "Махаббат және шығармашылық",
+           "Жұмыс және денсаулық", "Серіктестік", "Жақындық және ортақ ресурстар", "Дүниетаным және саяхат",
+           "Мансап және мәртебе", "Достар және үміттер", "Ішкі әлем және оңашалық"],
 }
 
 
 class SynReport:
     def __init__(self, names: list[str], base: dict, det: dict, lang: str = "ar"):
         self.names, self.base, self.d = names, base, det
-        self.lang = "ar" if lang == "ar" else "en"
+        self.lang = lang if lang in L else "en"
+        self.dl = "ar" if self.lang == "ar" else "en"  # computed themes and kootas carry ar/en only
         self.t = L[self.lang]
 
     def pn(self, k: str) -> str:
-        return PLANETS[k][1 if self.lang == "ar" else 2] if k in PLANETS else k
+        return planet_name(k, self.lang) if k in PLANETS else k
 
     def sign(self, i: int) -> str:
         return SIGNS[self.lang][i % 12]
@@ -94,7 +158,7 @@ class SynReport:
     def house_name(self, n: int) -> str:
         ref = (interp._reference or {}).get("western_houses") or {}
         h = (ref.get(str(n)) or {}).get("name") or {}
-        return h.get(self.lang) or HOUSES_FALLBACK[self.lang][n - 1]
+        return pick(h, self.lang) or HOUSES_FALLBACK[self.lang][n - 1]
 
     def cover(self) -> str:
         t, a, b = self.t, *self.names
@@ -118,7 +182,7 @@ class SynReport:
         g = ASPECTS[x["type"]]
         a, b = self.names
         return (f'<tr><td>{tvs(PLANETS[x["a"]][0])} {e(self.pn(x["a"]))} <small>({e(a)})</small></td>'
-                f'<td class="ag">{tvs(g[0])} {e(g[1] if self.lang == "ar" else g[2])}</td>'
+                f'<td class="ag">{tvs(g[0])} {e(aspect_name(x["type"], self.lang))}</td>'
                 f'<td>{tvs(PLANETS[x["b"]][0])} {e(self.pn(x["b"]))} <small>({e(b)})</small></td>'
                 f'<td>{ltr(f"{x["orb"]:.1f}°")}</td><td>{self.pill(x["nature"])}</td></tr>')
 
@@ -137,10 +201,10 @@ class SynReport:
             rows = "".join(self.aspect_row(x) for x in th["aspects"])
             intense = f' · {t["intense"]} {th["intense"]}' if th["intense"] else ""
             body = (f'<table class="pos syn">{rows}</table>' if rows else f'<p class="note">{t["no_contacts"]}</p>')
-            out.append(f'<article class="entry theme"><header class="eh"><h4>{e(th[self.lang])}</h4>'
+            out.append(f'<article class="entry theme"><header class="eh"><h4>{e(th[self.dl])}</h4>'
                        f'<span class="tc">{t["soft"]} {th["soft"]} · {t["hard"]} {th["hard"]}'
                        f'{intense}</span></header>'
-                       f'<p class="summary">{e(th["about_" + self.lang])}</p>{bar}{body}</article>')
+                       f'<p class="summary">{e(th["about_" + self.dl])}</p>{bar}{body}</article>')
 
         out.append(f'<h2 class="sh">{t["elements_h"]}</h2><div class="balance">')
         for i, nm in enumerate(self.names):
@@ -175,7 +239,7 @@ class SynReport:
         out = [self.opener(t["part_v"], t["part_v_sub"], "II"), '<section class="part">']
         moons = "".join(
             f'<div class="mc"><span class="ml">{e(nm)}</span><span class="mv">{tvs(SIGN_GLYPH[m["sign"]])} '
-            f'{e(self.sign(m["sign"]))}</span><span class="ml">{e(m["nak"]["name_ar"] if self.lang == "ar" else m["nak"]["name"])} · {m["nak"]["pada"]}</span></div>'
+            f'{e(self.sign(m["sign"]))}</span><span class="ml">{e(nakshatra_name(m["nak"]["name"], self.lang, m["nak"].get("name_ar", "")))} · {m["nak"]["pada"]}</span></div>'
             for nm, m in zip(self.names, v["moon"]))
         out.append(f'<h2 class="sh">{t["moon_h"]}</h2><div class="moons">{moons}</div>')
         out.append(f'<h2 class="sh">{t["ak_h"]}</h2>')
@@ -188,13 +252,13 @@ class SynReport:
             if "a" in det:
                 def nm(x):
                     if isinstance(x, (tuple, list)):
-                        return x[0] if self.lang == "ar" else x[1]
+                        return x[0] if self.dl == "ar" else x[1]
                     return self.pn(x)
                 pair = f'{e(nm(det["a"]))} · {e(nm(det["b"]))}'
             elif "pair" in det:
                 pair = ltr(det["pair"])
             full = k["points"] >= k["max"]
-            rows.append(f'<tr class="{"cur" if full else ""}"><td><b>{e(k[self.lang])}</b><br><small>{e(k["about_" + self.lang])}</small></td>'
+            rows.append(f'<tr class="{"cur" if full else ""}"><td><b>{e(k[self.dl])}</b><br><small>{e(k["about_" + self.dl])}</small></td>'
                         f'<td>{pair}</td><td class="pts">{ltr(f"{k["points"]:g} / {k["max"]}")}</td></tr>')
         out.append(f'<table class="pos ak"><thead><tr><th>{t["koota"]}</th><th>{e(self.names[0])} · {e(self.names[1])}</th>'
                    f'<th>{t["points"]}</th></tr></thead><tbody>{"".join(rows)}</tbody></table>')
@@ -243,7 +307,7 @@ h3.bn { font-size: 10.5pt; color: var(--verd); margin: 2mm 0 2mm; }
 .moons { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
 .mc { background: var(--mist); padding: 3mm 4mm; border-radius: 1.5mm; }
 .mc span { display: block; } .ml { font-size: 8.6pt; color: var(--mute); }
-.mv { font: 700 13pt "PlexLat", "PlexAr", "DejaVu Sans"; color: var(--night); }
+.mv { font: 700 13pt "PlexLat", "PlexCyr", "PlexAr", "DejaVu Sans"; color: var(--night); }
 .cover .btv { font-size: 16pt; } .cover .btl { font-size: 9pt; }
 .dasha .now b.tot .ltr { font-size: 20pt; color: #fff; }
 table.ak td.pts { white-space: nowrap; font-weight: 600; color: var(--verd); }
@@ -283,6 +347,30 @@ CL = {
            "moon_h": "Moon-sign relation and Tara", "manglik_h": "Manglik (Kuja dosha)",
            "policy": "Gender-neutral: every directional koota is computed both ways and averaged.",
            "soft": "Harmonious", "hard": "Tense", "neutral": "Neutral", "pct_note": "The percentage is an approximate indicator (60% Western + 40% Ashtakoota), not a verdict."},
+    "ru": {"overall": "Общий индекс", "western": "Западная", "vedic": "Аштакута", "dims_h": "Измерения отношений",
+           "dims": {"attraction": "Притяжение", "communication": "Общение", "values": "Ценности",
+                    "stability": "Стабильность", "friction": "Трения"},
+           "levels": {"high": "Высокий", "mid": "Средний", "low": "Низкий"},
+           "signs_h": "Солнце, Луна, Венера и Марс", "aspects_h": "Контакты между картами",
+           "more_aspects": "Другие контакты", "overlay_h": "Планеты {b} в домах {a}", "balance_h": "Стихии и модальности",
+           "composite_h": "Композитная карта (сам союз)", "composite_note": "Композитная карта строится по средним точкам планет обоих партнёров и описывает отношения как третью сущность.",
+           "no_time": "Нужно точное время рождения: {a}.", "vedic_h": "Сопоставление по аштакуте", "koota": "Кута",
+           "doshas_h": "Доши и смягчения", "cancel_note": "Смягчения различаются в разных школах и не являются приговором.",
+           "moon_h": "Связь знаков Луны и тара", "manglik_h": "Манглик (Куджа-доша)",
+           "policy": "Расчёт нейтрален к полу: каждая направленная кута считается в обе стороны и усредняется.",
+           "soft": "Гармонично", "hard": "Напряжённо", "neutral": "Нейтрально", "pct_note": "Процент приблизительный (60% западная часть + 40% аштакута) и не является приговором отношениям."},
+    "kk": {"overall": "Жалпы көрсеткіш", "western": "Батыстық", "vedic": "Аштакута", "dims_h": "Қарым-қатынас өлшемдері",
+           "dims": {"attraction": "Тартылыс", "communication": "Қарым-қатынас", "values": "Құндылықтар",
+                    "stability": "Тұрақтылық", "friction": "Үйкеліс"},
+           "levels": {"high": "Жоғары", "mid": "Орташа", "low": "Төмен"},
+           "signs_h": "Күн, Ай, Шолпан және Марс", "aspects_h": "Карталар арасындағы байланыстар",
+           "more_aspects": "Қосымша байланыстар", "overlay_h": "{b} планеталары {a} үйлерінде", "balance_h": "Стихиялар мен модальділіктер",
+           "composite_h": "Композит карта (одақтың өзі)", "composite_note": "Композит карта екі серіктес планеталарының орта нүктелерінен құрылады және қарым-қатынасты үшінші тұлға ретінде сипаттайды.",
+           "no_time": "Нақты туған уақыты керек: {a}.", "vedic_h": "Аштакута сәйкестігі", "koota": "Кута",
+           "doshas_h": "Дошалар және жұмсартулар", "cancel_note": "Жұмсартулар мектептерге қарай әртүрлі және үкім емес.",
+           "moon_h": "Ай белгілерінің байланысы және тара", "manglik_h": "Манглик (Куджа доша)",
+           "policy": "Есептеу жынысқа бейтарап: әр бағытталған кута екі жаққа есептеліп, орташасы алынады.",
+           "soft": "Үйлесімді", "hard": "Шиеленісті", "neutral": "Бейтарап", "pct_note": "Пайыз шамамен алынған көрсеткіш (60% батыстық + 40% аштакута), қарым-қатынасқа үкім емес."},
 }
 TONE_PILL = {"very_favorable": "good", "favorable": "good", "supportive": "good", "strong": "good", "neutral": "calm",
              "mixed": "mixed", "challenging": "hard", "difficult": "hard", "very_demanding": "hard", "demanding": "hard"}
@@ -409,7 +497,7 @@ class CompatReport(SynReport):
                 out.append(f'<p class="note">{e(c["cancel_note"])}</p>')
         out.append(f'<h2 class="sh">{c["moon_h"]}</h2>')
         out.append(self.ent(v["moon_relation"]))
-        out.append('<div class="cols">' + "".join(self.ent(x, full=True, cls="compact") for x in v["tara"] if x) + "</div>")
+        out.append(cols([self.ent(x, full=True, cls="compact") for x in v["tara"] if x]))
         out.append(f'<h2 class="sh">{c["manglik_h"]}</h2>')
         out.append(self.ent(v["manglik"]["entry"]))
         for nm, p in zip(self.names, v["manglik"]["people"]):
@@ -430,9 +518,9 @@ class CompatReport(SynReport):
 
 
 COMPAT_CSS = """
-.cv-band { font: 700 15pt "KufiLat", "KufiAr"; color: var(--brass-lt); margin: 0 0 4mm; }
-.dim { margin-bottom: 3mm; break-inside: avoid; } .dim .bl { width: 22mm; font-weight: 600; }
-.entry.dimtxt { margin: 1mm 0 3mm; } .entry.dimtxt .eh h4 { font-size: 9.6pt; color: var(--verd); }
+.cv-band { font: 700 15pt "KufiLat", "PlexCyr", "KufiAr"; color: var(--brass-lt); margin: 0 0 4mm; }
+.dim { margin-bottom: 3mm; } .dim > .bar { break-after: avoid; } .dim .bl { width: 22mm; font-weight: 600; }
+.entry.dimtxt { margin: 1mm 0 3mm; break-inside: auto; } .entry.dimtxt .eh h4 { font-size: 9.6pt; color: var(--verd); }
 .footer-note { margin-top: 6mm; padding: 4mm 5mm; border: 0.8pt solid var(--brass); background: var(--gold-lt);
   font-size: 9.6pt; line-height: 1.8; break-inside: avoid; }
 """
