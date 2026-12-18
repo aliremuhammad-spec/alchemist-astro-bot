@@ -910,6 +910,14 @@
     });
   }
 
+  /* Admin content tab: how many entries of a database have Russian and Kazakh text */
+  const dbLangs = (st) => {
+    const l = st && st.entries && st.langs;
+    if (!l) return "";
+    const one = (k, n) => `<span class="${n ? "" : "lang-miss"}">${k} <b class="num">${n}</b></span>`;
+    return ` · ${one("RU", l.ru || 0)} · ${one("KK", l.kk || 0)}`;
+  };
+
   /* Russian: the user confirms they are not a citizen of the Russian Federation (152-FZ) before Russian
      is switched on. Always shown in Russian; resolves true only after the box is ticked and confirmed. */
   async function ruGate() {
@@ -1828,11 +1836,11 @@
     const ip = await api("/api/admin/interp").catch(() => ({ entries: 0 }));
     const rs = await api("/api/admin/resellers").catch(() => ({ items: [], default: [] }));
     $("#admin").innerHTML = `<section class="card form"><h3>${T("interp_h")}</h3>
-      <p class="${ip.entries ? "" : "warn"}"><b class="num">${ip.entries}</b> ${T("interp_n")}${ip.version ? ` · <span class="num">v${esc(ip.version)}</span>` : ""}</p>
-      <p class="${ip.compat && ip.compat.entries ? "" : "warn"}">${T("compat_db")}: <b class="num">${(ip.compat || {}).entries || 0}</b> ${T("interp_n")}${ip.compat && ip.compat.version ? ` · <span class="num">v${esc(ip.compat.version)}</span>` : ""}</p>
-      <p class="${ip.acg && ip.acg.entries ? "" : "warn"}">${T("acg_db")}: <b class="num">${(ip.acg || {}).entries || 0}</b> ${T("interp_n")}${ip.acg && ip.acg.version ? ` · <span class="num">v${esc(ip.acg.version)}</span>` : ""}</p>
+      <p class="${ip.entries ? "" : "warn"}"><b class="num">${ip.entries}</b> ${T("interp_n")}${ip.version ? ` · <span class="num">v${esc(ip.version)}</span>` : ""}${dbLangs(ip)}</p>
+      <p class="${ip.compat && ip.compat.entries ? "" : "warn"}">${T("compat_db")}: <b class="num">${(ip.compat || {}).entries || 0}</b> ${T("interp_n")}${ip.compat && ip.compat.version ? ` · <span class="num">v${esc(ip.compat.version)}</span>` : ""}${dbLangs(ip.compat)}</p>
+      <p class="${ip.acg && ip.acg.entries ? "" : "warn"}">${T("acg_db")}: <b class="num">${(ip.acg || {}).entries || 0}</b> ${T("interp_n")}${ip.acg && ip.acg.version ? ` · <span class="num">v${esc(ip.acg.version)}</span>` : ""}${dbLangs(ip.acg)}</p>
       <label class="switch mt8"><input type="checkbox" id="acgon" ${ip.acg_on ? "checked" : ""}> ${T("acg_on")}</label>
-      <p class="${ip.timing && ip.timing.entries ? "" : "warn"}">${T("timing_db")}: <b class="num">${(ip.timing || {}).entries || 0}</b> ${T("interp_n")}${ip.timing && ip.timing.version ? ` · <span class="num">v${esc(ip.timing.version)}</span>` : ""}</p>
+      <p class="${ip.timing && ip.timing.entries ? "" : "warn"}">${T("timing_db")}: <b class="num">${(ip.timing || {}).entries || 0}</b> ${T("interp_n")}${ip.timing && ip.timing.version ? ` · <span class="num">v${esc(ip.timing.version)}</span>` : ""}${dbLangs(ip.timing)}</p>
       <label class="switch mt8"><input type="checkbox" id="trson" ${ip.transits_on ? "checked" : ""}> ${T("transits_on")}</label>
       <button class="btn ghost mt8" id="trtest" ${ip.timing && ip.timing.entries ? "" : "disabled"}>${T("transits_test")}</button>
       <label for="ipf">${T("interp_up")}</label><input id="ipf" type="file" accept=".sqlite,.db,.json,.gz,.bin">

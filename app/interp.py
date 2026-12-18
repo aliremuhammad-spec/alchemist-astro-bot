@@ -188,8 +188,9 @@ class Store:
         return bool(self.index)
 
     def status(self) -> dict:
-        return {"entries": sum(1 for k in self.index if k[0] != "id"), "version": self.meta.get("version"),
-                "generated": self.meta.get("generated")}
+        rows = [d for k, d in self.index.items() if k[0] != "id"]
+        return {"entries": len(rows), "version": self.meta.get("version"), "generated": self.meta.get("generated"),
+                "langs": {l: sum(1 for d in rows if d.get(l)) for l in ("ru", "kk")}}   # entries with text in it
 
     def get(self, system: str, category: str, k1=None, k2=None, k3=None) -> dict | None:
         return self.index.get((system, category, _norm(k1), _norm(k2), _norm(k3)))

@@ -63,3 +63,9 @@ def test_footer_and_charts_follow_the_language():
 def test_long_entries_may_split_across_pages():
     assert cols(["<article>x</article>"]) == '<div class="cols"><article>x</article></div>'
     assert 'class="cols flow"' in cols(["<article>" + "я" * 1200 + "</article>"])
+
+
+def test_admin_status_counts_entries_per_language():
+    _load()
+    st = interp.natal.status()
+    assert st["entries"] == 1 and st["langs"] == {"ru": 1, "kk": 1}
