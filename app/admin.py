@@ -292,8 +292,7 @@ async def content_status(_: dict = Depends(admin_user)):
     return {
         "daily_url": (await db.kv_get("daily_url", settings.daily_url) or settings.daily_url),
         "weekly_url": (await db.kv_get("weekly_url", settings.weekly_url) or settings.weekly_url),
-        "daily_url_en": await content.feed_url("daily_url_en"),
-        "weekly_url_en": await content.feed_url("weekly_url_en"),
+        **{k: await content.feed_url(k) for k in _FEED_KEYS},
         "days_en": [r["day"].isoformat() for r in await db.pool().fetch(
             "SELECT day FROM content_daily_en ORDER BY day DESC LIMIT 7")],
         "premium_stars": int(await db.kv_get("premium_stars", str(settings.premium_stars))),
@@ -306,11 +305,21 @@ async def content_status(_: dict = Depends(admin_user)):
     }
 
 
+_FEED_KEYS = ("daily_url_en", "weekly_url_en", "daily_url_ru", "weekly_url_ru", "monthly_url_ru",
+              "daily_url_kk", "weekly_url_kk", "monthly_url_kk")
+
+
 class SettingsIn(BaseModel):
     daily_url: str | None = None
     weekly_url: str | None = None
     daily_url_en: str | None = None
     weekly_url_en: str | None = None
+    daily_url_ru: str | None = None
+    weekly_url_ru: str | None = None
+    monthly_url_ru: str | None = None
+    daily_url_kk: str | None = None
+    weekly_url_kk: str | None = None
+    monthly_url_kk: str | None = None
     premium_stars: int | None = Field(None, ge=1, le=10000)
     syn_report_stars: int | None = Field(None, ge=1, le=10000)
     gift_url: str | None = None
@@ -325,9 +334,11 @@ async def save_settings(body: SettingsIn, _: dict = Depends(admin_user)):
     if body.weekly_url is not None:
         await db.kv_set("weekly_url", body.weekly_url.strip())
         scheduler.set_url("weekly_url", body.weekly_url.strip() or settings.weekly_url)
-    for key in ("daily_url_en", "weekly_url_en"):
+    for key in _FEED_KEYS:
         val = getattr(body, key)
         if val is not None:
+            if val.strip() and not val.strip().startswith("https://"):
+                raise HTTPException(400, key)
             await db.kv_set(key, val.strip())
             scheduler.set_url(key, val.strip() or getattr(settings, key))
     if body.premium_stars is not None:
@@ -351,7 +362,7 @@ async def save_settings(body: SettingsIn, _: dict = Depends(admin_user)):
 async def fetch_now(_: dict = Depends(admin_user)):
     out = {}
     for kind, lang, key in content.FEEDS:
-        name = kind if lang == "ar" else f"{kind}_en"
+        name = kind if lang == "ar" else f"{kind}_{lang}"
         url = await content.feed_url(key)
         if not url:
             out[name] = "no url"

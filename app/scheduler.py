@@ -137,7 +137,7 @@ async def _reload() -> None:
 
 
 def _lang(lang: str | None) -> str:
-    return "ar" if lang == "ar" else "en"
+    return lang if lang in ("ar", "ru", "kk") else "en"      # ru/kk fall back to English inside daily_for
 
 
 async def _content(day, lang: str = "ar"):

@@ -24,8 +24,14 @@ SOURCE_TZ = ZoneInfo("Asia/Dubai")
 _AR_SIGN = {n: SIGN_KEYS[i] for i, n in enumerate(SIGNS["ar"])}
 _AR_SIGN.update({n: SIGN_KEYS[i] for i, n in enumerate(SIGNS["en"])})
 _AR_SIGN.update({k.title(): k for k in SIGN_KEYS})
+for _l in ("ru", "kk"):                 # Russian and Kazakh files name the signs in their own language
+    _AR_SIGN.update({n: SIGN_KEYS[i] for i, n in enumerate(SIGNS[_l])})
 WEEKDAYS_AR = ["الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت", "الأحد"]
 WEEKDAYS_EN = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+WEEKDAYS = {"ar": WEEKDAYS_AR, "en": WEEKDAYS_EN, "ru": ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"],
+            "kk": ["Дс", "Сс", "Ср", "Бс", "Жм", "Сн", "Жк"]}
+# the word for Dubai in every language a file may be written in (Russian declines it: Дубая, Дубае)
+_DUBAI = r"(?:دبي|Dubai|Дуба[йяею])"
 
 # ───────────────────────── helpers ─────────────────────────
 
@@ -76,7 +82,7 @@ def fmt_local(dt_utc: datetime, tz: str, ref_day: date | None, lang: str = "ar")
     hm = loc.strftime("%H:%M")
     if ref_day is not None and loc.date() == ref_day:
         return hm
-    wd = (WEEKDAYS_AR if lang == "ar" else WEEKDAYS_EN)[loc.weekday()]
+    wd = WEEKDAYS.get(lang, WEEKDAYS_EN)[loc.weekday()]
     return f"{hm} ({wd} {loc.day}/{loc.month})"
 
 
@@ -96,7 +102,7 @@ def _strip_paren_group(s: str, start: int) -> int:
 def _drop_dubai_parens(s: str) -> str:
     """Remove every parenthesised group that carries a Dubai copy of a time, e.g. '(دبي 28/11 15:21 ثم الأسد)'
     or '(Dubai 28/11 15:21, then Leo)'."""
-    for word in ("دبي", "Dubai"):
+    for word in ("دبي", "Dubai", "Дубай", "Дубая", "Дубае"):
         while True:
             k = s.find(word)
             while k >= 0:
@@ -115,7 +121,14 @@ def _drop_dubai_parens(s: str) -> str:
 
 DAILY_LABELS = {"عامة": "general", "عاطفية": "love", "مالية": "money", "مهنية": "career", "نصيحة اليوم": "advice",
                 "General": "general", "Emotional": "love", "Love": "love", "Financial": "money", "Money": "money",
-                "Career": "career", "Work": "career", "Advice of the day": "advice", "Advice": "advice"}
+                "Career": "career", "Work": "career", "Advice of the day": "advice", "Advice": "advice",
+                "Общее": "general", "Общая": "general", "Любовь": "love", "Чувства": "love", "Эмоции": "love",
+                "Финансы": "money", "Деньги": "money", "Карьера": "career", "Работа": "career",
+                "Совет дня": "advice", "Совет": "advice",
+                "Жалпы": "general", "Махаббат": "love", "Сезім": "love", "Қаржы": "money", "Ақша": "money",
+                "Мансап": "career", "Жұмыс": "career", "Күннің кеңесі": "advice", "Кеңес": "advice"}
+_DATE_WORDS = r"(?:التاريخ|Date|Дата|Күні|Күн)"
+_OVERVIEW_WORDS = ("أجواء", "atmosphere", "атмосфер", "ахуал", "обзор", "шолу")
 
 
 def is_markdown(text: str) -> bool:
@@ -124,7 +137,7 @@ def is_markdown(text: str) -> bool:
 
 
 def parse_daily_md(md: str) -> dict[date, dict]:
-    m = re.search(r"\*\*(?:التاريخ|Date):\*\*[^\n]*?(\d{4}-\d{2}-\d{2})", md)
+    m = re.search(r"\*\*" + _DATE_WORDS + r":\*\*[^\n]*?(\d{4}-\d{2}-\d{2})", md)
     if not m:
         raise ValueError("daily file: missing '**التاريخ:** / **Date:** YYYY-MM-DD'")
     day = date.fromisoformat(m[1])
@@ -147,7 +160,7 @@ def parse_daily_md(md: str) -> dict[date, dict]:
                 elif para:
                     parts.append({"k": "other", "label": "", "text": para})
             data["signs"][key] = {"parts": parts}
-        elif "أجواء" in title or "atmosphere" in title.lower():
+        elif any(w in title.lower() for w in _OVERVIEW_WORDS):
             data["overview"] = [ln[1:].strip() for ln in body.splitlines() if ln.startswith("- ")]
             notes = [ln[1:].strip() for ln in body.splitlines() if ln.startswith(">")]
             if notes:
@@ -157,11 +170,12 @@ def parse_daily_md(md: str) -> dict[date, dict]:
     return {day: data}
 
 
-_DUBAI_CLOCK = re.compile(r"(\d{1,2}):(\d{2})\s*(?:بتوقيت\s+دبي|Dubai\s+time)")
-YOUR_TIME = {"ar": "بتوقيتك", "en": "your time"}
+_DUBAI_TIME = r"(?:بتوقيت\s+دبي|Dubai\s+time|по\s+(?:времени\s+)?Дуба[йяею]|по\s+дубайскому\s+времени|Дубай\s+уақыты(?:мен|\s+бойынша)?)"
+_DUBAI_CLOCK = re.compile(r"(\d{1,2}):(\d{2})\s*" + _DUBAI_TIME)
+YOUR_TIME = {"ar": "بتوقيتك", "en": "your time", "ru": "по вашему времени", "kk": "сіздің уақытыңызбен"}
 
 
-_DUBAI_LABEL = re.compile(r"(?:بتوقيت\s+دبي|Dubai\s+time)(?:\s*\(\+04\))?\s*:")
+_DUBAI_LABEL = re.compile(_DUBAI_TIME + r"(?:\s*\(\+04\))?\s*:")
 _BARE_CLOCK = re.compile(r"(?<![\d:])(\d{1,2}):(\d{2})(?![\d:])")
 _DEGREE = re.compile(r"(?<![\d\u2066])(\d{1,3}°(?:\s?\d{1,2}[′'])?)")
 LRI, PDI = "\u2066", "\u2069"  # keep "22°" whole inside right-to-left text
@@ -172,7 +186,7 @@ def localise_daily(text: str, day: date, tz: str, lang: str = "ar") -> str:
         src = datetime(day.year, day.month, day.day, h, mi, tzinfo=SOURCE_TZ)
         return fmt_local(src.astimezone(timezone.utc), tz, day, lang)
 
-    your = YOUR_TIME[base(lang)]
+    your = YOUR_TIME.get(lang) or YOUR_TIME[base(lang)]
     # "17:47 بتوقيت دبي": the label follows the time.
     text = _DUBAI_CLOCK.sub(lambda m: f"{local(int(m[1]), int(m[2]))} {your}", text)
     # "بتوقيت دبي: ... الساعة 17:47": the label opens the line, so every clock after it is Dubai time.
@@ -180,8 +194,7 @@ def localise_daily(text: str, day: date, tz: str, lang: str = "ar") -> str:
     if lab:
         rest = _BARE_CLOCK.sub(lambda m: local(int(m[1]), int(m[2])), text[lab.end():])
         text = f"{text[:lab.start()]}{your}:{rest}"
-    text = re.sub(r"بتوقيت\s+دبي(\s*\(\+04\))?", "بتوقيتك", text)
-    text = re.sub(r"Dubai\s+time(\s*\(\+04\))?", "your time", text)
+    text = re.sub(_DUBAI_TIME + r"(\s*\(\+04\))?", your, text)
     return _DEGREE.sub(lambda m: f"{LRI}{m[1]}{PDI}", text)
 
 
@@ -224,18 +237,21 @@ def daily_overview_html(data: dict, lang: str, tz: str) -> str:
 # ───────────────────────── weekly ─────────────────────────
 
 WEEKLY_SKIP = ("كيف تُقرأ", "مصادر", "ملاحظات الدشاس", "بيانات للبوت",
-               "How to read", "Sources", "Dasha notes", "Bot data")
+               "How to read", "Sources", "Dasha notes", "Bot data",
+               "Как читать", "Источники", "Заметки о дашах", "Данные для бота",
+               "Қалай оқу", "Дереккөздер", "Даша туралы", "Бот деректері", "Ботқа арналған")
+_DAY_BY_DAY = ("تفصيل الأيام", "day by day", "по дням", "күн сайын", "күндер бойынша")
 _ISO = re.compile(r"`(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?Z)`(?:\s*UTC\b)?")
-_DUBAI_COPY = re.compile(r"[،,]\s*(?:دبي|Dubai)\s+\d{1,2}:\d{2}(?:\s*\(\d{1,2}/\d{1,2}\))?")
+_DUBAI_COPY = re.compile(r"[،,]\s*" + _DUBAI + r"\s+\d{1,2}:\d{2}(?:\s*\(\d{1,2}/\d{1,2}\))?")
 B0, B1 = "\x02", "\x03"  # markers for localised times, turned into <b> after escaping
 _DAY_HEAD = re.compile(r"(\d{1,2})/(\d{1,2})/(\d{4})")
-_DUBAI_HM = re.compile(r"(?<![\d:])(\d{1,2}):(\d{2})\s+(?:دبي|Dubai)")
+_DUBAI_HM = re.compile(r"(?<![\d:])(\d{1,2}):(\d{2})\s+" + _DUBAI)
 
 
 def parse_weekly_md(md: str) -> dict:
     m = re.search(r"```json\s*(\{.*?\})\s*```", md, re.S)
     events = json.loads(m[1]) if m else {}
-    rng = re.search(r"\*\*(?:الأسبوع|Week):\*\*[^\n]*?(\d{4}-\d{2}-\d{2})[^\n]*?(\d{4}-\d{2}-\d{2})", md)
+    rng = re.search(r"\*\*(?:الأسبوع|Week|Неделя|Апта):\*\*[^\n]*?(\d{4}-\d{2}-\d{2})[^\n]*?(\d{4}-\d{2}-\d{2})", md)
     if not rng and not events.get("week_start_utc"):
         raise ValueError("weekly file: missing '**الأسبوع:** من YYYY-MM-DD إلى YYYY-MM-DD'")
     week_start = date.fromisoformat(rng[1]) if rng else date.fromisoformat(events["week_start_utc"][:10])
@@ -247,7 +263,7 @@ def parse_weekly_md(md: str) -> dict:
     for title, body in secs[1:]:
         if any(title.startswith(s) for s in WEEKLY_SKIP):
             continue
-        if "تفصيل الأيام" in title or title.lower().startswith("day by day"):
+        if any(w in title.lower() for w in _DAY_BY_DAY):
             days = []
             for dt, db_ in _sections(body, "### ")[1:]:
                 dm = _DAY_HEAD.search(dt)
@@ -340,17 +356,33 @@ _MONTHS = {
     "نوفمبر": 11, "تشرين الثاني": 11, "ديسمبر": 12, "كانون الأول": 12,
     "january": 1, "february": 2, "march": 3, "april": 4, "may": 5, "june": 6, "july": 7, "august": 8,
     "september": 9, "october": 10, "november": 11, "december": 12,
+    "январь": 1, "января": 1, "февраль": 2, "февраля": 2, "март": 3, "марта": 3, "апрель": 4, "апреля": 4,
+    "май": 5, "мая": 5, "июнь": 6, "июня": 6, "июль": 7, "июля": 7, "август": 8, "августа": 8,
+    "сентябрь": 9, "сентября": 9, "октябрь": 10, "октября": 10, "ноябрь": 11, "ноября": 11,
+    "декабрь": 12, "декабря": 12,
+    "қаңтар": 1, "ақпан": 2, "наурыз": 3, "сәуір": 4, "мамыр": 5, "маусым": 6, "шілде": 7, "тамыз": 8,
+    "қыркүйек": 9, "қазан": 10, "қараша": 11, "желтоқсан": 12,
 }
 _PART_KEYS = {"عامة": "general", "general": "general", "عاطفية": "emotional", "emotional": "emotional",
-              "مالية": "financial", "financial": "financial", "مهنية": "career", "career": "career"}
-_ADVICE = ("نصيحة الشهر", "advice of the month", "month advice", "advice")
-_OVERVIEW = ("نظرة عامة على الشهر", "month overview", "overview")
+              "مالية": "financial", "financial": "financial", "مهنية": "career", "career": "career",
+              "общее": "general", "любовь": "emotional", "чувства": "emotional", "финансы": "financial",
+              "деньги": "financial", "карьера": "career", "работа": "career",
+              "жалпы": "general", "махаббат": "emotional", "сезім": "emotional", "қаржы": "financial",
+              "мансап": "career", "жұмыс": "career"}
+_ADVICE = ("نصيحة الشهر", "advice of the month", "month advice", "advice", "совет месяца", "совет",
+           "айдың кеңесі", "кеңес")
+_OVERVIEW = ("نظرة عامة على الشهر", "month overview", "overview", "обзор месяца", "обзор", "айға шолу", "шолу")
 _LABEL = re.compile(r"^\*\*([^*]{1,40}?):\*\*\s*(.*)$")
 
 
 def _month_of(text: str) -> str | None:
     m = re.search(r"(" + "|".join(sorted(map(re.escape, _MONTHS), key=len, reverse=True)) + r")\s+(\d{4})", text, re.I)
-    return f"{m[2]}-{_MONTHS[m[1].lower()]:02d}" if m else None
+    if m:
+        return f"{m[2]}-{_MONTHS[m[1].lower()]:02d}"
+    # Kazakh puts the year first: "2026 жылғы желтоқсан"
+    m = re.search(r"(\d{4})\s*(?:ж\.|жылғы|жыл)?\s+(" + "|".join(sorted(map(re.escape, _MONTHS), key=len, reverse=True))
+                  + r")", text, re.I)
+    return f"{m[1]}-{_MONTHS[m[2].lower()]:02d}" if m else None
 
 
 def _labelled(body: str) -> list[tuple[str, str]]:
@@ -377,7 +409,7 @@ def parse_monthly_md(md: str) -> dict:
     pre = secs[0][1]
     period, notes = "", []
     for lab, txt in _labelled(pre):
-        if lab.lower() in ("الفترة", "period"):
+        if lab.lower() in ("الفترة", "period", "период", "кезең"):
             period = _md_inline(txt)
         elif txt.startswith(">"):
             notes.append(_md_inline(txt.lstrip("> ").strip()))
@@ -390,7 +422,7 @@ def parse_monthly_md(md: str) -> dict:
     for t, body in secs[1:]:
         key = _AR_SIGN.get(t.strip()) or _AR_SIGN.get(t.strip().title())
         if not key:
-            if not overview and ("أجواء" in t or "atmosphere" in t.lower()):
+            if not overview and any(w in t.lower() for w in _OVERVIEW_WORDS):
                 overview = _md_block_html(body)
             continue
         weeks_raw = _sections(body, "### ")
@@ -413,6 +445,6 @@ def parse_monthly_md(md: str) -> dict:
         signs[key] = {"overview": s_over, "weeks": weeks, "advice": advice}
     if len(signs) != 12:
         raise ValueError(f"monthly file has {len(signs)} signs, expected 12")
-    title = re.sub(r"\s*\((?:English|Arabic|بالعربي|بالإنجليزي)\)", "", title)
+    title = re.sub(r"\s*\((?:English|Arabic|بالعربي|بالإنجليزي|Русский|на русском|Қазақша)\)", "", title)
     return {"format": "md", "month": month, "title": _md_inline(title), "period": period, "notes": notes,
             "overview": overview, "signs": signs}

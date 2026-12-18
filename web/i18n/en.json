@@ -1,4 +1,12 @@
 {
+  "daily_url_ru": "Daily horoscope file (Russian)",
+  "weekly_url_ru": "Weekly picks file (Russian)",
+  "monthly_url_ru": "Monthly forecast file (Russian)",
+  "daily_url_kk": "Daily horoscope file (Kazakh)",
+  "weekly_url_kk": "Weekly picks file (Kazakh)",
+  "monthly_url_kk": "Monthly forecast file (Kazakh)",
+  "feeds_rukk_h": "Russian and Kazakh files",
+  "feeds_rukk_sub": "Optional. Left empty, Russian readers see the English file and Kazakh readers see the Russian one, then English. Same layout as the English file, with sign names and headings in that language.",
   "rg_bye": "Sorry. Under Russian law No. 152-FZ we can't serve citizens of the Russian Federation, so the app isn't available to you. If you pressed Cancel by mistake, open the app again and confirm the statement.",
   "rg_title": "Legal notice",
   "rg_body": "Russian Federal Law No. 152-FZ “On Personal Data” requires the personal data of citizens of the Russian Federation to be stored in databases located in Russia. Our service stores data outside Russia, so we do not collect or process the personal data of Russian citizens.",

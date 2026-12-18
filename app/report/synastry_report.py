@@ -142,6 +142,27 @@ HOUSES_FALLBACK = {
 }
 
 
+# Ashtakoota pair names (the engine gives them in Arabic and English)
+KOOTA_CYR = {
+    "Brahmin": {"ru": "Брахман", "kk": "Брахман"}, "Kshatriya": {"ru": "Кшатрий", "kk": "Кшатрий"},
+    "Vaishya": {"ru": "Вайшья", "kk": "Вайшья"}, "Shudra": {"ru": "Шудра", "kk": "Шудра"},
+    "Quadruped": {"ru": "Четвероногий", "kk": "Төрт аяқты"}, "Human": {"ru": "Человек", "kk": "Адам"},
+    "Water": {"ru": "Водный", "kk": "Су"}, "Wild": {"ru": "Дикий", "kk": "Жабайы"},
+    "Insect": {"ru": "Насекомое", "kk": "Жәндік"},
+    "Horse": {"ru": "Лошадь", "kk": "Жылқы"}, "Elephant": {"ru": "Слон", "kk": "Піл"},
+    "Sheep": {"ru": "Овца", "kk": "Қой"}, "Serpent": {"ru": "Змея", "kk": "Жылан"},
+    "Dog": {"ru": "Собака", "kk": "Ит"}, "Cat": {"ru": "Кошка", "kk": "Мысық"}, "Rat": {"ru": "Крыса", "kk": "Егеуқұйрық"},
+    "Cow": {"ru": "Корова", "kk": "Сиыр"}, "Buffalo": {"ru": "Буйвол", "kk": "Буйвол"},
+    "Tiger": {"ru": "Тигр", "kk": "Жолбарыс"}, "Deer": {"ru": "Олень", "kk": "Бұғы"},
+    "Monkey": {"ru": "Обезьяна", "kk": "Маймыл"}, "Mongoose": {"ru": "Мангуст", "kk": "Мангуст"},
+    "Lion": {"ru": "Лев", "kk": "Арыстан"},
+    "Deva": {"ru": "Дева (божественная)", "kk": "Дева (тәңірлік)"},
+    "Manushya": {"ru": "Манушья (человеческая)", "kk": "Манушья (адами)"},
+    "Rakshasa": {"ru": "Ракшаса (резкая)", "kk": "Ракшаса (қатал)"},
+    "Adi": {"ru": "Ади", "kk": "Ади"}, "Madhya": {"ru": "Мадхья", "kk": "Мадхья"}, "Antya": {"ru": "Антья", "kk": "Антья"},
+}
+
+
 class SynReport:
     def __init__(self, names: list[str], base: dict, det: dict, lang: str = "ar"):
         self.names, self.base, self.d = names, base, det
@@ -158,7 +179,9 @@ class SynReport:
     def house_name(self, n: int) -> str:
         ref = (interp._reference or {}).get("western_houses") or {}
         h = (ref.get(str(n)) or {}).get("name") or {}
-        return pick(h, self.lang) or HOUSES_FALLBACK[self.lang][n - 1]
+        if self.lang in ("ar", "en"):
+            return pick(h, self.lang) or HOUSES_FALLBACK[self.lang][n - 1]
+        return h.get(self.lang) or HOUSES_FALLBACK[self.lang][n - 1]   # the database names houses in ar/en only
 
     def cover(self) -> str:
         t, a, b = self.t, *self.names
@@ -252,7 +275,9 @@ class SynReport:
             if "a" in det:
                 def nm(x):
                     if isinstance(x, (tuple, list)):
-                        return x[0] if self.dl == "ar" else x[1]
+                        if self.dl == "ar":
+                            return x[0]
+                        return (KOOTA_CYR.get(x[1]) or {}).get(self.dl, x[1])
                     return self.pn(x)
                 pair = f'{e(nm(det["a"]))} · {e(nm(det["b"]))}'
             elif "pair" in det:
@@ -392,11 +417,20 @@ class CompatReport(SynReport):
                f'<span class="glyph">{tvs(e(glyph))}</span>' if glyph else "", f'<h4>{e(d["title"])}</h4>{pill}</header>']
         if meta:
             out.append(f'<div class="meta">{meta}</div>')
-        if d.get("summary") and d["summary"] != d["title"]:
-            out.append(f'<p class="summary">{e(d["summary"])}</p>')
-        if full and d.get("text"):
-            out.append('<div class="body">' + "".join(f"<p>{e(p.strip())}</p>" for p in d["text"].split("\n") if p.strip())
-                       + "</div>")
+        paras = [p.strip() for p in (d.get("text") or "").split("\n") if p.strip()] if full else []
+        summ, adv = (d.get("summary") or "").strip(), (d.get("advice") or "").strip()
+        # many entries open their text with the summary and close it with the advice: show each once
+        if paras and summ and paras[0] == summ:
+            paras = paras[1:]
+        elif paras and summ and paras[0].startswith(summ):
+            summ = ""
+        if paras and adv and paras[-1] == adv:
+            paras = paras[:-1]
+        if summ and summ != d["title"]:
+            out.append(f'<p class="summary">{e(summ)}</p>')
+        if full and (paras or adv):
+            if paras:
+                out.append('<div class="body">' + "".join(f"<p>{e(p)}</p>" for p in paras) + "</div>")
             if d.get("advice"):
                 out.append(f'<aside class="advice">{e(d["advice"])}</aside>')
         out.append("</article>")

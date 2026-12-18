@@ -3,6 +3,7 @@ import hmac
 import json
 import time
 from datetime import date, datetime, timezone
+from pathlib import Path
 from urllib.parse import urlencode
 
 import pytest
@@ -402,3 +403,47 @@ def test_synastry_labels_in_every_language():
     for k, *_ in KOOTAS:
         x = _koota_x(k)
         assert x["ru"] and x["about_kk"]
+
+
+def _ru_daily_md():
+    from app.astro.names import SIGNS
+    md = (Path(__file__).parent / "fixtures" / "daily-forecast.md").read_text(encoding="utf-8")
+    md = md.replace("**التاريخ:** الجمعة", "**Дата:** пятница").replace("## أجواء اليوم العامة", "## Общая атмосфера дня")
+    for ar, ru in zip(SIGNS["ar"], SIGNS["ru"]):
+        md = md.replace(f"## {ar}\n", f"## {ru}\n")
+    for ar, ru in (("عامة", "Общее"), ("عاطفية", "Любовь"), ("مالية", "Финансы"), ("مهنية", "Карьера"),
+                   ("نصيحة اليوم", "Совет дня")):
+        md = md.replace(f"**{ar}:**", f"**{ru}:**")
+    return md.replace("بتوقيت دبي", "по времени Дубая")
+
+
+def test_russian_daily_file_is_read_and_times_localised():
+    from app import forecasts
+    (day, data), = forecasts.parse_daily_md(_ru_daily_md()).items()
+    assert day == date(2026, 11, 27) and len(data["signs"]) == 12 and data["overview"]
+    assert [p["k"] for p in data["signs"]["aries"]["parts"]] == ["general", "love", "money", "career", "advice"]
+    body = forecasts.daily_sign_html(data, "aries", "ru", "Asia/Yekaterinburg")
+    assert "19:29 по вашему времени" in body and "Дуба" not in body
+
+
+def test_kazakh_and_russian_monthly_and_weekly_files():
+    from app import forecasts
+    from app.astro.names import SIGNS
+    md = _monthly_md("en").replace("# Monthly Forecast (English): December 2026", "# 2026 жылғы желтоқсан айына болжам")
+    md = md.replace("**Period:**", "**Кезең:**").replace("**Month overview:**", "**Айға шолу:**")
+    md = md.replace("**Advice of the month:**", "**Айдың кеңесі:**").replace("**General:**", "**Жалпы:**")
+    for en, kk in zip(SIGNS["en"], SIGNS["kk"]):
+        md = md.replace(f"## {en}\n", f"## {kk}\n")
+    d = forecasts.parse_monthly_md(md)
+    assert d["month"] == "2026-12" and len(d["signs"]) == 12 and d["signs"]["leo"]["advice"].startswith("advice")
+    assert d["signs"]["leo"]["weeks"][0]["parts"][0]["k"] == "general"
+    assert forecasts._month_of("Прогноз на декабрь 2026") == "2026-12"
+
+    wk = (Path(__file__).parent / "fixtures" / "weekly-elections.md").read_text(encoding="utf-8")
+    wk = wk.replace("**الأسبوع:** من", "**Неделя:** с").replace("## تفصيل الأيام", "## По дням")
+    wk = wk.replace("## كيف تُقرأ الأوقات (للبوت)", "## Как читать время (для бота)").replace("(دبي ", "(Дубай ")
+    w = forecasts.parse_weekly_md(wk)
+    assert w["week_start"] == "2026-11-27" and any("days" in s for s in w["sections"])
+    assert not any(s["title"].startswith("Как читать") for s in w["sections"])
+    view = forecasts.weekly_view(w, "Asia/Yekaterinburg", "ru")
+    assert "Дубай" not in str(view)

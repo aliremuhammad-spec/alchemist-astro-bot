@@ -109,16 +109,24 @@ def _unchanged(url: str, text: str) -> bool:
 
 
 def _t(kind: str, lang: str) -> str:
-    return f"content_{kind}" + ("" if lang == "ar" else "_en")
+    return f"content_{kind}" + ("" if lang == "ar" else f"_{lang if lang in ('en', 'ru', 'kk') else 'en'}")
+
+
+def _reads(lang: str) -> tuple[str, ...]:
+    """Which files a reader's language looks at, in order: ru/kk read their own file when one is set,
+    then the English one."""
+    return {"ar": ("ar",), "ru": ("ru", "en"), "kk": ("kk", "ru", "en")}.get(lang, ("en",))
 
 
 # (kind, lang, settings key) for every forecast file the bot follows
 FEEDS = [("daily", "ar", "daily_url"), ("weekly", "ar", "weekly_url"),
          ("daily", "en", "daily_url_en"), ("weekly", "en", "weekly_url_en"),
-         ("monthly", "ar", "monthly_url"), ("monthly", "en", "monthly_url_en")]
-FEED_LABELS = {("daily", "ar"): "التوقعات اليومية (عربي)", ("weekly", "ar"): "الاختيارات الأسبوعية (عربي)",
-               ("daily", "en"): "التوقعات اليومية (إنكليزي)", ("weekly", "en"): "الاختيارات الأسبوعية (إنكليزي)",
-               ("monthly", "ar"): "التوقعات الشهرية (عربي)", ("monthly", "en"): "التوقعات الشهرية (إنكليزي)"}
+         ("monthly", "ar", "monthly_url"), ("monthly", "en", "monthly_url_en"),
+         ("daily", "ru", "daily_url_ru"), ("weekly", "ru", "weekly_url_ru"), ("monthly", "ru", "monthly_url_ru"),
+         ("daily", "kk", "daily_url_kk"), ("weekly", "kk", "weekly_url_kk"), ("monthly", "kk", "monthly_url_kk")]
+_KIND_AR = {"daily": "التوقعات اليومية", "weekly": "الاختيارات الأسبوعية", "monthly": "التوقعات الشهرية"}
+_LANG_AR = {"ar": "عربي", "en": "إنكليزي", "ru": "روسي", "kk": "كازاخي"}
+FEED_LABELS = {(k, l): f"{_KIND_AR[k]} ({_LANG_AR[l]})" for k, l, _ in FEEDS}
 
 
 async def feed_url(key: str) -> str:
@@ -179,19 +187,21 @@ async def fetch_weekly(url: str, only_if_changed: bool = False, lang: str = "ar"
 
 
 async def weekly_current(lang: str = "ar") -> dict | None:
-    lang = "ar" if lang == "ar" else "en"      # ru/kk read the English files
-    rows = await db.pool().fetch(f"SELECT data FROM {_t('weekly', lang)} ORDER BY week_start DESC LIMIT 2")
-    for r in rows:
-        d = json.loads(r["data"]) if isinstance(r["data"], str) else r["data"]
-        if d.get("format") == "md" and forecasts.weekly_is_current(d):
-            return d
+    for lg in _reads(lang):
+        rows = await db.pool().fetch(f"SELECT data FROM {_t('weekly', lg)} ORDER BY week_start DESC LIMIT 2")
+        for r in rows:
+            d = json.loads(r["data"]) if isinstance(r["data"], str) else r["data"]
+            if d.get("format") == "md" and forecasts.weekly_is_current(d):
+                return d
     return None
 
 
 async def daily_for(d: date, lang: str = "ar") -> dict | None:
-    lang = "ar" if lang == "ar" else "en"      # ru/kk read the English files
-    row = await db.pool().fetchval(f"SELECT data FROM {_t('daily', lang)} WHERE day=$1", d)
-    return json.loads(row) if isinstance(row, str) else row
+    for lg in _reads(lang):
+        row = await db.pool().fetchval(f"SELECT data FROM {_t('daily', lg)} WHERE day=$1", d)
+        if row:
+            return json.loads(row) if isinstance(row, str) else row
+    return None
 
 
 _monthly_cache: dict[str, dict] = {}     # lang -> current month's data (read on every app open)
@@ -208,7 +218,7 @@ async def fetch_monthly(url: str, only_if_changed: bool = False, lang: str = "ar
         """INSERT INTO content_monthly(month,lang,data) VALUES($1,$2,$3::jsonb)
            ON CONFLICT(month,lang) DO UPDATE SET data=EXCLUDED.data, fetched_at=now()""",
         payload["month"], lang, json.dumps(payload, ensure_ascii=False))
-    _monthly_cache.pop(lang, None)
+    _monthly_cache.clear()          # ru/kk readers may have been served another language
     log.info("monthly content %s/%s from %s", payload["month"], lang, url)
     return 12
 
@@ -221,11 +231,15 @@ def this_month() -> str:
 
 async def monthly_current(lang: str = "ar") -> dict | None:
     """This month's forecast if it is in; else the latest one (a new month's file may land a day early)."""
-    lang = "ar" if lang == "ar" else "en"      # ru/kk read the English files
     hit = _monthly_cache.get(lang)
     if hit and hit.get("_for") == this_month():
         return hit
-    rows = await db.pool().fetch("SELECT month, data FROM content_monthly WHERE lang=$1 ORDER BY month DESC LIMIT 3", lang)
+    rows = []
+    for lg in _reads(lang):
+        rows = await db.pool().fetch(
+            "SELECT month, data FROM content_monthly WHERE lang=$1 ORDER BY month DESC LIMIT 3", lg)
+        if rows and any(r["month"] >= this_month() for r in rows):
+            break                       # this reader's own file is current; else try the next language
     if not rows:
         return None
     pick = next((r for r in rows if r["month"] == this_month()), rows[0])

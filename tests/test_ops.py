@@ -721,3 +721,25 @@ def test_russian_cancel_turns_away_until_confirmed():
         await api.set_lang({"lang": "en"}, user)
         await db.close()
     run(go())
+
+
+def test_russian_and_kazakh_feeds_fall_back_to_english():
+    async def go():
+        db = await fresh_db()
+        import json as _j
+        from app import content
+        d = date(2026, 12, 18)
+        put = "INSERT INTO {}(day,data) VALUES($1,$2::jsonb)"
+        await db.pool().execute(put.format("content_daily_en"), d, _j.dumps({"src": "en"}))
+        assert (await content.daily_for(d, "ru"))["src"] == "en"          # no Russian file yet
+        await db.pool().execute(put.format("content_daily_ru"), d, _j.dumps({"src": "ru"}))
+        assert (await content.daily_for(d, "ru"))["src"] == "ru"
+        assert (await content.daily_for(d, "kk"))["src"] == "ru"          # Kazakh reads Russian before English
+        await db.pool().execute(put.format("content_daily_kk"), d, _j.dumps({"src": "kk"}))
+        assert (await content.daily_for(d, "kk"))["src"] == "kk"
+        assert (await content.daily_for(d, "en"))["src"] == "en"
+        assert ("daily", "kk", "daily_url_kk") in content.FEEDS and content.FEED_LABELS[("weekly", "ru")]
+        from app import admin
+        st = await admin.content_status({})
+        assert "daily_url_ru" in st and "weekly_url_kk" in st
+    run(go())

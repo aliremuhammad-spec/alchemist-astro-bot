@@ -204,6 +204,10 @@ CREATE INDEX IF NOT EXISTS relocations_user ON relocations(user_id, at);
 -- English forecast files live in their own tables (same shape as the Arabic ones)
 CREATE TABLE IF NOT EXISTS content_daily_en (LIKE content_daily INCLUDING ALL);
 CREATE TABLE IF NOT EXISTS content_weekly_en (LIKE content_weekly INCLUDING ALL);
+CREATE TABLE IF NOT EXISTS content_daily_ru (LIKE content_daily INCLUDING ALL);
+CREATE TABLE IF NOT EXISTS content_daily_kk (LIKE content_daily INCLUDING ALL);
+CREATE TABLE IF NOT EXISTS content_weekly_ru (LIKE content_weekly INCLUDING ALL);
+CREATE TABLE IF NOT EXISTS content_weekly_kk (LIKE content_weekly INCLUDING ALL);
 
 -- "delete my data": salted hash of erased ids (blocks re-claiming one-time gifts), founder slot kept used
 CREATE TABLE IF NOT EXISTS erased (

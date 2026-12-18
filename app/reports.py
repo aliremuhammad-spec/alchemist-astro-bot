@@ -17,6 +17,13 @@ from fastapi.concurrency import run_in_threadpool
 
 log = logging.getLogger(__name__)
 
+_FAILED = {
+    "ar": "⚠️ صار خطأ أثناء تجهيز التقرير، وما انحسب عليك. جرّب مرة تانية بعد شوي.",
+    "en": "⚠️ Something went wrong while preparing the report; it was not counted. Please try again shortly.",
+    "ru": "⚠️ При подготовке отчёта произошла ошибка, он не был засчитан. Попробуйте ещё раз чуть позже.",
+    "kk": "⚠️ Есепті дайындау кезінде қате шықты, ол есептелмеді. Сәл кейінірек қайталап көріңіз.",
+}
+
 
 @dataclass
 class Job:
@@ -116,10 +123,7 @@ async def _work(bot: Bot) -> None:
                 continue
             log.exception("report %s for %s failed", job.kind, job.uid)
             try:
-                await bot.send_message(job.uid, "⚠️ صار خطأ أثناء تجهيز التقرير، وما انحسب عليك. جرّب مرة تانية بعد شوي."
-                                       if job.lang == "ar" else
-                                       "⚠️ Something went wrong while preparing the report; it was not counted. "
-                                       "Please try again shortly.")
+                await bot.send_message(job.uid, _FAILED.get(job.lang, _FAILED["en"]))
             except Exception:
                 pass
             del e

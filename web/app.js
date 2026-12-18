@@ -7,7 +7,7 @@
   /* ───────────── text ─────────────
      Each language lives in web/i18n/<lang>.json and only the reader's language is downloaded.
      Bump I18N_V whenever a language file changes. BOOT holds the few lines needed before a file arrives. */
-  const I18N_V = 6;
+  const I18N_V = 7;
   const LANGS = ["ar", "en", "ru", "kk"];
   const I18N = {};
   const BOOT = {
@@ -909,6 +909,8 @@
       box.querySelector("[data-l]").focus();
     });
   }
+
+  const FEEDS_RUKK = ["ru", "kk"].flatMap((l) => ["daily", "weekly", "monthly"].map((k) => `${k}_url_${l}`));
 
   /* Admin content tab: how many entries of a database have Russian and Kazakh text */
   const dbLangs = (st) => {
@@ -1850,6 +1852,8 @@
       <label for="wu">${T("weekly_url")}</label><input id="wu" dir="ltr" value="${esc(c.weekly_url)}">
       <label for="due">${T("daily_url_en")}</label><input id="due" dir="ltr" value="${esc(c.daily_url_en || "")}">
       <label for="wue">${T("weekly_url_en")}</label><input id="wue" dir="ltr" value="${esc(c.weekly_url_en || "")}">
+      <details class="mt8"${FEEDS_RUKK.some((k) => c[k]) ? " open" : ""}><summary>${T("feeds_rukk_h")}</summary><p class="muted small">${T("feeds_rukk_sub")}</p>
+      ${FEEDS_RUKK.map((k) => `<label for="f_${k}">${T(k)}</label><input id="f_${k}" dir="ltr" value="${esc(c[k] || "")}">`).join("")}</details>
       <label for="pr">${T("price")}</label><input id="pr" type="number" min="1" max="10000" value="${c.premium_stars}">
       <label for="spr">${T("syn_price")}</label><input id="spr" type="number" min="1" max="10000" value="${c.syn_report_stars}">
       <div class="row mt8"><button class="btn" id="cs">${T("save")}</button><button class="btn ghost" id="cf2">${T("fetch_now")}</button></div></div>
@@ -1864,7 +1868,7 @@
       <section class="card"><h3>${T("bk_h")}</h3><p class="muted small">${T("bk_sub")}</p><button class="btn ghost" id="bkn">${T("bk_now")}</button></section>
       <section class="card"><h3>${T("fetched_days")}</h3>${c.days.length ? `<ul class="plain">${c.days.map((d) => `<li class="num">${d.day} <small class="muted">· ${d.fetched_at.slice(0, 16).replace("T", " ")}</small></li>`).join("")}</ul>` : `<p class="muted small">${T("no_items")}</p>`}</section>`;
     $("#cs").onclick = async () => {
-      try { await post("/api/admin/settings", { daily_url: $("#du").value, weekly_url: $("#wu").value, daily_url_en: $("#due").value, weekly_url_en: $("#wue").value, premium_stars: +$("#pr").value, syn_report_stars: +$("#spr").value }); toast(T("saved")); }
+      try { await post("/api/admin/settings", { daily_url: $("#du").value, weekly_url: $("#wu").value, daily_url_en: $("#due").value, weekly_url_en: $("#wue").value, ...Object.fromEntries(FEEDS_RUKK.map((k) => [k, $("#f_" + k).value.trim()])), premium_stars: +$("#pr").value, syn_report_stars: +$("#spr").value }); toast(T("saved")); }
       catch (e) { toast(friendlyErr(e)); }
     };
     $("#gfs").onclick = async () => {
@@ -1911,7 +1915,7 @@
       try { const r = await api("/api/admin/backup", { method: "POST", body: "{}", timeout: 180000 }); toast(T("bk_ok").replace("{n}", r.counts.users)); } catch (e) { toast(friendlyErr(e)); }
       b.disabled = false;
     };
-    $("#cf2").onclick = async () => { const r = await post("/api/admin/fetch"); toast(`daily: ${r.daily} · weekly: ${r.weekly}`); adContent(); };
+    $("#cf2").onclick = async () => { const r = await post("/api/admin/fetch"); toast(Object.keys(r).filter((k) => r[k] != "no url").map((k) => `${k}: ${r[k].split(":")[0]}`).join(" · ")); adContent(); };
   }
 
   async function adFeedback() {

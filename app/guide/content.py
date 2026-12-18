@@ -164,7 +164,7 @@ GUIDE = {
                 "lead": "اللغة، الاقتراحات، وخصوصيتك.",
                 "shots": ["about"],
                 "bullets": [
-                    "<b>لغة الواجهة:</b> العربية أو English.",
+                    "<b>لغة الواجهة:</b> العربية أو English أو Русский أو Қазақша.",
                     "<b>اقتراح للتطوير:</b> اكتب فكرتك وبتوصل للمطوّر مباشرة. أو <b>/suggest</b>.",
                     "<b>تابعنا على إنستغرام:</b> صفحة الخيميائي والصفحة المتعاونة.",
                     "<b>الخصوصية:</b> شو منجمع وليش، و<b>🗑 مسح بياناتي</b> لمسح كل شي. أو <b>/deletemydata</b>.",
@@ -355,7 +355,7 @@ GUIDE = {
                 "lead": "Language, suggestions and your privacy.",
                 "shots": ["about"],
                 "bullets": [
-                    "<b>Interface language:</b> العربية or English.",
+                    "<b>Interface language:</b> العربية, English, Русский or Қазақша.",
                     "<b>Suggest an improvement:</b> your idea goes straight to the developer. Or type <b>/suggest</b>.",
                     "<b>Follow us on Instagram:</b> The Alchemist and our partner page.",
                     "<b>Privacy:</b> what we collect and why, and <b>🗑 Delete my data</b> to erase everything. Or <b>/deletemydata</b>.",

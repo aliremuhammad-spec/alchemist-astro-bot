@@ -706,8 +706,11 @@ async def cmd_fetch(m: Message):
     lines = []
     for kind, lang, key in content.FEEDS:
         label = content.FEED_LABELS[(kind, lang)]
+        url = await content.feed_url(key)
+        if not url:                     # ru/kk files are optional
+            continue
         try:
-            lines.append(f"✅ {label}: {await content.fetch_feed(kind, lang, await content.feed_url(key))}")
+            lines.append(f"✅ {label}: {await content.fetch_feed(kind, lang, url)}")
         except Exception as e:
             lines.append(f"❌ {label}: {escape(str(e))[:200]}")
     await m.answer("\n".join(lines))
