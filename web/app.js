@@ -1880,11 +1880,12 @@
       applyLang();
       if (S.session.is_admin) { $("#tab-admin").hidden = false; document.querySelector(".tabs").classList.add("six"); }
       api("/api/vargas").then((v) => { S.vargas = v; }).catch(() => {});
-      // Telegram puts tgWebAppData in the hash; only plain words are our own tab links (#daily, #channels…)
+      // Telegram adds tgWebAppData to the hash (#donate?tgWebAppData=… or #donate&…); the leading word is our tab link
       let h = location.hash.replace("#", "");
       const mt = /^match=([A-Za-z0-9]{6,32})/.exec(h) || /^m([A-Za-z0-9]{6,32})$/.exec((tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || "");
       if (mt) { S.matchToken = mt[1]; h = "match"; }
-      const start = (/^[a-z]+$/.test(h) && h) || (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || "chart";
+      const word = (/^([a-z]+)(?=$|[?&])/.exec(h) || [])[1];
+      const start = word || (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || "chart";
       const main = S.session.profiles[0];
       if (start === "donate") { setTab("about", "root"); openDonate(); }
       else if (main && start === "chart") { S.style = main.indian_style; setTab("chart", "root"); await loadProfile(main.id); }
