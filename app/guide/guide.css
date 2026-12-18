@@ -56,10 +56,10 @@ a { color: inherit; text-decoration: none; }
 
 /* contents */
 .toc { page: toc; page-break-after: always; padding-top: 4mm; }
-.toc h2 { font: 700 19pt "KufiLat", "PlexCyr", "KufiAr"; color: #fff; margin-bottom: 6mm; }
+.toc h2 { font: 700 19pt "KufiLat", "PlexCyr", "KufiAr"; color: #fff; margin-bottom: 4mm; }
 .toc ol { list-style: none; margin: 0; padding: 0; }
 .toc li { border-bottom: 0.5pt solid var(--line); }
-.toc a { display: block; padding: 2.6mm 0; }
+.toc a { display: block; padding: 1.75mm 0; }
 .toc .tn { font: 700 9pt "KufiLat"; color: var(--brass); display: inline-block; width: 9mm; }
 .toc .tt { font-size: 10.2pt; }
 .toc em { font-style: normal; font: 500 6.8pt "PlexLat", "PlexCyr", "PlexAr"; color: var(--brass); border: 0.5pt solid var(--brass);
@@ -111,3 +111,14 @@ table.cmds td.c { color: var(--verd); font-weight: 600; width: 30mm; }
 .end-brand { font: 700 13pt "KufiLat", "PlexCyr", "KufiAr"; color: #fff; }
 .end-links { color: var(--brass); font-size: 8.6pt; margin-top: 1mm; }
 .disc { color: var(--mute); font-size: 7.6pt; margin-top: 3mm; }
+
+/* glossary and questions */
+dl.terms { margin: 0 0 2mm; }
+.term { background: var(--card); border-radius: 1.5mm; padding: 2mm 3.2mm; margin-bottom: 2mm; break-inside: avoid; }
+.term dt { font: 700 9.4pt "KufiLat", "PlexCyr", "KufiAr"; color: var(--brass); margin-bottom: 0.6mm; }
+.term dd { margin: 0; color: var(--soft); font-size: 8.9pt; }
+.qa { border-bottom: 0.5pt solid var(--line); padding: 2mm 0 2.4mm; break-inside: avoid; }
+.qa .q { font-weight: 600; color: #fff; margin-bottom: 0.8mm; }
+.qa .q::before { content: "?"; display: inline-block; width: 4.6mm; height: 4.6mm; line-height: 4.6mm; text-align: center;
+  border-radius: 50%; background: var(--brass); color: #1b1630; font: 700 7.5pt "PlexLat"; margin-inline-end: 2mm; }
+.qa .a { color: var(--soft); font-size: 8.9pt; padding-inline-start: 6.6mm; }

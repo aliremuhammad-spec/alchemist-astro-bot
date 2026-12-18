@@ -1,4 +1,4 @@
-"""The user guide PDF: built files, matching content in both languages, and the ways people ask for it."""
+"""The user guide PDF: built files, matching content in all four languages, and the ways people ask for it."""
 from __future__ import annotations
 
 import asyncio
@@ -46,20 +46,43 @@ def test_prebuilt_pdf_is_committed(lang):
     assert data[:5] == b"%PDF-" and 200_000 < len(data) < 5_000_000   # within Telegram's 50 MB and quick to send
 
 
-def test_both_languages_cover_the_same_ground():
-    ar, en = GUIDE["ar"], GUIDE["en"]
-    assert len(ar["sections"]) == len(en["sections"])
-    for a, e in zip(ar["sections"], en["sections"]):
-        assert bool(a.get("premium")) == bool(e.get("premium"))
-        assert len(a.get("steps", [])) == len(e.get("steps", []))
-    assert [c[0] for c in ar["commands"]] == [c[0] for c in en["commands"]]
+@pytest.mark.parametrize("lang", ["ar", "ru", "kk"])
+def test_every_language_covers_the_same_ground(lang):
+    g, en = GUIDE[lang], GUIDE["en"]
+    assert set(g) == set(en)
+    assert len(g["sections"]) == len(en["sections"])
+    for a, e in zip(g["sections"], en["sections"]):
+        assert bool(a.get("premium")) == bool(e.get("premium")), e["title"]
+        for k in ("steps", "bullets", "terms", "faq", "notes", "shots"):
+            assert len(a.get(k, [])) == len(e.get(k, [])), (lang, e["title"], k)
+    assert [c[0] for c in g["commands"]] == [c[0] for c in en["commands"]]
+
+
+def test_guide_is_written_for_beginners():
+    titles = [s["title"] for s in GUIDE["en"]["sections"]]
+    assert titles[0] == "Before you start" and "Astrology in two minutes" in titles and titles[-1] == "Questions and quick fixes"
+    for lang in guide.LANGS:
+        g = GUIDE[lang]
+        assert any(s.get("terms") for s in g["sections"]) and any(s.get("faq") for s in g["sections"])
+        assert "{bot}" in g["sections"][1]["steps"][1]     # how to find the bot is spelled out
+
+
+def test_russian_and_kazakh_button_names_match_the_app():
+    for lang in ("ru", "kk"):
+        d = json.loads((ROOT / "web" / "i18n" / f"{lang}.json").read_text(encoding="utf-8"))
+        text = json.dumps(GUIDE[lang], ensure_ascii=False)
+        for k in ("tab_chart", "tab_syn", "tab_daily", "tab_channels", "tab_about", "new_chart", "calc", "unknown_time",
+                  "full_text", "send", "syn_go", "daily_on", "add_channel", "add_group", "ui_lang", "don_btn", "save"):
+            assert d[k] in text, (lang, k, d[k])
 
 
 def test_every_screenshot_exists():
     for lang in guide.LANGS:
         for s in GUIDE[lang]["sections"]:
             for shot in s.get("shots", []):
-                assert (guide.SHOTS / f"{lang}_{shot}.jpg").exists() or (guide.SHOTS / f"ar_{shot}.jpg").exists(), (lang, shot)
+                assert guide.shot_file(lang, shot).exists(), (lang, shot)
+                if lang in ("ru", "kk"):
+                    assert guide.shot_file(lang, shot).name.startswith(("en_", f"{lang}_")), (lang, shot)   # left-to-right pictures
 
 
 def test_guide_commands_are_real_bot_commands():
@@ -99,8 +122,10 @@ def test_unknown_language_gets_arabic():
     b = DocBot()
     run(guide.send(b, 1, "fr"))
     assert b.docs[0][1].filename == guide.filename("ar")
-    run(guide.send(b, 1, "kk"))                       # Kazakh and Russian readers get the English guide
-    assert b.docs[1][1].filename == guide.filename("en")
+    run(guide.send(b, 1, "kk"))                       # Kazakh and Russian readers get their own guide
+    assert b.docs[1][1].filename == guide.filename("kk") and "нұсқаулығы" in b.docs[1][2]
+    run(guide.send(b, 1, "ru"))
+    assert b.docs[2][1].filename == guide.filename("ru") and "Руководство" in b.docs[2][2]
 
 
 def test_mini_app_has_guide_button_and_strings():
