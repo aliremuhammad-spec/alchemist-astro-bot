@@ -382,3 +382,23 @@ def test_monthly_parser_rejects_incomplete():
     from app import forecasts
     with pytest.raises(ValueError):
         forecasts.parse_monthly_md("# Monthly Forecast: December 2026\n\n## Aries\n\n**Month overview:** x\n")
+
+
+def test_channel_posts_carry_the_channel_in_their_links():
+    from app.bot.handlers import CHANNEL_PARAM, channel_param
+    from app.scheduler import digest_messages
+    data = parse_daily({"date": "2026-12-01", "signs": _signs("نص")})[date(2026, 12, 1)]
+    text = "\n".join(digest_messages("ar", date(2026, 12, 1), data, chat_id=-1001234567890))
+    assert "start=c1001234567890" in text
+    assert CHANNEL_PARAM.match(channel_param(-1001234567890))[2] == "1001234567890"
+    assert CHANNEL_PARAM.match("cd1009")[1] == "d" and not CHANNEL_PARAM.match("channel")
+
+
+def test_synastry_labels_in_every_language():
+    from app.astro.ashtakoota import KOOTAS, _koota_x
+    from app.astro.synastry_detail import THEMES, THEMES_X
+    for key, *_ in THEMES:
+        assert set(THEMES_X[key]) == {"ru", "kk"}
+    for k, *_ in KOOTAS:
+        x = _koota_x(k)
+        assert x["ru"] and x["about_kk"]

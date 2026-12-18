@@ -20,6 +20,8 @@ SEGMENTS = {
     "all": "SELECT id FROM users WHERE NOT blocked",
     "ar": "SELECT id FROM users WHERE NOT blocked AND lang='ar'",
     "en": "SELECT id FROM users WHERE NOT blocked AND lang='en'",
+    "ru": "SELECT id FROM users WHERE NOT blocked AND lang='ru'",
+    "kk": "SELECT id FROM users WHERE NOT blocked AND lang='kk'",
     "daily": "SELECT u.id FROM users u JOIN daily_prefs d ON d.user_id=u.id WHERE d.subscribed AND NOT u.blocked",
     "premium": """SELECT DISTINCT u.id FROM users u JOIN subscriptions s ON s.user_id=u.id
                   WHERE s.ends_at > now() AND NOT u.blocked""",
@@ -232,13 +234,54 @@ async def feedback(_: dict = Depends(admin_user)):
     return [{**dict(r), "created_at": r["created_at"].isoformat()} for r in rows]
 
 
+_chat_info: dict[int, tuple[float, dict]] = {}
+CHAT_INFO_TTL = 1800.0
+
+
+async def _live_info(bot: Bot, chat_id: int, sem: asyncio.Semaphore) -> dict:
+    """Member count and public @name straight from Telegram, cached for half an hour."""
+    loop = asyncio.get_running_loop()
+    hit = _chat_info.get(chat_id)
+    if hit and loop.time() - hit[0] < CHAT_INFO_TTL:
+        return hit[1]
+    info: dict = {"members": None, "username": None}
+    async with sem:
+        try:
+            info["members"] = await asyncio.wait_for(bot.get_chat_member_count(chat_id), 6)
+        except Exception:
+            pass
+        try:
+            ch = await asyncio.wait_for(bot.get_chat(chat_id), 6)
+            info["username"] = getattr(ch, "username", None)
+        except Exception:
+            pass
+    _chat_info[chat_id] = (loop.time(), info)
+    return info
+
+
 @router.get("/chats")
-async def chats(_: dict = Depends(admin_user)):
+async def chats(request: Request, _: dict = Depends(admin_user)):
+    """Every channel/group the bot posts in: Telegram's member count, how many new users its posts
+    brought (users who first opened the bot from that chat's links), and who added the bot."""
     rows = await db.pool().fetch(
-        """SELECT c.chat_id, c.title, c.kind, c.active, c.send_time, c.tz, c.lang, c.last_sent,
-             u.first_name AS owner, u.username AS owner_username
-           FROM broadcast_chats c LEFT JOIN users u ON u.id=c.added_by ORDER BY c.created_at DESC""")
-    return [{**dict(r), "last_sent": r["last_sent"].isoformat() if r["last_sent"] else None} for r in rows]
+        """SELECT c.chat_id, c.title, c.kind, c.active, c.send_time, c.tz, c.lang, c.last_sent, c.created_at,
+             c.added_by, u.first_name AS owner, u.username AS owner_username, coalesce(u.blocked, FALSE) AS owner_blocked,
+             j.n AS joined, j.n7 AS joined7
+           FROM broadcast_chats c LEFT JOIN users u ON u.id=c.added_by
+           LEFT JOIN LATERAL (
+             SELECT count(*) n, count(*) FILTER (WHERE x.created_at > now() - interval '7 days') n7 FROM users x
+             WHERE x.start_param IN ('c' || abs(c.chat_id)::text, 'cd' || abs(c.chat_id)::text)) j ON TRUE
+           ORDER BY c.active DESC, j.n DESC, c.created_at DESC""")
+    bot: Bot = request.app.state.bot
+    sem = asyncio.Semaphore(5)
+    live = await asyncio.gather(*[_live_info(bot, r["chat_id"], sem) for r in rows[:80]])
+    out = []
+    for i, r in enumerate(rows):
+        d = {**dict(r), "last_sent": r["last_sent"].isoformat() if r["last_sent"] else None,
+             "created_at": r["created_at"].isoformat(), "joined": r["joined"] or 0, "joined7": r["joined7"] or 0}
+        d.update(live[i] if i < len(live) else {"members": None, "username": None})
+        out.append(d)
+    return out
 
 
 @router.get("/content")
@@ -256,6 +299,7 @@ async def content_status(_: dict = Depends(admin_user)):
         "premium_stars": int(await db.kv_get("premium_stars", str(settings.premium_stars))),
         "syn_report_stars": int(await db.kv_get("syn_report_stars", "50")),
         "gift_url": await donate.gift_url(),
+        "donate_nudge": await donate.nudge_on(),
         "days": [{"day": r["day"].isoformat(), "fetched_at": r["fetched_at"].isoformat()} for r in days],
         "weeks": [{"week_start": r["week_start"].isoformat(), "fetched_at": r["fetched_at"].isoformat()} for r in weeks],
         "has_today": any(r["day"] == today for r in days),
@@ -270,6 +314,7 @@ class SettingsIn(BaseModel):
     premium_stars: int | None = Field(None, ge=1, le=10000)
     syn_report_stars: int | None = Field(None, ge=1, le=10000)
     gift_url: str | None = None
+    donate_nudge: bool | None = None
 
 
 @router.post("/settings")
@@ -296,6 +341,9 @@ async def save_settings(body: SettingsIn, _: dict = Depends(admin_user)):
         except ValueError:
             raise HTTPException(400, "gift_url")
         await db.kv_set("gift_url", out["gift_url"])
+    if body.donate_nudge is not None:
+        await db.kv_set("donate_nudge", "on" if body.donate_nudge else "off")
+        out["donate_nudge"] = body.donate_nudge
     return out
 
 

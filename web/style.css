@@ -529,3 +529,17 @@ details.fold[open] > summary { margin-bottom: 4px; }
 .don-amounts .chip { min-height: 40px; min-width: 72px; cursor: pointer; }
 .don-amounts .chip[aria-pressed="true"] { border-color: var(--rose); background: color-mix(in srgb, var(--rose) 18%, transparent); color: var(--parchment); }
 .sheet input#don-n { width: 100%; margin: 6px 0 2px; }
+
+/* admin: channels the bot posts in */
+.chat-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0 6px; }
+.chat-stats span { background: var(--ink-2); border: 1px solid var(--line); border-radius: var(--r-s); padding: 8px 10px; display: grid; }
+.chat-stats b { font: 700 18px/1.2 var(--display); }
+.chat-stats small { color: var(--fog); font-size: 12px; }
+.row.wrap { flex-wrap: wrap; gap: 8px; }
+
+/* Russian: citizenship notice */
+.sheet.rugate { max-height: 86vh; overflow: auto; text-align: start; }
+.sheet.rugate ul { padding-inline-start: 18px; margin: 8px 0; }
+.sheet.rugate li { margin: 4px 0; }
+.sheet.rugate .switch { align-items: flex-start; }
+.sheet.rugate .switch input { flex: none; margin-top: 2px; }

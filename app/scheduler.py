@@ -55,7 +55,8 @@ def user_messages(lang: str, sign: int, day, data: dict, tz: str) -> list[str]:
 
 
 def digest_messages(lang: str, day, data: dict, tz: str = "Asia/Damascus", limit: int = 3900,
-                    ref_link: str | None = None) -> list[str]:
+                    ref_link: str | None = None, chat_id: int | None = None) -> list[str]:
+    """chat_id tags the bot links with the channel, so the admin sees how many people each channel brings."""
     parts = [t(lang, "digest_title", date=day.isoformat())]
     ov = forecasts.daily_overview_html(data, lang, tz)
     if ov:
@@ -63,8 +64,10 @@ def digest_messages(lang: str, day, data: dict, tz: str = "Asia/Damascus", limit
     for i, key in enumerate(SIGN_KEYS):
         parts.append(f"{SIGN_GLYPH[i]} <b>{sign_name(i, lang)}</b>\n{forecasts.daily_sign_short(data, key, lang, tz)}")
     if data.get("format") == "md":
-        parts.append(t(lang, "digest_more", link=ref_link or f"https://t.me/{settings.bot_username}?start=daily"))
-    parts.append(t(lang, "digest_footer", link=f"https://t.me/{settings.bot_username}?start=channel"))
+        more = f"cd{abs(chat_id)}" if chat_id else "daily"
+        parts.append(t(lang, "digest_more", link=ref_link or f"https://t.me/{settings.bot_username}?start={more}"))
+    foot = f"c{abs(chat_id)}" if chat_id else "channel"
+    parts.append(t(lang, "digest_footer", link=f"https://t.me/{settings.bot_username}?start={foot}"))
     msgs, cur = [], ""
     for p in parts:
         if len(cur) + len(p) + 2 > limit and cur:
@@ -247,7 +250,7 @@ async def dispatch_chats(bot: Bot) -> None:
                 prev = r.get("_prev")
                 r["last_sent"] = day
                 okall: bool | None = True
-                for msg in digest_messages(r["lang"], day, data, r["tz"], ref_link=r.get("ref_link")):
+                for msg in digest_messages(r["lang"], day, data, r["tz"], ref_link=r.get("ref_link"), chat_id=r["chat_id"]):
                     ok = await _send(bot, r["chat_id"], msg)
                     if ok is False:
                         await db.pool().execute("UPDATE broadcast_chats SET active=FALSE WHERE chat_id=$1",
@@ -319,10 +322,21 @@ async def run_reminders(bot: Bot) -> None:
         log.exception("expiry reminders failed")
 
 
+async def run_donate_nudges(bot: Bot) -> None:
+    from . import donate
+    try:
+        await donate.send_nudges(bot)
+    except Exception:
+        log.exception("donate reminders failed")
+
+
 async def six_hourly(bot: Bot) -> None:
-    """Referral activations and expiry reminders together, so the database wakes once, not twice."""
+    """Referral activations, expiry reminders and the donation reminder together, so the database
+    wakes once, not three times. Four runs a day always land at least twice inside the 10:00-21:00
+    local window the donation reminder uses."""
     await run_referrals(bot)
     await run_reminders(bot)
+    await run_donate_nudges(bot)
 
 
 async def nightly(bot: Bot) -> None:

@@ -7,7 +7,7 @@
   /* ───────────── text ─────────────
      Each language lives in web/i18n/<lang>.json and only the reader's language is downloaded.
      Bump I18N_V whenever a language file changes. BOOT holds the few lines needed before a file arrives. */
-  const I18N_V = 5;
+  const I18N_V = 6;
   const LANGS = ["ar", "en", "ru", "kk"];
   const I18N = {};
   const BOOT = {
@@ -41,6 +41,8 @@
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const haptic = (t = "light") => { try { tg.HapticFeedback.impactOccurred(t); } catch (e) {} };
   const pn = (k) => TM("pl", k);
+  const nakName = (n) => S.lang === "ar" ? n.name_ar : cyr() && NAK_CYR[n.index] ? NAK_CYR[n.index] : n.name;
+  const vargaName = (v) => S.lang === "ar" ? v.ar : cyr() && VARGA_CYR[v.n] ? VARGA_CYR[v.n] : v.name;
   const vn = (k) => { const v = T("vname"); return (v && v[k]) || pn(k); };
   const sn = (i) => T("signs")[i];
   const deg = (d) => { let a = Math.floor(d), m = Math.round((d - a) * 60); if (m === 60) { a += 1; m = 0; } return `<span class="num">${a}°${String(m).padStart(2, "0")}′</span>`; };
@@ -453,7 +455,7 @@
   function vedicDetails(c) {
     const v = c.vedic;
     const dn = (l) => TM("dasha", l);
-    const nk = (n) => `${S.lang === "ar" ? n.name_ar : n.name} <small class="muted">· ${S.lang === "ar" ? "بادا" : "pada"} ${n.pada}</small>`;
+    const nk = (n) => `${nakName(n)} <small class="muted">· ${T("pada")} ${n.pada}</small>`;
     const rows = Object.entries(v.points).map(([k, p]) => `<tr><td>${vn(k)}</td><td>${GLYPHS[p.sign]} ${sn(p.sign)} ${deg(p.deg)}${p.retro && !k.includes("node") ? ' <span class="rx">℞</span>' : ""}</td>
       <td class="num">${p.house || "—"}</td><td>${nk(p.nakshatra)}</td></tr>`).join("");
     const lag = v.lagna ? `<tr class="angle"><td>${T("lagna")}</td><td>${GLYPHS[v.lagna.sign]} ${sn(v.lagna.sign)} ${deg(v.lagna.deg)}</td><td></td><td>${nk(v.lagna.nakshatra)}</td></tr>` : "";
@@ -465,7 +467,7 @@
       const hs = (sg) => vd.lagna == null ? "—" : ((sg - vd.lagna + 12) % 12) + 1;
       const vrows = Object.entries(vd.points).map(([k, p]) => `<tr><td>${vn(k)}</td><td>${GLYPHS[p.sign]} ${sn(p.sign)}${p.retro && !k.includes("node") ? ' <span class="rx">℞</span>' : ""}</td><td class="num">${hs(p.sign)}</td></tr>`).join("");
       const vlag = vd.lagna != null ? `<tr class="angle"><td>${T("lagna")}</td><td>${GLYPHS[vd.lagna]} ${sn(vd.lagna)}</td><td></td></tr>` : "";
-      posCard = `<section class="card"><h3>${T("planets")} · D${S.varga}${vinfo.name ? ` <small class="muted">${esc(S.lang === "ar" ? vinfo.ar : vinfo.name)}</small>` : ""}</h3>
+      posCard = `<section class="card"><h3>${T("planets")} · D${S.varga}${vinfo.name ? ` <small class="muted">${esc(vargaName(vinfo))}</small>` : ""}</h3>
         <div class="scrollx"><table class="tbl"><thead><tr><th></th><th>${T("sign")}</th><th>${T("house")}</th></tr></thead><tbody>${vlag}${vrows}</tbody></table></div>
         <p class="muted small">${T("varga_note")}</p></section>`;
     }
@@ -564,7 +566,7 @@
   function vargaOptions() {
     const prem = isPrem();
     return (S.vargas || [{ n: 1, name: "Rashi", ar: "الراشي" }]).map((v) =>
-      `<option value="${v.n}" ${v.n === S.varga ? "selected" : ""}>${v.n === 1 || v.n === 9 || prem ? "" : "🔒 "}D${v.n} · ${esc(S.lang === "ar" ? v.ar : v.name)}</option>`).join("");
+      `<option value="${v.n}" ${v.n === S.varga ? "selected" : ""}>${v.n === 1 || v.n === 9 || prem ? "" : "🔒 "}D${v.n} · ${esc(vargaName(v))}</option>`).join("");
   }
 
   async function loadVarga(n) {
@@ -622,7 +624,7 @@
     });
     $("#share").onclick = () => {
       const url = `https://t.me/${S.session.meta.bot}`;
-      const text = S.lang === "ar" ? "احسب خارطتك الفلكية الغربية والفيدية مجاناً مع بوت الخيميائي ✨" : "Cast your Western & Vedic birth chart for free ✨";
+      const text = T("share_text");
       openTg(`https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`);
     };
     const del = $("#del");
@@ -826,20 +828,32 @@
   }
 
   const DIMS = { ar: { attraction: "الانجذاب", communication: "التواصل", values: "القيم", stability: "الاستقرار", friction: "الاحتكاك" },
-                 en: { attraction: "Attraction", communication: "Communication", values: "Values", stability: "Stability", friction: "Friction" } };
-  const LVL = { ar: { high: "مرتفع", mid: "متوسط", low: "منخفض" }, en: { high: "High", mid: "Medium", low: "Low" } };
+                 en: { attraction: "Attraction", communication: "Communication", values: "Values", stability: "Stability", friction: "Friction" },
+                 ru: { attraction: "Притяжение", communication: "Общение", values: "Ценности", stability: "Стабильность", friction: "Трения" },
+                 kk: { attraction: "Тартылыс", communication: "Қарым-қатынас", values: "Құндылықтар", stability: "Тұрақтылық", friction: "Үйкеліс" } };
+  const LVL = { ar: { high: "مرتفع", mid: "متوسط", low: "منخفض" }, en: { high: "High", mid: "Medium", low: "Low" },
+                ru: { high: "Высокий", mid: "Средний", low: "Низкий" }, kk: { high: "Жоғары", mid: "Орташа", low: "Төмен" } };
+  const DL = () => (DIMS[S.lang] ? S.lang : "en");
+  // Cyrillic names for Russian and Kazakh (Vedic loanwords), indexed like the engine's lists
+  const NAK_CYR = ["Ашвини", "Бхарани", "Криттика", "Рохини", "Мригашира", "Ардра", "Пунарвасу", "Пушья", "Ашлеша", "Магха",
+    "Пурва Пхалгуни", "Уттара Пхалгуни", "Хаста", "Читра", "Свати", "Вишакха", "Анурадха", "Джйештха", "Мула", "Пурва Ашадха",
+    "Уттара Ашадха", "Шравана", "Дхаништха", "Шатабхиша", "Пурва Бхадрапада", "Уттара Бхадрапада", "Ревати"];
+  const VARGA_CYR = { 1: "Раши", 2: "Хора", 3: "Дреккана", 4: "Чатуртхамша", 7: "Саптамша", 9: "Навамша", 10: "Дашамша",
+    12: "Двадашамша", 16: "Шодашамша", 20: "Вимшамша", 24: "Чатурвимшамша", 27: "Бхамша", 30: "Тримшамша", 40: "Кхаведамша",
+    45: "Акшаведамша", 60: "Шаштиамша" };
+  const cyr = () => S.lang === "ru" || S.lang === "kk";
   const ent = (d, open) => d ? `<details class="ent" ${open ? "open" : ""}><summary><b>${esc(d.title)}</b>${d.summary && d.summary !== d.title ? `<small>${esc(d.summary)}</small>` : ""}</summary>
       ${d.text ? `<div class="pre">${esc(d.text)}</div>` : ""}${d.advice ? `<p class="adv">${esc(d.advice)}</p>` : ""}</details>` : "";
 
   function compatTeaser(t) {
-    const L = S.lang === "ar" ? "ar" : "en";
+    const L = DL();
     return `<section class="card compat"><div class="akbox"><div class="ring" style="--p:${t.overall}"><b class="num">${t.overall}%</b></div>
       <div><b>${esc(t.band || "")}</b><small class="muted">${esc(t.summary || "")}</small></div></div>
       <div class="pills">${t.dimensions.map((d) => `<span class="pill">🔒 ${DIMS[L][d.key]}</span>`).join("")}</div></section>`;
   }
 
   function compatView(r) {
-    const c = r.compat, L = S.lang === "ar" ? "ar" : "en", tab = S.synTab || "s", [A, B] = c.names.map(esc);
+    const c = r.compat, L = DL(), tab = S.synTab || "s", [A, B] = c.names.map(esc);
     const dims = c.dimensions.map((d) => `<div class="theme"><div class="row between"><b>${DIMS[L][d.key]}</b><small class="muted">${LVL[L][d.level]} · <span class="num">${Math.round(d.score)}</span></small></div>
         <div class="tbar ${d.key === "friction" ? "warm" : ""}"><span style="width:${Math.max(3, d.score)}%"></span></div>${d.entry ? `<small class="muted">${esc(d.entry.summary || "")}</small>` : ""}</div>`).join("");
     const ov = (list, a, b) => `<h3>${T("syn_ov_line").replace("{a}", a).replace("{b}", b)}</h3>${list ? list.map((o) => ent(o.entry)).join("") : `<p class="muted small">${T("syn_ov_none")}</p>`}`;
@@ -880,13 +894,44 @@
       box.className = "sheet-back";
       box.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="rl-h">
         <h3 id="rl-h">${T("rl_title")}</h3><p class="muted small">${T("rl_sub")}</p>
-        <div class="grid2"><button class="btn" data-l="ar" lang="ar">العربية</button><button class="btn" data-l="en" lang="en">English</button></div>
+        <div class="grid2"><button class="btn" data-l="ar" lang="ar">العربية</button><button class="btn" data-l="en" lang="en">English</button>
+          <button class="btn" data-l="ru" lang="ru">Русский</button><button class="btn" data-l="kk" lang="kk">Қазақша</button></div>
         <button class="btn ghost block" data-l="">${T("cancel")}</button></div>`;
       const done = (v) => { box.remove(); resolve(v || null); };
       box.addEventListener("click", (e) => { const b = e.target.closest("[data-l]"); if (b) { haptic(); done(b.dataset.l); } else if (e.target === box) done(null); });
       document.addEventListener("keydown", function esc(e) { if (e.key === "Escape") { document.removeEventListener("keydown", esc); done(null); } });
       document.body.appendChild(box);
       box.querySelector("[data-l]").focus();
+    });
+  }
+
+  /* Russian: the user confirms they are not a citizen of the Russian Federation (152-FZ) before Russian
+     is switched on. Always shown in Russian; resolves true only after the box is ticked and confirmed. */
+  async function ruGate() {
+    try { await loadLang("ru"); } catch (e) { toast(friendlyErr(e)); return false; }
+    const R = I18N.ru;
+    return new Promise((resolve) => {
+      const box = document.createElement("div");
+      box.className = "sheet-back";
+      box.innerHTML = `<div class="sheet rugate" role="dialog" aria-modal="true" aria-labelledby="rg-h" lang="ru" dir="ltr">
+        <h3 id="rg-h">⚖️ ${esc(R.rg_title)}</h3><p class="small">${esc(R.rg_body)}</p>
+        <ul class="small">${R.rg_points.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+        <label class="switch mt8"><input type="checkbox" id="rg-c"> ${esc(R.rg_check)}</label>
+        <button class="btn block mt8" id="rg-y" disabled>${esc(R.rg_yes)}</button>
+        <button class="btn ghost block" id="rg-n">${esc(R.rg_no)}</button></div>`;
+      const done = async (ok) => {
+        if (ok) {
+          try { await post("/api/ru_ack"); if (S.session) S.session.user.ru_ack = true; }
+          catch (e) { toast(friendlyErr(e)); return; }
+        }
+        box.remove(); resolve(ok);
+      };
+      document.body.appendChild(box);
+      const c = box.querySelector("#rg-c"), y = box.querySelector("#rg-y");
+      c.onchange = () => { y.disabled = !c.checked; haptic(); };
+      y.onclick = () => { if (c.checked) done(true); };
+      box.querySelector("#rg-n").onclick = () => done(false);
+      c.focus();
     });
   }
 
@@ -993,14 +1038,14 @@
   }
 
   function synDetail(r) {
-    const d = r.detail, w = d.western, v = d.vedic, ak = v.ashtakoota, ar = S.lang === "ar";
+    const d = r.detail, w = d.western, v = d.vedic, ak = v.ashtakoota, lx = (o, k) => o[k + S.lang] || o[k + "en"];
     const tab = S.synTab || "w", [A, B] = r.names.map(esc);
-    const themes = w.themes.map((t) => `<div class="theme"><div class="row between"><b>${esc(ar ? t.ar : t.en)}</b>
+    const themes = w.themes.map((t) => `<div class="theme"><div class="row between"><b>${esc(lx(t, ""))}</b>
         <small class="muted">${T("syn_soft")} ${t.soft} · ${T("syn_hard")} ${t.hard}${t.intense ? ` · ${T("syn_intense")} ${t.intense}` : ""}</small></div>
         ${t.score === null ? "" : `<div class="tbar"><span style="width:${Math.max(3, t.score)}%"></span></div>`}
-        <small class="muted">${esc(ar ? t.about_ar : t.about_en)}</small></div>`).join("");
-    const ov = (list, a, b) => `<div><h4>${T("syn_ov_line").replace("{a}", a).replace("{b}", b)}</h4>${list ? `<ul class="plain">${list.map((o) => `<li>${PL[o.planet][0]} ${pn(o.planet)} → ${S.lang === "ar" ? "البيت" : "House"} <span class="num">${o.house}</span></li>`).join("")}</ul>` : `<p class="muted small">${T("syn_ov_none")}</p>`}</div>`;
-    const kootas = ak.kootas.map((k) => `<tr class="${k.points >= k.max ? "full" : k.points === 0 ? "zero" : ""}"><td><b>${esc(ar ? k.ar : k.en)}</b><small class="muted">${esc(ar ? k.about_ar : k.about_en)}</small></td><td class="num">${k.points}/${k.max}</td></tr>`).join("");
+        <small class="muted">${esc(lx(t, "about_"))}</small></div>`).join("");
+    const ov = (list, a, b) => `<div><h4>${T("syn_ov_line").replace("{a}", a).replace("{b}", b)}</h4>${list ? `<ul class="plain">${list.map((o) => `<li>${PL[o.planet][0]} ${pn(o.planet)} → ${T("house")} <span class="num">${o.house}</span></li>`).join("")}</ul>` : `<p class="muted small">${T("syn_ov_none")}</p>`}</div>`;
+    const kootas = ak.kootas.map((k) => `<tr class="${k.points >= k.max ? "full" : k.points === 0 ? "zero" : ""}"><td><b>${esc(lx(k, ""))}</b><small class="muted">${esc(lx(k, "about_"))}</small></td><td class="num">${k.points}/${k.max}</td></tr>`).join("");
     const mg = v.manglik.map((m, i) => `<span class="pill ${m.is ? "warnp" : ""}">${[A, B][i]}: ${m.is ? T("syn_manglik_yes") : T("syn_manglik_no")}</span>`).join("");
     const q = r.report_quota;
     const left = q ? (q.left ?? Math.max(0, q.limit - q.used)) : 0;
@@ -1077,7 +1122,7 @@
       const retro = s.retrograde.length ? s.retrograde.map((k) => `<span class="pill">${PL[k][0]} ${pn(k)}</span>`).join("") : `<span class="muted small">${T("sky_none")}</span>`;
       return `<section class="card sky"><h3>${T("sky_title")}</h3>
         <div class="skyrow"><div class="moonbig" aria-hidden="true">${s.moon_phase.emoji}</div><div><small class="muted">${T("sky_moon")}</small>
-        <b>${GLYPHS[m.sign]} ${sn(m.sign)} ${deg(m.deg)}</b><span class="muted small">${TM("phases", s.moon_phase.name)} · ${S.lang === "ar" ? nk.name_ar : nk.name}</span></div></div>
+        <b>${GLYPHS[m.sign]} ${sn(m.sign)} ${deg(m.deg)}</b><span class="muted small">${TM("phases", s.moon_phase.name)} · ${nakName(nk)}</span></div></div>
         <small class="muted">${T("sky_retro")}</small><div class="pills">${retro}</div></section>`;
     } catch (e) { return ""; }
   }
@@ -1313,6 +1358,7 @@
     };
     $("#lang").onclick = async (e) => {
       const b = e.target.closest("button"); if (!b) return;
+      if (b.dataset.v === "ru" && !(S.session && S.session.user.ru_ack) && !(await ruGate())) return;
       try { S.lang = await loadLang(b.dataset.v); } catch (err) { toast(friendlyErr(err)); return; }
       applyLang(); VIEWS.about();
       post("/api/lang", { lang: S.lang }).catch(() => {});
@@ -1787,7 +1833,9 @@
       <div class="row mt8"><button class="btn" id="cs">${T("save")}</button><button class="btn ghost" id="cf2">${T("fetch_now")}</button></div></div>
       <section class="card form"><h3>${T("gift_h")}</h3><p class="muted small">${T("gift_sub")}</p>
       <input id="gfu" dir="ltr" placeholder="https://t.me/…" value="${esc(c.gift_url || "")}">
-      <div class="row mt8"><button class="btn" id="gfs">${T("save")}</button></div></section>
+      <div class="row mt8"><button class="btn" id="gfs">${T("save")}</button></div>
+      <label class="switch mt8"><input type="checkbox" id="dnon" ${c.donate_nudge ? "checked" : ""}> ${T("dn_on")}</label>
+      <p class="muted small">${T("dn_sub")}</p></section>
       <section class="card form"><h3>${T("rs_h")}</h3><p class="muted small">${T("rs_sub")}</p>
       <textarea id="rsj" dir="ltr" rows="10" spellcheck="false">${esc(JSON.stringify(rs.items, null, 1))}</textarea>
       <div class="row mt8"><button class="btn" id="rss">${T("save")}</button><button class="btn ghost" id="rsd">${T("rs_reset")}</button></div></section>
@@ -1800,6 +1848,10 @@
     $("#gfs").onclick = async () => {
       try { const r = await post("/api/admin/settings", { gift_url: $("#gfu").value }); if (r.gift_url !== undefined) $("#gfu").value = r.gift_url; toast(T("saved")); }
       catch (e) { toast(e.message === "gift_url" ? T("gift_bad") : friendlyErr(e)); }
+    };
+    $("#dnon").onchange = async (e) => {
+      try { await post("/api/admin/settings", { donate_nudge: e.target.checked }); toast(T("saved")); }
+      catch (err) { e.target.checked = !e.target.checked; toast(friendlyErr(err)); }
     };
     $("#ipu").onclick = async () => {
       const f = $("#ipf").files[0]; if (!f) return;
@@ -1849,10 +1901,24 @@
   }
 
   async function adChats() {
-    const rows = await api("/api/admin/chats");
-    $("#admin").innerHTML = `<div class="list">${rows.map((c) => `<div class="card"><div class="row between"><b>${esc(c.title || c.chat_id)}</b>
-      <span class="pill ${c.active ? "" : "off"}">${c.kind} · ${c.active ? "✓" : "✕"}</span></div>
-      <p class="muted small num">${c.send_time} ${esc(c.tz)} · ${c.lang} · ${c.last_sent || "—"} · ${esc(c.owner || "")} ${c.owner_username ? "@" + esc(c.owner_username) : ""}</p></div>`).join("") || `<p class="muted">${T("no_items")}</p>`}</div>`;
+    const rows = await api("/api/admin/chats", { timeout: 60000 });
+    const act = rows.filter((c) => c.active);
+    const sum = (k) => act.reduce((n, c) => n + (c[k] || 0), 0);
+    const n = (v) => v === null || v === undefined ? "—" : fmtNum(v);
+    $("#admin").innerHTML = `<div class="kpis three">${kpi(act.length, T("ch_active"))}${kpi(sum("members"), T("ch_members"))}${kpi(sum("joined"), T("ch_joined"))}</div>
+      <p class="muted small">${T("ch_note")}</p>
+      <div class="list">${rows.map((c) => `<div class="card chat-card"><div class="row between"><b>${esc(c.title || c.chat_id)}</b>
+      <span class="pill ${c.active ? "" : "off"}">${T("ch_kind")[c.kind] || esc(c.kind)} · ${c.active ? "✓" : "✕"}</span></div>
+      <div class="chat-stats"><span><b class="num">${n(c.members)}</b><small>${T("ch_members")}</small></span>
+        <span><b class="num">${n(c.joined)}</b><small>${T("ch_joined")}</small></span>
+        <span><b class="num">${n(c.joined7)}</b><small>${T("ch_joined7")}</small></span></div>
+      <p class="muted small num">${c.send_time} ${esc(c.tz)} · ${c.lang} · ${T("ch_last")} ${c.last_sent || "—"} · ${T("ch_since")} ${c.created_at.slice(0, 10)}</p>
+      <p class="small">${T("ch_owner")}: <b>${esc(c.owner || "—")}</b> ${c.owner_username ? `<span class="muted" dir="ltr">@${esc(c.owner_username)}</span>` : ""}${c.owner_blocked ? ` <span class="pill off">${T("ch_owner_blocked")}</span>` : ""}</p>
+      <div class="row wrap mt8">${c.added_by ? `<button class="btn ghost small" data-msg="${c.added_by}">${T("ch_contact")}</button>` : ""}
+        ${c.owner_username ? `<button class="btn ghost small" data-open="https://t.me/${esc(c.owner_username)}">${T("ch_open_owner")}</button>` : ""}
+        ${c.username ? `<button class="btn ghost small" data-open="https://t.me/${esc(c.username)}">${T("ch_open_chat")}</button>` : ""}</div></div>`).join("") || `<p class="muted">${T("no_items")}</p>`}</div>`;
+    $("#admin").querySelectorAll("[data-msg]").forEach((b) => b.onclick = () => { haptic(); S.adminTab = "msg"; S.msgTo = +b.dataset.msg; VIEWS.admin(); });
+    $("#admin").querySelectorAll("[data-open]").forEach((b) => b.onclick = () => { haptic(); openTg(b.dataset.open); });
   }
 
   async function refreshSession() { S.session = await api("/api/session", { method: "POST" }); }
@@ -1877,6 +1943,10 @@
     try {
       await refreshSession(); S._prem = isPrem();
       if (S.session.user.lang && S.session.user.lang !== S.lang) { try { S.lang = await loadLang(S.session.user.lang); } catch (e) {} }
+      if (S.lang === "ru" && !S.session.user.ru_ack && !(await ruGate())) {
+        try { S.lang = await loadLang("en"); } catch (e) {}
+        post("/api/lang", { lang: "en" }).catch(() => {});
+      }
       applyLang();
       if (S.session.is_admin) { $("#tab-admin").hidden = false; document.querySelector(".tabs").classList.add("six"); }
       api("/api/vargas").then((v) => { S.vargas = v; }).catch(() => {});

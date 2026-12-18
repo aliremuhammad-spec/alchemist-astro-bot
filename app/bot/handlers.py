@@ -2,6 +2,9 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import re
+import time
+from contextvars import ContextVar
 from datetime import datetime, timedelta, timezone
 from html import escape
 
@@ -19,14 +22,146 @@ from .texts import add_channel_link, add_group_link, t
 
 log = logging.getLogger(__name__)
 router = Router()
+CHANNEL_PARAM = re.compile(r"^c(d?)(\d{3,20})$")     # c<-chat_id>: a channel post's footer link; cd: its "more" link
+
+
+def channel_param(chat_id: int, daily: bool = False) -> str:
+    return f"c{'d' if daily else ''}{abs(chat_id)}"
 _awaiting_suggestion: set[int] = set()
 _awaiting_payment_msg: set[int] = set()
 _awaiting_paysupport: set[int] = set()
 
 
+# The language the user picked (in the app or with /language) beats the one their Telegram reports.
+# A middleware looks it up once per update; lang_of() falls back to Telegram's code for strangers.
+_cur_lang: ContextVar[str | None] = ContextVar("cur_lang", default=None)
+_lang_cache: dict[int, tuple[float, str | None]] = {}
+LANG_TTL = 120.0
+
+
 def lang_of(code: str | None) -> str:
+    v = _cur_lang.get()
+    if v:
+        return v
     from ..langs import from_telegram
     return from_telegram(code)
+
+
+def forget_lang(uid: int) -> None:
+    _lang_cache.pop(uid, None)
+
+
+async def saved_lang(uid: int) -> str | None:
+    hit = _lang_cache.get(uid)
+    now = time.monotonic()
+    if hit and now - hit[0] < LANG_TTL:
+        return hit[1]
+    try:
+        v = await db.pool().fetchval("SELECT lang FROM users WHERE id=$1", uid)
+    except Exception:
+        return None
+    v = v if v in LANGS else None
+    if len(_lang_cache) > 20000:
+        _lang_cache.clear()
+    _lang_cache[uid] = (now, v)
+    return v
+
+
+async def lang_middleware(handler, event, data):
+    u = data.get("event_from_user")
+    token = _cur_lang.set(await saved_lang(u.id)) if u else None
+    try:
+        return await handler(event, data)
+    finally:
+        if token is not None:
+            _cur_lang.reset(token)
+
+
+# ───────────── language & the Russian-citizenship notice ─────────────
+
+LANG_NAMES = (("ar", "العربية"), ("en", "English"), ("ru", "Русский"), ("kk", "Қазақша"))
+
+
+def lang_keyboard() -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text=n, callback_data=f"setlang:{c}") for c, n in LANG_NAMES[:2]],
+        [InlineKeyboardButton(text=n, callback_data=f"setlang:{c}") for c, n in LANG_NAMES[2:]]])
+
+
+def ru_gate_keyboard(then: str = "") -> InlineKeyboardMarkup:
+    """then: the /start argument to resume after confirming (kept only when it fits in callback data)."""
+    then = then if then and len(then) <= 50 else ""
+    return InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text=t("ru", "ru_gate_yes"), callback_data=f"ruok:{then}", style="success")],
+        [InlineKeyboardButton(text=t("ru", "ru_gate_no"), callback_data="runo")]])
+
+
+async def ru_acked(uid: int) -> bool:
+    return bool(await db.pool().fetchval("SELECT ru_ack_at IS NOT NULL FROM users WHERE id=$1", uid))
+
+
+async def needs_ru_gate(uid: int, lang: str) -> bool:
+    return lang == "ru" and not await ru_acked(uid)
+
+
+async def set_user_lang(uid: int, lang: str) -> None:
+    await db.pool().execute("UPDATE users SET lang=$2 WHERE id=$1", uid, lang)
+    forget_lang(uid)
+
+
+@router.message(Command("language", "lang"), F.chat.type == ChatType.PRIVATE)
+async def cmd_language(m: Message):
+    await m.answer(t(lang_of(m.from_user.language_code), "lang_pick"), reply_markup=lang_keyboard())
+
+
+@router.callback_query(F.data.startswith("setlang:"))
+async def cb_setlang(c: CallbackQuery):
+    lang = c.data.split(":", 1)[1]
+    if lang not in LANGS:
+        return await c.answer()
+    await db.upsert_user(c.from_user.id, c.from_user.first_name, c.from_user.username, c.from_user.language_code)
+    if await needs_ru_gate(c.from_user.id, lang):
+        await c.message.answer(t("ru", "ru_gate"), reply_markup=ru_gate_keyboard())
+        return await c.answer()
+    await set_user_lang(c.from_user.id, lang)
+    await c.message.answer(t(lang, "lang_done"), reply_markup=main_keyboard(lang))
+    await c.answer()
+
+
+@router.callback_query(F.data.startswith("ruok:"))
+async def cb_ru_ok(c: CallbackQuery):
+    then = c.data.split(":", 1)[1]
+    await db.pool().execute("UPDATE users SET ru_ack_at=coalesce(ru_ack_at, now()), lang='ru' WHERE id=$1",
+                            c.from_user.id)
+    forget_lang(c.from_user.id)
+    await db.event(c.from_user.id, "ru_ack")
+    try:
+        await c.message.edit_reply_markup(reply_markup=None)
+    except Exception:
+        pass
+    await c.message.answer(t("ru", "ru_gate_ok"))
+    await c.answer()
+    u = c.from_user
+    if then:
+        await start_flow(c.message, u, "ru", then)
+    else:
+        await c.message.answer(await welcome_text("ru", u), reply_markup=main_keyboard("ru"),
+                               disable_web_page_preview=True)
+
+
+@router.callback_query(F.data == "runo")
+async def cb_ru_no(c: CallbackQuery):
+    from ..langs import from_telegram
+    cur = await saved_lang(c.from_user.id)
+    lang = cur if cur in LANGS and cur != "ru" else ("en" if from_telegram(c.from_user.language_code) == "ru"
+                                                    else from_telegram(c.from_user.language_code))
+    await set_user_lang(c.from_user.id, lang)
+    try:
+        await c.message.edit_reply_markup(reply_markup=None)
+    except Exception:
+        pass
+    await c.message.answer(t(lang, "ru_declined"), reply_markup=main_keyboard(lang))
+    await c.answer()
 
 
 def app_button(lang: str, path: str = "") -> InlineKeyboardButton:
@@ -245,7 +380,22 @@ async def start(m: Message, command: CommandObject):
     u = m.from_user
     row = await db.upsert_user(u.id, u.first_name, u.username, u.language_code, command.args)
     lang = row["lang"]
+    if await needs_ru_gate(u.id, lang):
+        # Russian users first confirm they aren't citizens of the Russian Federation (152-FZ)
+        await m.answer(t("ru", "ru_gate"), reply_markup=ru_gate_keyboard(command.args or ""))
+        return
+    await start_flow(m, u, lang, command.args)
+
+
+async def start_flow(m: Message, u, lang: str, args: str | None) -> None:
+    """What /start does once the user is known; also resumed after the Russian notice."""
+    command = CommandObject(prefix="/", command="start", args=args or None)
     from .. import referral
+    chan = CHANNEL_PARAM.match(command.args or "")
+    if chan:
+        # someone came from a channel's daily post: count it for that channel, then behave like the plain link
+        await db.event(u.id, "chat_join", chan[2])
+        command = CommandObject(prefix="/", command="start", args="daily" if chan[1] else "channel")
     if command.args and command.args.startswith("bc") and referral.inviter_from(command.args):
         # a friend shared "I found my best city": count it as their invite, then open the map screen
         from ..places import START_TEXT

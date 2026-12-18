@@ -560,3 +560,119 @@ def test_country_of_residence_is_optional_and_erased(monkeypatch):
         assert not await db.pool().fetchval("SELECT count(*) FROM users WHERE country IS NOT NULL")
         await db.close()
     run(go())
+
+
+def test_donate_reminder_at_most_once_in_15_days(monkeypatch):
+    async def go():
+        db = await fresh_db()
+        from app import donate
+        now = datetime.now(timezone.utc)
+        for uid in (3001, 3002, 3003, 3004, 3005):
+            await add_user(db, uid)
+            await db.pool().execute("UPDATE users SET created_at=$2, last_seen=$3, tz='UTC' WHERE id=$1",
+                                    uid, now - timedelta(days=20), now - timedelta(days=1))
+        await db.pool().execute("UPDATE users SET created_at=now() WHERE id=3002")                    # too new
+        await db.pool().execute("UPDATE users SET last_seen=now() - interval '40 days' WHERE id=3003")  # inactive
+        await db.pool().execute("UPDATE users SET donate_nudged_at=now() - interval '14 days' WHERE id=3004")
+        await db.pool().execute(
+            """INSERT INTO payments(user_id,stars,charge_id,payload,recurring,first_recurring)
+               VALUES(3005,50,'c-3005','donate:3005',FALSE,FALSE)""")                                # gave recently
+        monkeypatch.setattr(donate, "_local_hour_ok", lambda tz, now=None: True)
+        assert [r["id"] for r in await donate.nudge_candidates()] == [3001]
+        bot = FakeBot()
+        assert await donate.send_nudges(bot) == 1 and bot.sent[0][0] == 3001
+        assert await donate.send_nudges(bot) == 0                    # a second run the same day sends nothing
+        assert await donate.claim_nudge([3001, 3004]) == []          # both inside their 15 days
+        await db.pool().execute("UPDATE users SET donate_nudged_at=now() - interval '16 days' WHERE id=3001")
+        assert await donate.claim_nudge([3001]) == [3001]
+        await db.kv_set("donate_nudge", "off")
+        await db.pool().execute("UPDATE users SET donate_nudged_at=NULL WHERE id=3001")
+        assert await donate.send_nudges(bot) == 0                    # the admin switch turns it off
+        await db.close()
+    run(go())
+
+
+def test_donate_reminder_local_hours():
+    from app import donate
+    noon_utc = datetime(2026, 12, 18, 12, 0, tzinfo=timezone.utc)
+    assert donate._local_hour_ok("UTC", noon_utc)
+    assert not donate._local_hour_ok("Pacific/Auckland", noon_utc)      # 01:00 there
+    assert donate._local_hour_ok("not/a-zone", noon_utc) in (True, False)
+
+
+def test_russian_needs_the_citizenship_notice(monkeypatch):
+    async def go():
+        db = await fresh_db()
+        from fastapi import HTTPException
+        from app import api
+        await add_user(db, 3101)
+        user = dict(await db.pool().fetchrow("SELECT * FROM users WHERE id=3101"))
+        with pytest.raises(HTTPException) as e:
+            await api.set_lang({"lang": "ru"}, user)
+        assert e.value.status_code == 409
+        await api.set_lang({"lang": "kk"}, user)                     # other languages need nothing
+        await api.ru_ack(user)
+        user = dict(await db.pool().fetchrow("SELECT * FROM users WHERE id=3101"))
+        assert user["ru_ack_at"] is not None
+        await api.set_lang({"lang": "ru"}, user)
+        assert await db.pool().fetchval("SELECT lang FROM users WHERE id=3101") == "ru"
+        # a Russian-language user who never confirmed can't save birth data
+        await add_user(db, 3102)
+        await db.pool().execute("UPDATE users SET lang='ru' WHERE id=3102")
+        u2 = dict(await db.pool().fetchrow("SELECT * FROM users WHERE id=3102"))
+        body = api.ChartIn(name="A", year=1990, month=1, day=1, hour=12, minute=0, time_known=True,
+                           country="SY", city_id=1, save=True)
+        with pytest.raises(HTTPException) as e:
+            await api.chart(body, u2)
+        assert e.value.status_code == 403 and e.value.detail == "ru_ack"
+        await db.close()
+    run(go())
+
+
+def test_bot_uses_the_saved_language():
+    async def go():
+        db = await fresh_db()
+        from app.bot import handlers
+        await add_user(db, 3201)
+        await db.pool().execute("UPDATE users SET lang='kk' WHERE id=3201")
+        handlers.forget_lang(3201)
+        seen = {}
+
+        async def handler(event, data):
+            seen["lang"] = handlers.lang_of("ar")
+        await handlers.lang_middleware(handler, None, {"event_from_user": SimpleNamespace(id=3201)})
+        assert seen["lang"] == "kk"
+        assert handlers.lang_of("ar") == "ar"                        # outside an update: Telegram's code
+        await handlers.lang_middleware(handler, None, {"event_from_user": SimpleNamespace(id=999999)})
+        assert seen["lang"] == "ar"                                  # unknown user: Telegram's code
+        await db.close()
+    run(go())
+
+
+def test_admin_chats_count_who_came_from_each_channel():
+    async def go():
+        db = await fresh_db()
+        from app import admin
+        await add_user(db, 3301)
+        await db.pool().execute(
+            """INSERT INTO broadcast_chats(chat_id,title,kind,added_by,tz) VALUES
+               (-1001234567890,'Stars','channel',3301,'UTC'), (-1009,'Other','channel',NULL,'UTC')""")
+        for uid, param in ((3302, "c1001234567890"), (3303, "cd1001234567890"), (3304, "channel"), (3305, "c1009")):
+            await db.upsert_user(uid, "x", None, "en", param)
+
+        class Bot:
+            async def get_chat_member_count(self, chat_id):
+                if chat_id == -1009:
+                    raise RuntimeError("kicked")
+                return 1234
+
+            async def get_chat(self, chat_id):
+                return SimpleNamespace(username="starsch" if chat_id == -1001234567890 else None)
+        admin._chat_info.clear()
+        req = SimpleNamespace(app=SimpleNamespace(state=SimpleNamespace(bot=Bot())))
+        rows = {r["chat_id"]: r for r in await admin.chats(req, _={})}
+        a, b = rows[-1001234567890], rows[-1009]
+        assert (a["members"], a["joined"], a["joined7"], a["username"], a["added_by"]) == (1234, 2, 2, "starsch", 3301)
+        assert (b["members"], b["joined"]) == (None, 1)
+        await db.close()
+    run(go())

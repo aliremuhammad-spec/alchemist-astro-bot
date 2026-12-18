@@ -146,7 +146,7 @@ class SynReport:
     def __init__(self, names: list[str], base: dict, det: dict, lang: str = "ar"):
         self.names, self.base, self.d = names, base, det
         self.lang = lang if lang in L else "en"
-        self.dl = "ar" if self.lang == "ar" else "en"  # computed themes and kootas carry ar/en only
+        self.dl = self.lang  # computed themes and kootas carry all four languages
         self.t = L[self.lang]
 
     def pn(self, k: str) -> str:

@@ -35,16 +35,16 @@ WEBHOOK_SECRET = settings.webhook_secret or hashlib.sha256(f"wh:{settings.bot_to
 COMMANDS = {
     "ar": [("start", "البداية"), ("app", "فتح التطبيق"), ("guide", "دليل الاستخدام"), ("invite", "ادعُ أصحابك واربح أيام مميز"), ("channel", "الأبراج لقناتك أو مجموعتك"),
            ("month", "توقعات الشهر"), ("suggest", "اقتراح للتطوير"), ("paysupport", "دعم الدفعات والاسترداد"), ("donate", "ادعم البوت"),
-           ("privacy", "سياسة الخصوصية"), ("deletemydata", "مسح بياناتي"), ("about", "عن البوت والكود المصدري")],
+           ("language", "اللغة / Language"), ("privacy", "سياسة الخصوصية"), ("deletemydata", "مسح بياناتي"), ("about", "عن البوت والكود المصدري")],
     "en": [("start", "Start"), ("app", "Open the app"), ("guide", "User guide (PDF)"), ("invite", "Invite friends, earn Premium days"), ("channel", "Horoscopes for your channel"),
            ("month", "Monthly forecast"), ("suggest", "Suggest an improvement"), ("paysupport", "Payment support & refunds"), ("donate", "Support the bot"),
-           ("privacy", "Privacy policy"), ("deletemydata", "Delete my data"), ("about", "About & source code")],
+           ("language", "Language"), ("privacy", "Privacy policy"), ("deletemydata", "Delete my data"), ("about", "About & source code")],
     "ru": [("start", "Начать"), ("app", "Открыть приложение"), ("guide", "Руководство (PDF)"), ("invite", "Пригласить друзей и получить дни Премиум"), ("channel", "Гороскопы для твоего канала"),
            ("month", "Прогноз на месяц"), ("suggest", "Предложить улучшение"), ("paysupport", "Поддержка по оплате и возвратам"), ("donate", "Поддержать бота"),
-           ("privacy", "Политика конфиденциальности"), ("deletemydata", "Удалить мои данные"), ("about", "О боте и исходный код")],
+           ("language", "Язык"), ("privacy", "Политика конфиденциальности"), ("deletemydata", "Удалить мои данные"), ("about", "О боте и исходный код")],
     "kk": [("start", "Бастау"), ("app", "Қолданбаны ашу"), ("guide", "Пайдалану нұсқаулығы (PDF)"), ("invite", "Достарды шақырып, Премиум күндерін алу"), ("channel", "Арнаңызға арналған жұлдызнамалар"),
            ("month", "Айлық болжам"), ("suggest", "Жақсарту ұсынысы"), ("paysupport", "Төлем және қайтару бойынша көмек"), ("donate", "Ботты қолдау"),
-           ("privacy", "Құпиялылық саясаты"), ("deletemydata", "Деректерімді жою"), ("about", "Бот туралы және бастапқы код")],
+           ("language", "Тіл"), ("privacy", "Құпиялылық саясаты"), ("deletemydata", "Деректерімді жою"), ("about", "Бот туралы және бастапқы код")],
 }
 
 
@@ -150,6 +150,8 @@ async def lifespan(app: FastAPI):
     dp.include_router(booking_router)       # first: a user chatting with us owns their messages
     dp.include_router(inline_router)
     dp.include_router(bot_router)
+    from .bot.handlers import lang_middleware
+    dp.update.middleware(lang_middleware)   # the language the user picked, for every handler
     app.state.bot, app.state.dp = bot, dp
     try:
         await configure_bot(bot)

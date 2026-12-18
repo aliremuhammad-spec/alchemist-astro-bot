@@ -50,6 +50,7 @@ async def session(user: dict = Depends(current_user)):
     daily = await db.pool().fetchrow("SELECT * FROM daily_prefs WHERE user_id=$1", user["id"])
     return {
         "user": {"id": user["id"], "first_name": user["first_name"], "lang": user["lang"], "tz": user["tz"],
+                 "ru_ack": user.get("ru_ack_at") is not None,
                  "country": user.get("country"), "ask_country": not user.get("country_asked") and bool(profiles)},
         "premium": await db.is_premium(user["id"]),
         "is_admin": user["id"] in settings.admin_ids,
@@ -124,7 +125,19 @@ async def set_lang(body: dict, user: dict = Depends(current_user)):
     lang = body.get("lang")
     if lang not in LANGS:
         raise HTTPException(400, "lang")
+    if lang == "ru" and user.get("ru_ack_at") is None:
+        raise HTTPException(409, "ru_ack")
     await db.pool().execute("UPDATE users SET lang=$2 WHERE id=$1", user["id"], lang)
+    from .bot.handlers import forget_lang
+    forget_lang(user["id"])
+    return {"ok": True}
+
+
+@router.post("/ru_ack")
+async def ru_ack(user: dict = Depends(current_user)):
+    """The user confirmed they are not a citizen of the Russian Federation (shown when picking Russian)."""
+    await db.pool().execute("UPDATE users SET ru_ack_at=coalesce(ru_ack_at, now()) WHERE id=$1", user["id"])
+    await db.event(user["id"], "ru_ack")
     return {"ok": True}
 
 
@@ -211,6 +224,8 @@ async def chart(body: ChartIn, user: dict = Depends(current_user)):
     from .ratelimit import check
     check(user["id"], "chart")
     lang = _lang(body.lang, user)
+    if body.save and "ru" in (user["lang"], lang) and user.get("ru_ack_at") is None:
+        raise HTTPException(403, "ru_ack")   # no birth data from Russian-language users before the notice
     try:
         d = date(body.year, body.month, body.day)
     except ValueError:

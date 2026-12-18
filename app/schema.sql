@@ -326,3 +326,8 @@ CREATE TABLE IF NOT EXISTS transit_reports (
 -- Two-letter ISO code only (no city, no coordinates). Goes with the users row on /deletemydata.
 ALTER TABLE users ADD COLUMN IF NOT EXISTS country TEXT;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS country_asked BOOLEAN NOT NULL DEFAULT FALSE;
+
+-- Russian-language users confirm they are not citizens of the Russian Federation (152-FZ data localisation)
+ALTER TABLE users ADD COLUMN IF NOT EXISTS ru_ack_at TIMESTAMPTZ;
+-- Last "would you like to support the bot?" reminder: at most one every 15 days
+ALTER TABLE users ADD COLUMN IF NOT EXISTS donate_nudged_at TIMESTAMPTZ;
