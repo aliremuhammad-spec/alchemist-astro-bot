@@ -1775,7 +1775,7 @@
       <p class="${ip.timing && ip.timing.entries ? "" : "warn"}">${T("timing_db")}: <b class="num">${(ip.timing || {}).entries || 0}</b> ${T("interp_n")}${ip.timing && ip.timing.version ? ` · <span class="num">v${esc(ip.timing.version)}</span>` : ""}</p>
       <label class="switch mt8"><input type="checkbox" id="trson" ${ip.transits_on ? "checked" : ""}> ${T("transits_on")}</label>
       <button class="btn ghost mt8" id="trtest" ${ip.timing && ip.timing.entries ? "" : "disabled"}>${T("transits_test")}</button>
-      <label for="ipf">${T("interp_up")}</label><input id="ipf" type="file" accept=".sqlite,.db,.json,.gz">
+      <label for="ipf">${T("interp_up")}</label><input id="ipf" type="file" accept=".sqlite,.db,.json,.gz,.bin">
       <button class="btn mt8" id="ipu">${T("save")}</button></section>
       <p class="warn ${c.has_today ? "ok" : ""}">${c.has_today ? "✅ " + T("today_ok") : "⚠️ " + T("today_missing")}</p>
       <div class="card form"><label for="du">${T("daily_url")}</label><input id="du" dir="ltr" value="${esc(c.daily_url)}">
