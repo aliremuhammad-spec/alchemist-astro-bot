@@ -128,12 +128,33 @@ T = {
         "ru_declined": "ما تفعّلت الروسية. فيك تغيّر اللغة بأي وقت بأمر /language.",
         "don_nudge": "💚 عم يعجبك بوت الخيميائي؟ إذا حابب تساعدنا نكمّل ونطوّره، فيك تدعمه بالنجوم. الدعم اختياري تماماً وما بيفتح ميزات، وما منذكّرك أكتر من مرة كل 15 يوم.",
         "what_donate": "تبرع",
+        "reading_btn": "🔮 احجز قراءة شخصية معنا",
+        "pay_report_ok": "✅ تم الدفع. عم نجهّز تقرير التوافق الكامل، وبيوصل إلك وللطرف التاني 📄",
+        "prem_active": "✨ <b>تم تفعيل الاشتراك المميز!</b> شكراً لدعمك. افتح التطبيق وجرّب الخرائط الفرعية والتوافق بلا إعلانات.",
+        "pm_sy": "🇸🇾 داخل سوريا",
+        "pm_intl": "🌍 بطاقات فيزا وماستر وغيرها",
+        "what_plan6": "مميز 6 أشهر",
+        "what_plan12": "مميز سنة",
+        "bk_end": "✖️ إنهاء المحادثة",
+        "bk_general": "استفسار عام",
+        "ref_friend": "صديقك",
+        "ref_active": "🎉 <b>{name}</b> صار مستخدم نشط بالخيميائي، وربحت <b>{days} أيام مميز</b>! كمّل دعوات وكل صديق نشط بيزيدلك 3 أيام.",
+        "founder_ok": "🌟 <b>مبروك! صرت العضو المؤسس رقم {number}</b>\nاشتراكك المميز المجاني فعّال لمدة {days} يوم: الخرائط التقسيمية، التوافق المفصّل بلا إعلانات، خرائط بلا حد، و{nat} تقارير فلكية + {syn} تقارير توافق PDF.",
+        "kb_open": "🔭 افتح التطبيق",
+        "kb_extend": "⭐ مدّد اشتراكك",
+        "kb_invite": "🎁 ادعُ صديق واربح 3 أيام",
+        "len6": "6 أشهر",
+        "len12": "سنة كاملة",
+        "inv_plan_title": "الخيميائي المميز · {len}",
+        "inv_plan_desc": "المميز لمدة {len} بدفعة وحدة وبدون تجديد تلقائي: الخرائط الفرعية D2–D60، التوافق بلا إعلانات، تقارير شهرية، وكل المزايا المميزة القادمة. بتنضاف لاشتراكك الحالي إذا عندك. قابلة للاسترداد خلال {days} يوم من الشراء عبر /paysupport.",
+        "inv_m1_title": "الخيميائي المميز",
+        "inv_m1_desc": "اشتراك شهري: الخرائط الفرعية D2–D60، التوافق بلا إعلانات، ملفات غير محدودة، والمزايا المميزة القادمة.",
         "help": (
             "✍️ اكتب @{bot} بأي محادثة: برجك، أو «القمر في الأسد»، أو «الاختيارات الأسبوعية»\n"
             "🌙 /month توقعات الشهر لبرجك\n"
             "🔭 /app فتح التطبيق · 📘 /guide دليل الاستخدام\n🎁 /invite ادعُ أصحابك واربح أيام مميز\n📢 /channel الأبراج لقناتك أو مجموعتك\n💡 /suggest اقتراح للتطوير\n"
             "🧾 /paysupport دعم الدفعات والاسترداد\n🔐 /privacy سياسة الخصوصية · /deletemydata مسح بياناتي\n"
-            "💚 /donate ادعم البوت\nℹ️ /about عن البوت والكود المصدري"
+            "🌐 /language تغيير اللغة\n💚 /donate ادعم البوت\nℹ️ /about عن البوت والكود المصدري"
         ),
         "about": (
             "✨ <b>بوت الخيميائي للفلك</b> · من تطوير الخيميائي.\n\n"
@@ -268,9 +289,30 @@ T = {
         "ru_gate_no": "Cancel",
         "ru_gate_ok": "Thank you. Russian is now on.",
         "ru_declined": "Russian wasn't turned on. You can change the language any time with /language.",
+        "reading_btn": "🔮 Book a personal reading",
+        "pay_report_ok": "✅ Paid. Preparing the full compatibility report; it will reach both of you 📄",
+        "prem_active": "✨ <b>Premium is active!</b> Thanks for your support. Open the app to explore.",
+        "pm_sy": "🇸🇾 Inside Syria",
+        "pm_intl": "🌍 Visa, Mastercard and more",
+        "what_plan6": "Premium 6 months",
+        "what_plan12": "Premium 1 year",
+        "bk_end": "✖️ End chat",
+        "bk_general": "General question",
+        "ref_friend": "your friend",
+        "ref_active": "🎉 <b>{name}</b> is now active on The Alchemist: you earned <b>{days} Premium days</b>! Every active friend adds 3 more.",
+        "founder_ok": "🌟 <b>Welcome, founding member #{number}!</b>\nYour free Premium is active for {days} days: divisional charts, ad-free detailed compatibility, unlimited saved charts, {nat} astrological and {syn} compatibility PDF reports.",
+        "kb_open": "🔭 Open the app",
+        "kb_extend": "⭐ Extend Premium",
+        "kb_invite": "🎁 Invite a friend, earn 3 days",
+        "len6": "6 months",
+        "len12": "1 year",
+        "inv_plan_title": "Alchemist Premium · {len}",
+        "inv_plan_desc": "Premium for {len}, one payment, no auto-renewal: divisional charts D2–D60, ad-free synastry, monthly reports and all upcoming premium features. Added on top of any current subscription. Refundable within {days} days of purchase via /paysupport.",
+        "inv_m1_title": "Alchemist Premium",
+        "inv_m1_desc": "Monthly: divisional charts D2–D60, ad-free synastry, unlimited profiles, and upcoming premium features.",
         "don_nudge": "💚 Enjoying The Alchemist? If you'd like to help us keep it going and growing, you can support the bot with Stars. It's completely optional and unlocks nothing, and we ask no more than once every 15 days.",
         "what_donate": "Donation",
-        "help": "✍️ Type @{bot} in any chat: your sign, “Moon in Leo”, or “weekly picks”\n🌙 /month this month's forecast\n🔭 /app open the app · 📘 /guide user guide\n🎁 /invite invite friends, earn Premium days\n📢 /channel horoscopes for your channel\n💡 /suggest suggest an improvement\n🧾 /paysupport payment support & refunds\n🔐 /privacy privacy policy · /deletemydata delete my data\n💚 /donate support the bot\nℹ️ /about about & source code",
+        "help": "✍️ Type @{bot} in any chat: your sign, “Moon in Leo”, or “weekly picks”\n🌙 /month this month's forecast\n🔭 /app open the app · 📘 /guide user guide\n🎁 /invite invite friends, earn Premium days\n📢 /channel horoscopes for your channel\n💡 /suggest suggest an improvement\n🧾 /paysupport payment support & refunds\n🔐 /privacy privacy policy · /deletemydata delete my data\n🌐 /language change language\n💚 /donate support the bot\nℹ️ /about about & source code",
         "about": (
             "✨ <b>The Alchemist Astro</b> · developed by The Alchemist.\n\n"
             "Calculations use the Swiss Ephemeris via kerykeion. Open source under AGPL-3.0:\n{source}\n\n"

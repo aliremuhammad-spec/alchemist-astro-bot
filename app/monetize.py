@@ -381,19 +381,14 @@ async def premium_invoice(request: Request, body: dict | None = None, user: dict
     bot: Bot = request.app.state.bot
     lang = user["lang"]
     plan = (body or {}).get("plan") or "m1"
+    from .bot.texts import t
     if plan in PLANS:
         p = PLANS[plan]
-        ar_len = "6 أشهر" if p["months"] == 6 else "سنة كاملة"
         en_len = "6 months" if p["months"] == 6 else "1 year"
+        ln = t(lang, "len6" if p["months"] == 6 else "len12")
         link = await bot.create_invoice_link(
-            title=f"الخيميائي المميز · {ar_len}" if lang == "ar" else f"Alchemist Premium · {en_len}",
-            description=(f"المميز لمدة {ar_len} بدفعة وحدة وبدون تجديد تلقائي: الخرائط الفرعية D2–D60، التوافق بلا إعلانات، "
-                         "تقارير شهرية، وكل المزايا المميزة القادمة. بتنضاف لاشتراكك الحالي إذا عندك. "
-                         f"قابلة للاسترداد خلال {REFUND_DAYS} يوم من الشراء عبر /paysupport."
-                         if lang == "ar" else
-                         f"Premium for {en_len}, one payment, no auto-renewal: divisional charts D2–D60, ad-free synastry, "
-                         "monthly reports and all upcoming premium features. Added on top of any current subscription. "
-                         f"Refundable within {REFUND_DAYS} days of purchase via /paysupport."),
+            title=t(lang, "inv_plan_title", len=ln),
+            description=t(lang, "inv_plan_desc", len=ln, days=REFUND_DAYS),
             payload=f"plan:{plan}:{user['id']}",
             currency="XTR",
             prices=[LabeledPrice(label=f"Premium {en_len}", amount=await plan_price(plan))],
@@ -402,10 +397,8 @@ async def premium_invoice(request: Request, body: dict | None = None, user: dict
     if plan != "m1":
         raise HTTPException(400, "plan")
     link = await bot.create_invoice_link(
-        title="الخيميائي المميز" if lang == "ar" else "Alchemist Premium",
-        description=("اشتراك شهري: الخرائط الفرعية D2–D60، التوافق بلا إعلانات، ملفات غير محدودة، والمزايا المميزة القادمة."
-                     if lang == "ar" else
-                     "Monthly: divisional charts D2–D60, ad-free synastry, unlimited profiles, and upcoming premium features."),
+        title=t(lang, "inv_m1_title"),
+        description=t(lang, "inv_m1_desc"),
         payload=f"premium:{user['id']}",
         currency="XTR",
         prices=[LabeledPrice(label="Premium", amount=await premium_price())],

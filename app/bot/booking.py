@@ -21,6 +21,7 @@ from aiogram.types import CallbackQuery, InlineKeyboardButton, InlineKeyboardMar
 
 from .. import db
 from ..config import settings
+from .texts import t
 
 log = logging.getLogger("booking")
 router = Router(name="booking")
@@ -59,7 +60,7 @@ def _is_open(uid: int) -> bool:
 
 def _end_kb(lang: str) -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(
-        text="✖️ إنهاء المحادثة" if lang == "ar" else "✖️ End chat", callback_data="bkend")]])
+        text=t(lang, "bk_end"), callback_data="bkend")]])
 
 
 async def open_chat(m: Message, lang: str, arg: str) -> None:
@@ -67,7 +68,7 @@ async def open_chat(m: Message, lang: str, arg: str) -> None:
     uid = m.from_user.id
     key = arg[5:] if arg.startswith("book_") else ""
     svc = SERVICES.get(key)
-    topic = svc["title"] if svc else ("استفسار عام" if lang == "ar" else "General question")
+    topic = svc["title"] if svc else t(lang, "bk_general")
     await db.pool().execute(
         """INSERT INTO booking_chats(user_id,topic) VALUES($1,$2)
            ON CONFLICT (user_id) DO UPDATE SET topic=EXCLUDED.topic, opened_at=now(), last_at=now()""", uid, topic)

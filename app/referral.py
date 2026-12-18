@@ -81,12 +81,9 @@ async def check_activations(bot: Bot | None = None) -> int:
             if bot:
                 lang = await p.fetchval("SELECT lang FROM users WHERE id=$1", r["inviter_id"])
                 from html import escape
-                name = escape(r["first_name"] or ("صديقك" if lang == "ar" else "your friend"))
-                txt = (f"🎉 <b>{name}</b> صار مستخدم نشط بالخيميائي، وربحت <b>{days} أيام مميز</b>! "
-                       f"كمّل دعوات وكل صديق نشط بيزيدلك 3 أيام."
-                       if lang == "ar" else
-                       f"🎉 <b>{name}</b> is now active on The Alchemist: you earned <b>{days} Premium days</b>! "
-                       f"Every active friend adds 3 more.")
+                from .bot.texts import t
+                name = escape(r["first_name"] or t(lang, "ref_friend"))
+                txt = t(lang, "ref_active", name=name, days=days)
                 try:
                     await bot.send_message(r["inviter_id"], txt)
                 except Exception as e:

@@ -174,7 +174,7 @@ def month_button(lang: str) -> InlineKeyboardButton:
 
 def main_keyboard(lang: str) -> InlineKeyboardMarkup:
     rows = [[app_button(lang)], [month_button(lang)],
-            [InlineKeyboardButton(text="🔮 احجز قراءة شخصية معنا" if lang == "ar" else "🔮 Book a personal reading",
+            [InlineKeyboardButton(text=t(lang, "reading_btn"),
                                   web_app=WebAppInfo(url=f"{settings.public_url}/#readings"))],
             [InlineKeyboardButton(text=t(lang, "follow_main", ig=settings.instagram_main),
                                   url=f"https://instagram.com/{settings.instagram_main}")]]
@@ -731,8 +731,7 @@ async def paid(m: Message):
     if m.successful_payment.invoice_payload.startswith("mrep:"):
         from .. import match
         if await match.paid_report(m.bot, m.from_user.id, m.successful_payment):
-            await m.answer("✅ تم الدفع. عم نجهّز تقرير التوافق الكامل، وبيوصل إلك وللطرف التاني 📄" if lang == "ar" else
-                           "✅ Paid. Preparing the full compatibility report; it will reach both of you 📄")
+            await m.answer(t(lang, "pay_report_ok"))
             for a in settings.admin_ids:
                 try:
                     await m.bot.send_message(a, f"⭐ دفعة {m.successful_payment.total_amount} نجمة (تقرير لعبة التوافق) من "
@@ -791,8 +790,7 @@ async def paid(m: Message):
     await record_payment(m.from_user.id, m.successful_payment)
     first = not m.successful_payment.is_recurring or m.successful_payment.is_first_recurring
     if first:
-        await m.answer("✨ <b>تم تفعيل الاشتراك المميز!</b> شكراً لدعمك. افتح التطبيق وجرّب الخرائط الفرعية والتوافق بلا إعلانات."
-                       if lang == "ar" else "✨ <b>Premium is active!</b> Thanks for your support. Open the app to explore.",
+        await m.answer(t(lang, "prem_active"),
                        reply_markup=InlineKeyboardMarkup(inline_keyboard=[[app_button(lang, "#premium")]]))
     for a in settings.admin_ids:
         try:
@@ -887,8 +885,7 @@ async def cmd_announce_month(m: Message, bot: Bot):
 async def send_pay_methods(m: Message, lang: str) -> None:
     from .. import paymethods
     items = paymethods.localized(await paymethods.load(), lang)
-    head = {"sy": "🇸🇾 داخل سوريا" if lang == "ar" else "🇸🇾 Inside Syria",
-            "intl": "🌍 بطاقات فيزا وماستر وغيرها" if lang == "ar" else "🌍 Visa, Mastercard and more"}
+    head = {"sy": t(lang, "pm_sy"), "intl": t(lang, "pm_intl")}
     blocks = []
     for region in ("sy", "intl"):
         rows = [f"• <a href=\"{escape(i['url'])}\">{escape(i['name'])}</a>{' ✅' if i['official'] else ''}\n   {escape(i['note'])}"
@@ -925,7 +922,7 @@ def _what(lang: str, payload: str | None) -> str:
     kind = (payload or "premium:").split(":", 1)[0]
     if kind == "plan":
         six = (payload or "").startswith("plan:m6")
-        return ("مميز 6 أشهر" if six else "مميز سنة") if lang == "ar" else ("Premium 6 months" if six else "Premium 1 year")
+        return t(lang, "what_plan6" if six else "what_plan12")
     return t(lang, f"what_{kind}") if kind in ("premium", "natrep", "synrep", "donate") else kind
 
 

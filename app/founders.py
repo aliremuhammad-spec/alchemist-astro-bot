@@ -134,13 +134,9 @@ async def claim(uid: int, bot: Bot | None = None) -> dict:
     await db.event(uid, "founder_claimed")
     if bot:
         lang = await p.fetchval("SELECT lang FROM users WHERE id=$1", uid)
-        txt = (f"🌟 <b>مبروك! صرت العضو المؤسس رقم {number}</b>\n"
-               f"اشتراكك المميز المجاني فعّال لمدة {FOUNDERS_DAYS} يوم: الخرائط التقسيمية، التوافق المفصّل بلا إعلانات، "
-               f"خرائط بلا حد، و{CAPS['natal']['trial']} تقارير فلكية + {CAPS['synastry']['trial']} تقارير توافق PDF."
-               if lang == "ar" else
-               f"🌟 <b>Welcome, founding member #{number}!</b>\nYour free Premium is active for {FOUNDERS_DAYS} days: "
-               f"divisional charts, ad-free detailed compatibility, unlimited saved charts, {CAPS['natal']['trial']} "
-               f"astrological and {CAPS['synastry']['trial']} compatibility PDF reports.")
+        from .bot.texts import t
+        txt = t(lang, "founder_ok", number=number, days=FOUNDERS_DAYS,
+                nat=CAPS['natal']['trial'], syn=CAPS['synastry']['trial'])
         try:
             await bot.send_message(uid, txt, reply_markup=_kb(lang, [("open", "#premium")]))
         except Exception as e:
@@ -149,10 +145,9 @@ async def claim(uid: int, bot: Bot | None = None) -> dict:
 
 
 def _kb(lang: str, items: list[tuple[str, str]]) -> InlineKeyboardMarkup:
-    labels = {"open": ("🔭 افتح التطبيق", "🔭 Open the app"), "extend": ("⭐ مدّد اشتراكك", "⭐ Extend Premium"),
-              "invite": ("🎁 ادعُ صديق واربح 3 أيام", "🎁 Invite a friend, earn 3 days")}
+    from .bot.texts import t
     return InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(
-        text=labels[k][0 if lang == "ar" else 1], web_app=WebAppInfo(url=f"{settings.public_url}/{path}"))]
+        text=t(lang, f"kb_{k}"), web_app=WebAppInfo(url=f"{settings.public_url}/{path}"))]
         for k, path in items])
 
 

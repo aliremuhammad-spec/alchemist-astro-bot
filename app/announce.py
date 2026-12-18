@@ -31,7 +31,8 @@ def text(lang: str, month: str) -> str:
 
 
 def button(lang: str) -> InlineKeyboardMarkup:
-    label = "🌙 توقعات الشهر" if lang == "ar" else "🌙 Monthly forecast"
+    from .bot.texts import t
+    label = t(lang, "month_btn")
     return InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(
         text=label, web_app=WebAppInfo(url=f"{settings.public_url}/#monthly"))]])
 
