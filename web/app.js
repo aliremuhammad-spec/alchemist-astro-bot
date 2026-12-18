@@ -55,6 +55,11 @@
     try {
       const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
       let out = d.toLocaleDateString(LOCALES[S.lang] || "en-GB", { day: "numeric", month: "long", year: o.year === false ? undefined : "numeric", timeZone: "UTC" });
+      /* Many browsers ship without Kazakh month names and print "1993 M04 6": build it ourselves */
+      const mn = T("months");
+      if ((S.lang === "kk" || /\bM\d{1,2}\b/.test(out)) && Array.isArray(mn) && mn[+m[2] - 1]) {
+        out = `${+m[3]} ${String(mn[+m[2] - 1]).toLocaleLowerCase(LOCALES[S.lang])}` + (o.year === false ? "" : ` ${m[1]}`);
+      }
       if (m[4] && !o.noTime) out += ` · ${m[4]}:${m[5]}`;
       return out;
     } catch (e) { return String(iso); }
