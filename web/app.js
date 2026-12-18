@@ -935,9 +935,18 @@
       const c = box.querySelector("#rg-c"), y = box.querySelector("#rg-y");
       c.onchange = () => { y.disabled = !c.checked; haptic(); };
       y.onclick = () => { if (c.checked) done(true); };
-      box.querySelector("#rg-n").onclick = () => done(false);
+      box.querySelector("#rg-n").onclick = () => { box.remove(); ruTurnAway(); resolve(false); };
       c.focus();
     });
+  }
+
+  /* Cancel on the Russian notice: say sorry in Russian and close. Opening the app again shows the notice again,
+     so a mistaken Cancel is undone by confirming. */
+  function ruTurnAway() {
+    post("/api/ru_decline").catch(() => {});
+    if (S.session) S.session.user.ru_blocked = true;
+    document.body.innerHTML = `<main class="rugate-bye" lang="ru" dir="ltr"><p>⚖️</p><p>${esc((I18N.ru || {}).rg_bye || "")}</p></main>`;
+    setTimeout(() => { try { tg && tg.close(); } catch (e) {} }, 6000);
   }
 
   function sheet(html, onClick) {
@@ -1363,7 +1372,7 @@
     };
     $("#lang").onclick = async (e) => {
       const b = e.target.closest("button"); if (!b) return;
-      if (b.dataset.v === "ru" && !(S.session && S.session.user.ru_ack) && !(await ruGate())) return;
+      if (b.dataset.v === "ru" && !(S.session && S.session.user.ru_ack) && !(await ruGate())) return;   // Cancel closes the app
       try { S.lang = await loadLang(b.dataset.v); } catch (err) { toast(friendlyErr(err)); return; }
       applyLang(); VIEWS.about();
       post("/api/lang", { lang: S.lang }).catch(() => {});
@@ -1948,10 +1957,7 @@
     try {
       await refreshSession(); S._prem = isPrem();
       if (S.session.user.lang && S.session.user.lang !== S.lang) { try { S.lang = await loadLang(S.session.user.lang); } catch (e) {} }
-      if (S.lang === "ru" && !S.session.user.ru_ack && !(await ruGate())) {
-        try { S.lang = await loadLang("en"); } catch (e) {}
-        post("/api/lang", { lang: "en" }).catch(() => {});
-      }
+      if ((S.session.user.ru_blocked || S.lang === "ru") && !S.session.user.ru_ack && !(await ruGate())) return;
       applyLang();
       if (S.session.is_admin) { $("#tab-admin").hidden = false; document.querySelector(".tabs").classList.add("six"); }
       api("/api/vargas").then((v) => { S.vargas = v; }).catch(() => {});

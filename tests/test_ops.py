@@ -676,3 +676,48 @@ def test_admin_chats_count_who_came_from_each_channel():
         assert (b["members"], b["joined"]) == (None, 1)
         await db.close()
     run(go())
+
+
+def test_russian_cancel_turns_away_until_confirmed():
+    async def go():
+        db = await fresh_db()
+        from fastapi import HTTPException
+        from app import api
+        from app.bot import handlers
+        await add_user(db, 3401)
+        user = dict(await db.pool().fetchrow("SELECT * FROM users WHERE id=3401"))
+        assert (await api.ru_decline(user))["blocked"]
+        user = dict(await db.pool().fetchrow("SELECT * FROM users WHERE id=3401"))
+        assert user["lang"] == "ru" and user["ru_declined_at"] is not None
+        with pytest.raises(HTTPException):                           # no way round it by switching language
+            await api.set_lang({"lang": "en"}, user)
+
+        # the bot runs nothing for them and shows the notice again
+        handlers.forget_lang(3401)
+        ran, sent = [], []
+
+        async def handler(event, data):
+            ran.append(1)
+
+        async def answer(text, reply_markup=None, **kw):
+            sent.append((text, reply_markup))
+        msg = SimpleNamespace(chat=SimpleNamespace(type="private"), successful_payment=None, answer=answer)
+        upd = SimpleNamespace(message=msg, callback_query=None, inline_query=None)
+        await handlers.lang_middleware(handler, upd, {"event_from_user": SimpleNamespace(id=3401)})
+        assert not ran and sent and "152-ФЗ" in sent[0][0]
+        # the notice's own buttons still work
+        cb = SimpleNamespace(data="ruok:", message=None)
+        await handlers.lang_middleware(handler, SimpleNamespace(message=None, callback_query=cb, inline_query=None),
+                                       {"event_from_user": SimpleNamespace(id=3401)})
+        assert ran == [1]
+
+        # confirming later lets them in
+        await api.ru_ack(user)
+        user = dict(await db.pool().fetchrow("SELECT * FROM users WHERE id=3401"))
+        assert user["ru_declined_at"] is None
+        ran.clear()
+        await handlers.lang_middleware(handler, upd, {"event_from_user": SimpleNamespace(id=3401)})
+        assert ran == [1]
+        await api.set_lang({"lang": "en"}, user)
+        await db.close()
+    run(go())

@@ -1,4 +1,5 @@
 {
+  "rg_bye": "Sorry. Under Russian law No. 152-FZ we can't serve citizens of the Russian Federation, so the app isn't available to you. If you pressed Cancel by mistake, open the app again and confirm the statement.",
   "rg_title": "Legal notice",
   "rg_body": "Russian Federal Law No. 152-FZ “On Personal Data” requires the personal data of citizens of the Russian Federation to be stored in databases located in Russia. Our service stores data outside Russia, so we do not collect or process the personal data of Russian citizens.",
   "rg_points": ["You are not a citizen of the Russian Federation.", "You give your data (name, date, time and place of birth) voluntarily to calculate your chart.", "The astrology content is for information and entertainment and is not medical, legal, financial or psychological advice.", "You are responsible for the truth of this declaration and for any decision you make based on the bot's content."],

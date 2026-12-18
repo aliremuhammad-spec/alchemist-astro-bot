@@ -51,25 +51,56 @@ def forget_lang(uid: int) -> None:
     _lang_cache.pop(uid, None)
 
 
-async def saved_lang(uid: int) -> str | None:
+async def _user_state(uid: int) -> tuple[str | None, bool]:
+    """(saved language, refused the Russian notice and has not confirmed since), cached for LANG_TTL."""
     hit = _lang_cache.get(uid)
     now = time.monotonic()
     if hit and now - hit[0] < LANG_TTL:
-        return hit[1]
+        return hit[1], hit[2]
     try:
-        v = await db.pool().fetchval("SELECT lang FROM users WHERE id=$1", uid)
+        row = await db.pool().fetchrow(
+            "SELECT lang, ru_declined_at IS NOT NULL AND ru_ack_at IS NULL AS blocked FROM users WHERE id=$1", uid)
     except Exception:
-        return None
-    v = v if v in LANGS else None
+        return None, False
+    v = row["lang"] if row and row["lang"] in LANGS else None
+    blocked = bool(row and row["blocked"])
     if len(_lang_cache) > 20000:
         _lang_cache.clear()
-    _lang_cache[uid] = (now, v)
-    return v
+    _lang_cache[uid] = (now, v, blocked)
+    return v, blocked
+
+
+async def saved_lang(uid: int) -> str | None:
+    return (await _user_state(uid))[0]
+
+
+async def _turn_away(event) -> None:
+    """Someone who pressed Cancel on the Russian notice: every private message or button brings the notice
+    back, so a mistaken Cancel can be undone by confirming. Nothing else runs for them."""
+    try:
+        if event.message:
+            await event.message.answer(t("ru", "ru_gate"), reply_markup=ru_gate_keyboard())
+        elif event.callback_query:
+            c = event.callback_query
+            await c.answer()
+            await c.bot.send_message(c.from_user.id, t("ru", "ru_gate"), reply_markup=ru_gate_keyboard())
+        elif event.inline_query:
+            await event.inline_query.answer([], cache_time=0, is_personal=True)
+    except Exception as e:
+        log.info("ru turn-away failed: %s", e)
 
 
 async def lang_middleware(handler, event, data):
     u = data.get("event_from_user")
-    token = _cur_lang.set(await saved_lang(u.id)) if u else None
+    lang, blocked = await _user_state(u.id) if u else (None, False)
+    if blocked:
+        m, c = getattr(event, "message", None), getattr(event, "callback_query", None)
+        private = m is not None and m.chat.type == "private" and not m.successful_payment
+        gate_btn = c is not None and (c.data or "").startswith(("ruok:", "runo"))
+        if private or (c is not None and not gate_btn) or getattr(event, "inline_query", None) is not None:
+            await _turn_away(event)
+            return None
+    token = _cur_lang.set(lang) if u else None
     try:
         return await handler(event, data)
     finally:
@@ -131,8 +162,9 @@ async def cb_setlang(c: CallbackQuery):
 @router.callback_query(F.data.startswith("ruok:"))
 async def cb_ru_ok(c: CallbackQuery):
     then = c.data.split(":", 1)[1]
-    await db.pool().execute("UPDATE users SET ru_ack_at=coalesce(ru_ack_at, now()), lang='ru' WHERE id=$1",
-                            c.from_user.id)
+    await db.pool().execute(
+        "UPDATE users SET ru_ack_at=coalesce(ru_ack_at, now()), ru_declined_at=NULL, lang='ru' WHERE id=$1",
+        c.from_user.id)
     forget_lang(c.from_user.id)
     await db.event(c.from_user.id, "ru_ack")
     try:
@@ -151,16 +183,18 @@ async def cb_ru_ok(c: CallbackQuery):
 
 @router.callback_query(F.data == "runo")
 async def cb_ru_no(c: CallbackQuery):
-    from ..langs import from_telegram
-    cur = await saved_lang(c.from_user.id)
-    lang = cur if cur in LANGS and cur != "ru" else ("en" if from_telegram(c.from_user.language_code) == "ru"
-                                                    else from_telegram(c.from_user.language_code))
-    await set_user_lang(c.from_user.id, lang)
+    """Cancel on the Russian notice: apologise and stop serving them until they come back and confirm."""
+    if await ru_acked(c.from_user.id):
+        await c.answer()
+        return
+    await db.pool().execute("UPDATE users SET ru_declined_at=now(), lang='ru' WHERE id=$1", c.from_user.id)
+    forget_lang(c.from_user.id)
+    await db.event(c.from_user.id, "ru_declined")
     try:
         await c.message.edit_reply_markup(reply_markup=None)
     except Exception:
         pass
-    await c.message.answer(t(lang, "ru_declined"), reply_markup=main_keyboard(lang))
+    await c.message.answer(t("ru", "ru_declined"))
     await c.answer()
 
 

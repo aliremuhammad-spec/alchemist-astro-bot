@@ -331,3 +331,4 @@ ALTER TABLE users ADD COLUMN IF NOT EXISTS country_asked BOOLEAN NOT NULL DEFAUL
 ALTER TABLE users ADD COLUMN IF NOT EXISTS ru_ack_at TIMESTAMPTZ;
 -- Last "would you like to support the bot?" reminder: at most one every 15 days
 ALTER TABLE users ADD COLUMN IF NOT EXISTS donate_nudged_at TIMESTAMPTZ;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS ru_declined_at TIMESTAMPTZ;
