@@ -173,12 +173,7 @@ async def cb_ru_ok(c: CallbackQuery):
         pass
     await c.message.answer(t("ru", "ru_gate_ok"))
     await c.answer()
-    u = c.from_user
-    if then:
-        await start_flow(c.message, u, "ru", then)
-    else:
-        await c.message.answer(await welcome_text("ru", u), reply_markup=main_keyboard("ru"),
-                               disable_web_page_preview=True)
+    await start_flow(c.message, c.from_user, "ru", then or None)
 
 
 @router.callback_query(F.data == "runo")
@@ -422,7 +417,24 @@ async def start(m: Message, command: CommandObject):
 
 
 async def start_flow(m: Message, u, lang: str, args: str | None) -> None:
-    """What /start does once the user is known; also resumed after the Russian notice."""
+    """What /start does once the user is known; also resumed after the Russian notice.
+
+    A brand-new user gets the first-run tour (app/bot/tour.py) in place of the plain welcome; one who came
+    through a link with its own purpose gets that first, then a one-line offer of the tour."""
+    from . import tour
+    new = await tour.claim(u.id)
+    if not await _start_route(m, u, lang, args):
+        if new:
+            await tour.begin(m.bot, m.chat.id, lang, u.first_name)
+        else:
+            await m.answer(await welcome_text(lang, u), reply_markup=main_keyboard(lang),
+                           disable_web_page_preview=True)
+    elif new:
+        await tour.offer(m.bot, m.chat.id, lang)
+
+
+async def _start_route(m: Message, u, lang: str, args: str | None) -> bool:
+    """Handle a /start link that has its own purpose. False: nothing special, show the welcome (or the tour)."""
     command = CommandObject(prefix="/", command="start", args=args or None)
     from .. import referral
     chan = CHANNEL_PARAM.match(command.args or "")
@@ -439,56 +451,61 @@ async def start_flow(m: Message, u, lang: str, args: str | None) -> None:
             await m.answer(t(lang, "ref_gift"))
         await m.answer(START_TEXT[base(lang)],
                        reply_markup=InlineKeyboardMarkup(inline_keyboard=[[app_button(lang, "#places")]]))
-        return
+        return True
     if referral.inviter_from(command.args) and await referral.attach(u.id, command.args):
         await m.answer(await welcome_text(lang, u), reply_markup=main_keyboard(lang),
                        disable_web_page_preview=True)
         await m.answer(t(lang, "ref_gift"), reply_markup=InlineKeyboardMarkup(inline_keyboard=[[app_button(lang)]]))
-        return
+        return True
     if command.args and (command.args == "book" or command.args.startswith("book_")):
         from .booking import open_chat
-        return await open_chat(m, lang, command.args)
+        await open_chat(m, lang, command.args)
+        return True
     if command.args and command.args[:1] in ("m", "g") and command.args not in ("monthly",) and len(command.args) > 8:
-        return await match_start(m, lang, command.args)
+        await match_start(m, lang, command.args)
+        return True
     if command.args == "pay":
         await send_pay_methods(m, lang)
-        return
+        return True
     if command.args == "invite":
         await send_invite(m, lang)
-        return
+        return True
     if command.args == "donate":
         await send_donate(m, lang)
-        return
+        return True
     if command.args == "channel":
         await m.answer(t(lang, "channel_info"), reply_markup=channel_keyboard(lang))
-        return
+        return True
     if command.args in ("inline_daily", "inline_weekly", "inline_place"):
         page = {"inline_daily": "#daily", "inline_weekly": "#weekly", "inline_place": ""}[command.args]
         await m.answer(t(lang, command.args, name=escape(u.first_name or "")),
                        reply_markup=InlineKeyboardMarkup(inline_keyboard=[[app_button(lang, page)]]))
-        return
+        return True
     if command.args == "monthly":
         await m.answer(t(lang, "month_open"), reply_markup=InlineKeyboardMarkup(inline_keyboard=[[month_button(lang)]]))
-        return
+        return True
     if command.args in ("daily", "weekly"):
         await m.answer(t(lang, f"start_{command.args}"),
                        reply_markup=InlineKeyboardMarkup(inline_keyboard=[[app_button(lang, f"#{command.args}")]]))
-        return
-    await m.answer(await welcome_text(lang, u), reply_markup=main_keyboard(lang),
-                   disable_web_page_preview=True)
+        return True
+    return False
+
+
+async def founder_line(lang: str, uid: int) -> str:
+    """The founding-member offer while seats are left and the user can claim one, else ""."""
+    try:
+        from .. import founders
+        st = await founders.status(uid)
+        if st.get("eligible"):
+            return t(lang, "welcome_founder", total=st["total"], left=st["left"])
+    except Exception:
+        pass
+    return ""
 
 
 async def welcome_text(lang: str, u) -> str:
     """The welcome message, with the founding-member offer while seats are left and the user can claim one."""
-    founder = ""
-    try:
-        from .. import founders
-        st = await founders.status(u.id)
-        if st.get("eligible"):
-            founder = t(lang, "welcome_founder", total=st["total"], left=st["left"])
-    except Exception:
-        pass
-    return t(lang, "welcome", name=escape(u.first_name or ""), founder=founder)
+    return t(lang, "welcome", name=escape(u.first_name or ""), founder=await founder_line(lang, u.id))
 
 
 async def send_invite(m: Message, lang: str) -> None:
@@ -637,13 +654,19 @@ async def cmd_stats(m: Message):
                                  GROUP BY country ORDER BY n DESC LIMIT 8""")
     sources = await p.fetch("""SELECT coalesce(start_param,'-') s, count(*) n FROM users
                                GROUP BY s ORDER BY n DESC LIMIT 6""")
+    tour = {r["name"]: r["n"] for r in await p.fetch(
+        """SELECT name, count(DISTINCT user_id) n FROM events WHERE created_at > now() - interval '30 days'
+           AND name IN ('tour_start','tour_offer','tour_sign','tour_done','tour_skip','guide_auto') GROUP BY name""")}
     txt = (f"📊 <b>الإحصائيات</b>\n👥 المستخدمين: {users} (جدد اليوم {new1}، نشطين 7 أيام {active7})\n"
            f"🌅 مشتركين بالأبراج: {daily}\n📢 قنوات/مجموعات: {chats}\n🔭 خرائط محسوبة: {charts} · ملفات محفوظة: {profiles}\n"
            f"💡 اقتراحات: {fb}\n💞 توافقات: {syn}\n⭐ مميزين الآن: {prem} · مجموع النجوم: {stars}\n"
            f"📺 إعلانات مكتملة: " + (", ".join(f"{r['provider']} {r['n']}" for r in ads) or "0")
            + f" · بدون إعلان متاح: {nofill}\n\n🌐 اللغات: " + ", ".join(f"{r['lang']} {r['n']}" for r in langs)
            + "\n📍 دول الولادة: " + (", ".join(f"{r['country']} {r['n']}" for r in countries) or "-")
-           + "\n🔗 المصادر: " + ", ".join(f"{r['s']} {r['n']}" for r in sources))
+           + "\n🔗 المصادر: " + ", ".join(f"{r['s']} {r['n']}" for r in sources)
+           + f"\n🧭 الجولة (30 يوم): بدأها {tour.get('tour_start', 0)} · اختار برجه {tour.get('tour_sign', 0)}"
+           f" · كمّلها {tour.get('tour_done', 0)} · تخطّاها {tour.get('tour_skip', 0)}"
+           f" · عرض بعد رابط {tour.get('tour_offer', 0)} · وصله الدليل {tour.get('guide_auto', 0)}")
     await m.answer(txt)
 
 

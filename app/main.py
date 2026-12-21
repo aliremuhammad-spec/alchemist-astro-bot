@@ -149,6 +149,8 @@ async def lifespan(app: FastAPI):
     from .bot.booking import router as booking_router
     dp.include_router(booking_router)       # first: a user chatting with us owns their messages
     dp.include_router(inline_router)
+    from .bot.tour import router as tour_router
+    dp.include_router(tour_router)
     dp.include_router(bot_router)
     from .bot.handlers import lang_middleware
     dp.update.middleware(lang_middleware)   # the language the user picked, for every handler

@@ -37,8 +37,8 @@ async def upsert_user(uid: int, first_name: str | None, username: str | None, la
     from .langs import from_telegram
     lang = from_telegram(lang)
     return await pool().fetchrow(
-        """INSERT INTO users (id, first_name, username, lang, start_param)
-           VALUES ($1,$2,$3,$4,$5)
+        """INSERT INTO users (id, first_name, username, lang, start_param, onboard_pending)
+           VALUES ($1,$2,$3,$4,$5,TRUE)
            ON CONFLICT (id) DO UPDATE SET first_name=EXCLUDED.first_name, username=EXCLUDED.username,
              last_seen=now(), blocked=FALSE
            RETURNING *""", uid, first_name, username, lang, start_param)

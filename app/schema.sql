@@ -336,3 +336,10 @@ ALTER TABLE users ADD COLUMN IF NOT EXISTS ru_ack_at TIMESTAMPTZ;
 -- Last "would you like to support the bot?" reminder: at most one every 15 days
 ALTER TABLE users ADD COLUMN IF NOT EXISTS donate_nudged_at TIMESTAMPTZ;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS ru_declined_at TIMESTAMPTZ;
+
+-- First-run tour (app/bot/tour.py). onboard_pending is TRUE only on rows inserted from now on (db.upsert_user),
+-- so people who were already here never get the tour; tour_at = when it started; the guide PDF goes once.
+ALTER TABLE users ADD COLUMN IF NOT EXISTS onboard_pending BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS tour_at TIMESTAMPTZ;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS guide_sent_at TIMESTAMPTZ;
+CREATE INDEX IF NOT EXISTS users_tour_pending ON users(tour_at) WHERE guide_sent_at IS NULL AND tour_at IS NOT NULL;

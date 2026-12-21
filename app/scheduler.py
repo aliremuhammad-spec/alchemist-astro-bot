@@ -337,6 +337,11 @@ async def six_hourly(bot: Bot) -> None:
     await run_referrals(bot)
     await run_reminders(bot)
     await run_donate_nudges(bot)
+    try:
+        from .bot import tour
+        await tour.catch_up(bot)       # guides whose ten-minute timer was lost to a restart
+    except Exception:
+        log.exception("tour guide catch-up failed")
 
 
 async def nightly(bot: Bot) -> None:
