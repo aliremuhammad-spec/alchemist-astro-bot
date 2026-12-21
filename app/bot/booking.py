@@ -70,7 +70,8 @@ async def open_chat(m: Message, lang: str, arg: str) -> None:
     uid = m.from_user.id
     key = arg[5:] if arg.startswith("book_") else ""
     svc = SERVICES.get(key)
-    topic = svc["title"] if svc else t(lang, "bk_general")
+    pay = key == "premium"                     # "pay another way" for Premium: same inbox, its own topic and text
+    topic = t(lang, "bk_premium") if pay else svc["title"] if svc else t(lang, "bk_general")
     await db.pool().execute(
         """INSERT INTO booking_chats(user_id,topic) VALUES($1,$2)
            ON CONFLICT (user_id) DO UPDATE SET topic=EXCLUDED.topic, opened_at=now(), last_at=now()""", uid, topic)
@@ -83,7 +84,11 @@ async def open_chat(m: Message, lang: str, arg: str) -> None:
     from . import handlers                     # leave any other "waiting for your text" mode
     for s in (handlers._awaiting_suggestion, handlers._awaiting_payment_msg, handlers._awaiting_paysupport):
         s.discard(uid)
-    if lang == "ar":
+    if pay:
+        from .. import sales
+        await sales.track(uid, "pay_direct")
+        text = t(lang, "bk_premium_text")
+    elif lang == "ar":
         text = (f"💬 <b>صرت بمحادثة مع الخيميائي</b> بخصوص: {escape(topic)}"
                 + (f" ({svc['price']}$)" if svc else "") +
                 "\n\nاكتب هون شو بدك: سؤالك، وتاريخ ووقت ومكان ولادتك إذا بتحب، أو أي استفسار. فيك تبعت نص أو فويس أو صور، "
@@ -105,7 +110,8 @@ async def open_chat(m: Message, lang: str, arg: str) -> None:
         if a == uid:
             continue
         try:
-            msg = await m.bot.send_message(a, f"🔔 <b>طلب قراءة شخصية</b>: {escape(topic)}\n👤 {who}\n"
+            head = "💳 <b>طلب دفع المميز بطريقة تانية</b>" if pay else f"🔔 <b>طلب قراءة شخصية</b>: {escape(topic)}"
+            msg = await m.bot.send_message(a, f"{head}\n👤 {who}\n"
                                               "رد على أي رسالة منه (Reply) وبوصله ردّك من البوت.",
                                            reply_markup=InlineKeyboardMarkup(inline_keyboard=kb))
             await _map(a, msg.message_id, uid)

@@ -38,6 +38,18 @@ window.AlchemistAdmin = (h) => {
     return `<section class="card" id="adflags"><h3>${T("k_adflags")}</h3>${flags}${fast}</section>`;
   }
 
+  function funnelCard(f) {
+    if (!f) return "";
+    const place = (k) => (T("fn_places") || {})[k] || k || "—";
+    const src = f.sources.length ? `<table class="tbl"><thead><tr><th></th><th>${T("fn_users")}</th><th>${T("fn_saw")}</th><th>${T("fn_paid")}</th></tr></thead><tbody>
+      ${f.sources.map((r) => `<tr><td>${esc(r.src)}</td><td class="num">${r.users}</td><td class="num">${r.saw}</td><td class="num">${r.paid}</td></tr>`).join("")}</tbody></table>` : "";
+    return `<section class="card"><h3>${T("fn_h").replace("{d}", f.days)}</h3>
+      <div class="kpis three">${kpi(f.saw, T("fn_saw"))}${kpi(f.opened, T("fn_opened"))}${kpi(f.paid, T("fn_paid"))}</div>
+      <p class="muted small">${T("fn_line").replace("{s}", fmtNum(f.stars)).replace("{t}", fmtNum(f.trials)).replace("{o}", fmtNum(f.offers)).replace("{m}", fmtNum(f.manual_asks))}</p>
+      <h4>${T("fn_where")}</h4>${listBars(f.places.map((r) => ({ place: r.place, n: r.n })), "place", place)}
+      <h4>${T("fn_src")}</h4>${src}</section>`;
+  }
+
   async function adOverview() {
     const [o, f] = await Promise.all([api("/api/admin/overview"), api("/api/admin/ad_flags").catch(() => ({ flags: [], fast: [] }))]);
     const adRows = {}; o.ads.forEach((r) => { (adRows[r.provider] = adRows[r.provider] || {})[r.status] = r.n; });
@@ -49,6 +61,7 @@ window.AlchemistAdmin = (h) => {
       ${kpi(o.daily_subs, T("k_daily"))}${kpi(o.chats, T("k_chats"))}${kpi(o.charts, T("k_charts"))}${kpi(o.synastry, T("k_syn"))}
       ${kpi(o.premium, T("k_prem"))}${kpi(o.stars, "⭐ " + T("k_stars"))}${kpi(o.blocked, T("k_blocked"))}
       ${kpi(o.founders, "🌟 " + T("k_founders"))}${kpi(o.invited, T("k_inv"))}${kpi(o.invited_active, T("k_inv_act"))}${kpi(o.reports, T("k_reports"))}${kpi(o.syn_reports, T("k_syn_reports"))}${kpi(o.donations ? o.donations.stars : 0, "💚 " + T("k_don").replace("{n}", o.donations ? o.donations.n : 0))}</div>
+      ${funnelCard(o.funnel)}
       <section class="card"><h3>${T("k_newusers")} · ${T("k_series")}</h3>${seriesChart(o.series)}</section>
       <section class="card"><h3>${T("k_ads")}</h3><p class="muted small">${T("k_req")}: <span class="num">${o.ads_requested}</span></p>${adTable}</section>
       ${adFlagsCard(f)}

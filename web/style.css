@@ -388,6 +388,9 @@ html.light .btn.ghost.danger-text { color: var(--danger); }
 .plan .plan-price { font-size: 15px; color: var(--brass); }
 .plan .plan-price b { font-size: 20px; }
 .plan .save { margin-inline-start: 6px; color: var(--verdigris, #4fb796); font-weight: 600; }
+.plan .plan-price s { margin-inline-end: 4px; font-size: 14px; }
+.mt-locked { margin: 6px 0 10px; display: grid; gap: 6px; }
+.mt-locked li { opacity: .85; }
 .plan .pill { position: absolute; inset-inline-end: 12px; top: 12px; font-size: 11px; }
 
 /* monthly forecast */

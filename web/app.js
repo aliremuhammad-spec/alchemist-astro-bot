@@ -7,7 +7,7 @@
   /* ───────────── text ─────────────
      Each language lives in web/i18n/<lang>.json and only the reader's language is downloaded.
      Bump I18N_V whenever a language file changes. BOOT holds the few lines needed before a file arrives. */
-  const I18N_V = 8;
+  const I18N_V = 9;
   const LANGS = ["ar", "en", "ru", "kk"];
   const I18N = {};
   const BOOT = {
@@ -147,6 +147,11 @@
   /* ───────────── tabs ───────────── */
   const VIEWS = {};
   const isPrem = () => !!(S.session && (S.session.premium || S.session.is_admin));
+  const _pw = new Set();
+  function trackPaywall(place) {           // which locked screen people meet (admin dashboard: sales funnel)
+    if (_pw.has(place) || !S.session || S.session.is_admin) return;
+    _pw.add(place); post("/api/track/paywall", { place }).catch(() => {});
+  }
   document.addEventListener("click", (e) => {           // in-view shortcuts to other screens
     const b = e.target.closest("[data-nav]");
     if (b && !b.closest(".sheet")) { e.preventDefault(); haptic(); setTab(b.dataset.nav); }
@@ -226,6 +231,13 @@
   };
 
   function mainName() { const p = S.session.profiles.find((x) => x.is_main); return p ? p.name : ""; }
+
+  function trialSheet(days) {
+    sheet(`<h3>🎁 ${T("tr_h").replace("{n}", days)}</h3><p class="small">${T("tr_sub")}</p>
+      <ul class="plain checks">${T("tr_list").map((x) => `<li>${x}</li>`).join("")}</ul>
+      <button class="btn block" data-see>${T("tr_see")}</button><button class="btn ghost block" data-close>${T("mc_okay")}</button>`,
+    (e, close) => { if (e.target.closest("[data-see]")) { close(); setTab("premium"); } else if (e.target.closest("[data-close]")) close(); });
+  }
 
   /* ───────────── founding members ───────────── */
   function foundersBanner() {
@@ -391,12 +403,13 @@
           try { await window.Ads.watch("chart", S.session.meta.ads || {}, api); } catch (e) { /* the chart is free either way */ }
         }
         S.chart = res; S.profileId = res.profile_id; S.editing = false; S.system = "western"; S.varga = 1; S.vargaSvg = null; S.vargaData = null; S.form = {};
-        if (res.profile_limit_hit) toast(T("limit").replace("{n}", S.session.meta.free_profiles));
+        if (res.profile_limit_hit) { toast(T("limit").replace("{n}", S.session.meta.free_profiles)); trackPaywall("profiles_lock"); }
         await refreshSession(); haptic("medium");
         if (S.matchToken) return setTab("match");
         VIEWS.chart();
         if (res.main_locked != null) sheet(`<p class="small">${T("mc_locked").replace("{d}", mainDay(res.main_locked))}</p>
           <button class="btn block" data-close>${T("mc_okay")}</button>`, (e, close) => { if (e.target.closest("[data-close]")) close(); });
+        else if (res.trial_days > 0) trialSheet(res.trial_days);
         else if (res.profile_id && (S.session.profiles.find((p) => p.id === res.profile_id) || {}).is_main) toast(T("main_set"));
       } catch (err) { toast(friendlyErr(err)); go.disabled = false; go.textContent = T("calc"); }
     }
@@ -576,7 +589,7 @@
 
   async function loadVarga(n) {
     if (n === 1) { S.varga = 1; S.vargaSvg = null; S.vargaData = null; return VIEWS.chart(); }
-    if (n !== 9 && !isPrem()) { toast(T("varga_lock")); $("#varga").value = String(S.varga); return; }
+    if (n !== 9 && !isPrem()) { toast(T("varga_lock")); trackPaywall("varga_lock"); $("#varga").value = String(S.varga); return; }
     try {
       const r = await api(`/api/profiles/${S.profileId}/varga/${n}?style=${S.style}&theme=${S.theme}&lang=${S.lang}`);
       S.varga = n; S.vargaSvg = r.svg; S.vargaData = { lagna: r.lagna, points: r.points }; VIEWS.chart();
@@ -600,7 +613,7 @@
     };
     const rep = $("#report");
     if (rep) rep.onclick = async () => {
-      if (!isPrem() && !(S.session.report_credits > 0)) return askBuyExtra("natal");
+      if (!isPrem() && !(S.session.report_credits > 0)) { trackPaywall("report_lock"); return askBuyExtra("natal"); }
       const lang = await pickReportLang(); if (!lang) return;
       rep.disabled = true; rep.innerHTML = `<span class="spinner"></span>`; toast(T("report_wait"));
       try {
@@ -828,7 +841,7 @@
       <div class="scorebox"><div class="ring" style="--p:${pct}"><b class="num">${r.score.value}</b></div><div><b>${esc(lvl)}</b><small class="muted">${T("score")}</small></div></div>
       <div class="wheel">${r.svg}</div></section>
       <section class="card"><h3>${T("aspects")}</h3><ul class="asp">${asp}</ul></section>
-      ${r.compat ? compatView(r) : r.detail ? synDetail(r) : ""}${r.locked ? (r.compat_teaser ? compatTeaser(r.compat_teaser) : "") + synGuestReport(r) + synLocked() : ""}
+      ${r.compat ? compatView(r) : r.detail ? synDetail(r) : ""}${r.locked ? (r.compat_teaser ? compatTeaser(r.compat_teaser) : "") + synLocked(r) + synGuestReport(r) : ""}
       <details class="card"><summary>${T("full_text")}</summary><div class="report">${r.text}</div></details>`;
   }
 
@@ -1055,8 +1068,10 @@
       <p class="muted small mt16">${T("guest_tip").replace("{p}", q.premium_price || "").replace("{r}", q.premium_reports || "").replace("{m}", q.member_price || 50)}</p></section>`;
   }
 
-  function synLocked() {
-    return `<section class="card locked"><h3>✨ ${T("syn_locked_h")}</h3><p class="muted">${T("syn_locked")}</p>
+  function synLocked(r) {
+    trackPaywall("syn_lock");
+    const t = r && r.compat_teaser;
+    return `<section class="card locked"><h3>✨ ${t ? T("syn_why").replace("{p}", t.overall) : T("syn_locked_h")}</h3><p class="muted">${T("syn_locked")}</p>
       <ul class="plain checks">${T("syn_locked_list").map((x) => `<li>${x}</li>`).join("")}</ul>
       <button class="btn block" data-go-prem>${T("go_premium")}</button></section>`;
   }
@@ -1253,8 +1268,12 @@
     const range = `<p class="muted">«${esc(r.name)}» · ${esc(r.range)}</p>`;
     if (r.state === "premium") {
       const t = r.teaser;
+      const more = r.locked || [];
       $("#view").innerHTML = `${head}${range}${t ? `<section class="card"><small class="muted">${T("mt_teaser")}</small><h3>${dot[t.tone] || "🔵"} ${esc(t.title)}</h3><p>${esc(t.summary)}</p></section>` : ""}
-        <section class="card locked"><p>🔒 ${T("mt_locked")}</p><button class="btn block" id="mt-prem">${T("go_premium")}</button></section>${on}`;
+        <section class="card locked">${more.length ? `<h3>🔒 ${T("mt_more").replace("{n}", more.length)}</h3>
+          <ul class="plain mt-locked">${more.map((it) => `<li>${dot[it.tone] || "🔵"} ${esc(it.title)}${it.when ? ` <small class="muted">📅 ${esc(it.when)}</small>` : ""}</li>`).join("")}</ul>` : ""}
+          <p>${T("mt_locked")}</p><button class="btn block" id="mt-prem">${T("go_premium")}</button></section>${on}`;
+      trackPaywall("mt_lock");
       $("#mt-prem").onclick = () => setTab("premium");
     } else {
       const card = (it, open) => `<details class="card wk-day mt-item" ${open ? "open" : ""}><summary>${dot[it.tone] || "🔵"} ${esc(it.title)}${it.when ? `<small class="muted mt-when">📅 ${esc(it.when)}</small>` : ""}</summary>
@@ -1440,6 +1459,7 @@
     try { d = await api(`/api/places?lang=${S.lang}`); } catch (e) { renderErr($("#view"), e, () => setTab(S.tab, "back")); return; }
     if (S.tab !== "places") return;
     if (d.locked) {
+      if (d.locked === "premium") trackPaywall("pl_lock");
       $("#view").innerHTML = plLocked(d.locked);
       const demo = $("#pl-demo");
       if (demo) landPath().then((land) => { demo.innerHTML = `<svg viewBox="0 0 360 160" class="pl-map"><rect width="360" height="160" class="pl-sea"/><path d="${land}" class="pl-land"/>
@@ -1674,28 +1694,38 @@
     const info = await api("/api/premium");
     if (S.tab !== "premium") return;
     const list = T("prem_perks").slice(), soon = list.pop();
-    if (S.session.places_on) list.push([T("pl_perk_b"), T("pl_perk_s")]);
-    if (S.session.transits_on) list.push([T("mt_perk_b"), T("mt_perk_s")]);
+    if (S.session.places_on) list.splice(2, 0, [T("pl_perk_b"), T("pl_perk_s")]);
+    if (S.session.transits_on) list.unshift([T("mt_perk_b"), T("mt_perk_s")]);
     const perks = list.map(([b, s]) => `<li><b>${b}</b><span>${s}</span></li>`).join("")
       + `<li class="soon"><b>${soon[0]}</b><span>${soon[1]}</span></li>`;
     const fd = S.session.founders || {};
+    const off = info.offer;
+    const usd = (n) => n ? ` · ≈ $<span class="num">${n}</span>` : "";
+    const m1 = !info.active || off ? `<button class="plan${off ? " best" : ""}" data-plan="m1">
+          ${off ? `<span class="pill gold">${T(off.kind === "founder" ? "of_founder" : "of_comeback")}</span>` : ""}
+          <span class="plan-name">${T("pl_m1")}</span>
+          <span class="plan-price">⭐ ${off ? `<s class="muted num">${off.regular}</s> ` : ""}<b class="num">${info.stars}</b> <small>${T("pl_per_m")}</small></span>
+          <small class="muted">${off ? T("of_keep").replace("{d}", esc(fmtDate(off.until, { noTime: true }))) : T("pl_m1_note")}${usd(info.usd)}</small>
+          ${off && info.active ? `<small class="muted">${T("of_now")}</small>` : ""}</button>` : "";
     $("#view").innerHTML = `<section class="prem-hero"><div class="star" aria-hidden="true">✦</div><h2>${T("prem_title")}</h2><p class="muted">${T("prem_sub")}</p>
       ${fd.claimed ? `<p class="pill gold">🌟 ${T("fd_badge").replace("{n}", fd.number)}</p>` : ""}</section>${foundersBanner()}
       <ul class="perks">${perks}</ul>
       ${info.active ? `<p class="warn ok">${T("prem_active")}<bdi>${esc(fmtDate(info.until, { noTime: true }))}</bdi></p>` : ""}
       <div class="plans">
-        ${info.active ? "" : `<button class="plan" data-plan="m1"><span class="plan-name">${T("pl_m1")}</span>
-          <span class="plan-price">⭐ <b class="num">${info.stars}</b> <small>${T("pl_per_m")}</small></span><small class="muted">${T("pl_m1_note")}</small></button>`}
-        ${(info.plans || []).map((p) => `<button class="plan${p.id === "y1" ? " best" : ""}" data-plan="${p.id}">
-          ${p.id === "y1" ? `<span class="pill gold">${T("pl_best")}</span>` : ""}
+        ${m1}
+        ${(info.plans || []).map((p) => `<button class="plan${p.id === "y1" && !off ? " best" : ""}" data-plan="${p.id}">
+          ${p.id === "y1" && !off ? `<span class="pill gold">${T("pl_best")}</span>` : ""}
           <span class="plan-name">${T("pl_" + p.id)}</span>
           <span class="plan-price">⭐ <b class="num">${p.stars}</b>${p.save > 0 ? ` <small class="save">${T("pl_save").replace("{n}", p.save)}</small>` : ""}</span>
-          <small class="muted">${T("pl_eq").replace("{n}", p.per_month)} · ${T(info.active ? "pl_extend" : "pl_once")}</small></button>`).join("")}
+          <small class="muted">${T("pl_eq").replace("{n}", p.per_month)} · ${T(info.active ? "pl_extend" : "pl_once")}${usd(p.usd)}</small></button>`).join("")}
       </div>
       ${info.recurring ? `<p class="small muted">${T("pl_stop_note")}</p>` : ""}
+      <div class="card manual mt16"><p class="small">${T("prem_manual")}</p>
+        <button class="btn block" id="pay-direct">${T("pay_direct")}</button>
+        <button class="btn ghost block" id="other-pay">${T("pm_btn")}</button></div>
       <p class="small muted">${T("pl_refund")}</p>
-      <div class="card manual mt16"><p class="small">${T("prem_manual")}</p><button class="btn ghost block" id="other-pay">${T("pm_btn")}</button></div>
       <button class="card invite-cta" data-invite>${T("prem_or_invite")}</button>`;
+    $("#pay-direct").onclick = () => { haptic(); openTg(`https://t.me/${S.session.meta.bot}?start=book_premium`); if (tg && tg.close) setTimeout(() => tg.close(), 300); };
     $("#other-pay").onclick = () => { haptic(); payMethods(info.resellers || []); };
     document.querySelector("[data-invite]").onclick = () => setTab("invite");
     bindFounders();
@@ -1718,7 +1748,7 @@
   function loadAdmin() {
     return new Promise((res, rej) => {
       const sc = document.createElement("script");
-      sc.src = "/static/admin.js?v=1"; sc.onload = res; sc.onerror = () => { sc.remove(); rej(netErr("net")); };
+      sc.src = "/static/admin.js?v=2"; sc.onload = res; sc.onerror = () => { sc.remove(); rej(netErr("net")); };
       document.head.appendChild(sc);
     });
   }

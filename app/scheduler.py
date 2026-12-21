@@ -323,9 +323,9 @@ async def run_referrals(bot: Bot) -> None:
 
 
 async def run_reminders(bot: Bot) -> None:
-    from . import founders
+    from . import sales
     try:
-        await founders.remind_expiring(bot)
+        await sales.lifecycle(bot)
     except Exception:
         log.exception("expiry reminders failed")
 

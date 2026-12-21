@@ -1,5 +1,5 @@
 """Founding members (first N members from a start date get a free Premium month), membership tiers,
-monthly report caps, and the 3-day expiry reminder with an extension offer."""
+and monthly report caps. The messages around the end of Premium are in app/sales.py."""
 from __future__ import annotations
 
 import logging
@@ -40,13 +40,13 @@ def now() -> datetime:
 
 
 async def tier(uid: int) -> str | None:
-    """'admin' | 'full' (paid, granted or earned) | 'trial' (founder month only) | None."""
+    """'admin' | 'full' (paid, granted or earned) | 'trial' (founder month or the new-user trial only) | None."""
     if uid in settings.admin_ids:
         return "admin"
     rows = await db.pool().fetch("SELECT source FROM subscriptions WHERE user_id=$1 AND ends_at > now()", uid)
     if not rows:
         return None
-    return "trial" if all(r["source"] == "founder" for r in rows) else "full"
+    return "trial" if all(r["source"] in ("founder", "trial") for r in rows) else "full"
 
 
 async def quota(uid: int, kind: str) -> dict:
@@ -149,43 +149,3 @@ def _kb(lang: str, items: list[tuple[str, str]]) -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(
         text=t(lang, f"kb_{k}"), web_app=WebAppInfo(url=f"{settings.public_url}/{path}"))]
         for k, path in items])
-
-
-# ───────────── 3-day expiry reminder ─────────────
-
-async def remind_expiring(bot: Bot) -> int:
-    """Members whose Premium ends within 3 days (and won't renew by itself) get one reminder per end date."""
-    p = db.pool()
-    rows = await p.fetch(
-        """WITH last AS (
-             SELECT DISTINCT ON (user_id) user_id, ends_at, source FROM subscriptions
-             WHERE ends_at > now() ORDER BY user_id, ends_at DESC)
-           SELECT l.user_id, l.ends_at, l.source, u.lang, u.first_name FROM last l JOIN users u ON u.id=l.user_id
-           WHERE l.ends_at <= now() + interval '3 days' AND NOT u.blocked
-             AND NOT EXISTS (SELECT 1 FROM payments pm WHERE pm.user_id=l.user_id AND pm.recurring AND NOT pm.refunded
-                             AND pm.expires_at >= l.ends_at - interval '1 day')""")
-    price = await db.kv_get("premium_stars", str(settings.premium_stars))
-    n = 0
-    for r in rows:
-        ref = r["ends_at"].date().isoformat()
-        ins = await p.execute("INSERT INTO notices(user_id,kind,ref) VALUES($1,'expiry',$2) ON CONFLICT DO NOTHING",
-                              r["user_id"], ref)
-        if ins.endswith(" 0"):
-            continue
-        days = max(1, round((r["ends_at"] - now()).total_seconds() / 86400))
-        founder = r["source"] == "founder"
-        if r["lang"] != "ar":
-            txt = (f"⏳ Your {'founding-member ' if founder else ''}Premium ends in <b>{days} day{'s' if days > 1 else ''}</b> "
-                   f"({ref}).\nKeep your divisional charts, ad-free detailed compatibility and monthly PDF reports: "
-                   f"extend for <b>{price} ⭐ a month</b>, or invite friends: every active friend adds 3 free days.")
-        else:
-            txt = (f"⏳ اشتراكك المميز{' كعضو مؤسس' if founder else ''} بيخلص بعد <b>{'يوم واحد' if days == 1 else 'يومين' if days == 2 else f'{days} أيام'}</b> ({ref}).\n"
-                   f"حتى ما توقف عندك الخرائط التقسيمية والتوافق المفصّل بلا إعلانات وتقارير PDF الشهرية، "
-                   f"مدّد اشتراكك بـ<b>{price} ⭐ بالشهر</b>، أو ادعُ أصحابك: كل صديق نشط بيزيدلك 3 أيام مجاناً.")
-        try:
-            await bot.send_message(r["user_id"], txt,
-                                   reply_markup=_kb(r["lang"], [("extend", "#premium"), ("invite", "#invite")]))
-            n += 1
-        except Exception as e:
-            log.info("expiry reminder failed for %s: %s", r["user_id"], e)
-    return n

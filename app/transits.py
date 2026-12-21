@@ -423,6 +423,8 @@ async def me(lang: str | None = None, user: dict = Depends(current_user)):
     if why == "premium":
         top = next((i for i in its if i["group"] == "western"), None)
         out["teaser"] = {k: top[k] for k in ("title", "summary", "tone")} if top else None
+        # the rest of the week by name only: what each one says is the paid part
+        out["locked"] = [{"title": i["title"], "tone": i["tone"], "when": i.get("when")} for i in its if i is not top][:12]
         return out
     out["items"] = its
     out["disclaimer"] = pick(interp.timing.meta.get("disclaimer") or {}, lang)

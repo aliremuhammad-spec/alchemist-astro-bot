@@ -780,6 +780,9 @@ async def pre_checkout(q: PreCheckoutQuery):
         from .. import founders
         kind = "natal" if q.invoice_payload.startswith("natrep:") else "synastry"
         ok = q.total_amount == (await founders.quota(q.from_user.id, kind))["price"]
+    if ok and q.invoice_payload.startswith("premium:"):  # the monthly price can be personal (founder / offer)
+        from .. import sales
+        ok = q.total_amount == (await sales.monthly_price(q.from_user.id))["stars"]
     if ok and q.invoice_payload.startswith("plan:"):     # an old invoice must not be paid after a price change
         from ..monetize import plan_price
         ok = q.total_amount == await plan_price(q.invoice_payload.split(":")[1])
@@ -875,6 +878,17 @@ async def cmd_setprice(m: Message, command: CommandObject):
     if plan in keys and v.isdigit() and 1 <= int(v) <= 10000:
         await db.kv_set(keys[plan], v)
         return await m.answer(f"✅ سعر التقرير ({plan}) الجديد {v} نجمة")
+    sales_keys = {"founder": ("founder_offer_stars", "سعر المؤسسين الشهري", 1, 10000),
+                  "offer": ("offer_stars", "سعر العرض بعد انتهاء المجاني", 1, 10000),
+                  "offer_hours": ("offer_hours", "مدة العرض بالساعات", 1, 720),
+                  "trial": ("trial_days", "أيام التجربة للمستخدمين الجدد (0 = بلا تجربة)", 0, 60)}
+    if plan in sales_keys and v.isdigit() and sales_keys[plan][2] <= int(v) <= sales_keys[plan][3]:
+        key, label, _, _ = sales_keys[plan]
+        await db.kv_set(key, v)
+        return await m.answer(f"✅ {label}: {v}")
+    if plan == "usd" and v.replace(".", "", 1).isdigit() and 0 < float(v) < 1:
+        await db.kv_set("usd_per_star", v)
+        return await m.answer(f"✅ سعر النجمة التقريبي اللي بيبيّن للمستخدم: ${v}")
     if plan in ("m6", "y1") and v.isdigit() and 1 <= int(v) <= 100000:
         await db.kv_set(f"plan_{plan}_stars", v)
         await m.answer(f"✅ سعر باقة {'الست أشهر' if plan == 'm6' else 'السنة'} الجديد {v} نجمة")
@@ -882,7 +896,10 @@ async def cmd_setprice(m: Message, command: CommandObject):
     if not v.isdigit() or not 1 <= int(v) <= 10000 or plan:
         await m.answer("الاستخدام:\n/setprice 300 ← الاشتراك الشهري\n/setprice 1600 m6 ← باقة 6 أشهر\n/setprice 2400 y1 ← باقة سنة\n"
                        "/setprice 50 natal ← تقرير فلكي إضافي للمشترك\n/setprice 100 natal_guest ← تقرير فلكي لغير المشترك\n"
-                       "/setprice 50 syn ← تقرير توافق للمشترك\n/setprice 100 syn_guest ← تقرير توافق لغير المشترك")
+                       "/setprice 50 syn ← تقرير توافق للمشترك\n/setprice 100 syn_guest ← تقرير توافق لغير المشترك\n"
+                       "/setprice 150 founder ← سعر المؤسسين الشهري\n/setprice 200 offer ← سعر العرض بعد انتهاء المجاني\n"
+                       "/setprice 72 offer_hours ← مدة العرض بالساعات\n/setprice 7 trial ← أيام تجربة الجدد (0 يوقفها)\n"
+                       "/setprice 0.015 usd ← سعر النجمة التقريبي بالدولار")
         return
     await db.kv_set("premium_stars", v)
     await m.answer(f"✅ سعر الاشتراك الجديد {v} نجمة (للاشتراكات الجديدة فقط)")

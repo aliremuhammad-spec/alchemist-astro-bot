@@ -367,9 +367,17 @@ async def premium_info(user: dict = Depends(current_user)):
     row = await db.pool().fetchrow(
         "SELECT source, ends_at FROM subscriptions WHERE user_id=$1 AND ends_at > now() ORDER BY ends_at DESC LIMIT 1",
         user["id"])
+    from . import sales
+    price = await sales.monthly_price(user["id"])
+    await sales.track(user["id"], "paywall_view", "premium")
+    plans = await plans_info()
+    for p in plans:
+        p["usd"] = await sales.usd(p["stars"])
     return {"active": bool(row), "until": row["ends_at"].isoformat() if row else None,
-            "source": row["source"] if row else None, "stars": await premium_price(),
-            "plans": await plans_info(),
+            "source": row["source"] if row else None, "stars": price["stars"], "usd": await sales.usd(price["stars"]),
+            "offer": {"kind": price["kind"], "regular": price["regular"], "until": price["until"].isoformat()}
+            if price["kind"] else None,
+            "plans": plans,
             "recurring": bool(await db.pool().fetchval(
                 """SELECT 1 FROM payments p JOIN subscriptions s ON s.charge_id=p.charge_id
                    WHERE p.user_id=$1 AND p.recurring AND NOT p.refunded AND s.ends_at > now() LIMIT 1""", user["id"])),
@@ -382,7 +390,9 @@ async def premium_invoice(request: Request, body: dict | None = None, user: dict
     lang = user["lang"]
     plan = (body or {}).get("plan") or "m1"
     from .bot.texts import t
+    from . import sales
     if plan in PLANS:
+        await sales.track(user["id"], "invoice_open", plan)
         p = PLANS[plan]
         en_len = "6 months" if p["months"] == 6 else "1 year"
         ln = t(lang, "len6" if p["months"] == 6 else "len12")
@@ -396,12 +406,14 @@ async def premium_invoice(request: Request, body: dict | None = None, user: dict
         return {"link": link}
     if plan != "m1":
         raise HTTPException(400, "plan")
+    price = await sales.monthly_price(user["id"])
+    await sales.track(user["id"], "invoice_open", "m1" + (f":{price['kind']}" if price["kind"] else ""))
     link = await bot.create_invoice_link(
         title=t(lang, "inv_m1_title"),
         description=t(lang, "inv_m1_desc"),
         payload=f"premium:{user['id']}",
         currency="XTR",
-        prices=[LabeledPrice(label="Premium", amount=await premium_price())],
+        prices=[LabeledPrice(label="Premium", amount=price["stars"])],
         subscription_period=SUB_PERIOD,
     )
     return {"link": link}
@@ -525,6 +537,8 @@ async def natal_report_invoice(request: Request, user: dict = Depends(current_us
     without a subscription (at the higher single-report price)."""
     from . import founders
     q = await founders.quota(user["id"], "natal")
+    from . import sales
+    await sales.track(user["id"], "invoice_open", "natrep")
     bot: Bot = request.app.state.bot
     ar = user["lang"] == "ar"
     link = await bot.create_invoice_link(
@@ -622,6 +636,8 @@ async def synastry_report_invoice(request: Request, user: dict = Depends(current
     bot: Bot = request.app.state.bot
     ar = user["lang"] == "ar"
     price = (await synastry_quota(user["id"]))["price"]
+    from . import sales
+    await sales.track(user["id"], "invoice_open", "synrep")
     link = await bot.create_invoice_link(
         title="تقرير توافق PDF" if ar else "Compatibility PDF report",
         description=("تقرير توافق فلكي مفصّل (غربي + فيدي) بين خارطتين من اختيارك." if ar

@@ -137,6 +137,10 @@ T = {
         "what_plan12": "مميز سنة",
         "bk_end": "✖️ إنهاء المحادثة",
         "bk_general": "استفسار عام",
+        "bk_premium": "دفع المميز بطريقة تانية",
+        "bk_premium_text": ("💳 <b>دفع المميز بدون نجوم</b>\n\nاكتبلنا هون الباقة اللي بدك ياها (شهري، 6 أشهر أو سنة) "
+                            "والطريقة اللي بتناسبك: شام كاش، حوالة، أو باي بال. منبعتلك المبلغ والتفاصيل، "
+                            "وبعد ما يوصل الدفع منفعّلك المميز على حسابك مباشرة."),
         "ref_friend": "صديقك",
         "ref_active": "🎉 <b>{name}</b> صار مستخدم نشط بالخيميائي، وربحت <b>{days} أيام مميز</b>! كمّل دعوات وكل صديق نشط بيزيدلك 3 أيام.",
         "founder_ok": "🌟 <b>مبروك! صرت العضو المؤسس رقم {number}</b>\nاشتراكك المميز المجاني فعّال لمدة {days} يوم: الخرائط التقسيمية، التوافق المفصّل بلا إعلانات، خرائط بلا حد، و{nat} تقارير فلكية + {syn} تقارير توافق PDF.",
@@ -146,9 +150,9 @@ T = {
         "len6": "6 أشهر",
         "len12": "سنة كاملة",
         "inv_plan_title": "الخيميائي المميز · {len}",
-        "inv_plan_desc": "المميز لمدة {len} بدفعة وحدة وبدون تجديد تلقائي: الخرائط الفرعية D2–D60، التوافق بلا إعلانات، تقارير شهرية، وكل المزايا المميزة القادمة. بتنضاف لاشتراكك الحالي إذا عندك. قابلة للاسترداد خلال {days} يوم من الشراء عبر /paysupport.",
+        "inv_plan_desc": "المميز لمدة {len} بدفعة وحدة وبدون تجديد تلقائي: توقعاتك الشخصية كل أسبوع، توافقك الكامل بلا إعلانات، تقارير PDF شهرية، وأفضل مدينة إلك. بتنضاف لاشتراكك الحالي إذا عندك. قابلة للاسترداد خلال {days} يوم من الشراء عبر /paysupport.",
         "inv_m1_title": "الخيميائي المميز",
-        "inv_m1_desc": "اشتراك شهري: الخرائط الفرعية D2–D60، التوافق بلا إعلانات، ملفات غير محدودة، والمزايا المميزة القادمة.",
+        "inv_m1_desc": "اشتراك شهري: توقعاتك الشخصية كل أسبوع، توافقك الكامل بلا إعلانات، تقاريرك الفلكية PDF، أفضل مدينة إلك، وخرائط بلا حد.",
         "help": (
             "✍️ اكتب @{bot} بأي محادثة: برجك، أو «القمر في الأسد»، أو «الاختيارات الأسبوعية»\n"
             "🌙 /month توقعات الشهر لبرجك\n"
@@ -298,6 +302,10 @@ T = {
         "what_plan12": "Premium 1 year",
         "bk_end": "✖️ End chat",
         "bk_general": "General question",
+        "bk_premium": "Paying for Premium another way",
+        "bk_premium_text": ("💳 <b>Pay for Premium without Stars</b>\n\nTell us here which plan you'd like (monthly, 6 months "
+                            "or a year) and how you'd like to pay: bank transfer, PayPal or a local method. We'll send you "
+                            "the amount and details, and turn Premium on for your account as soon as the payment arrives."),
         "ref_friend": "your friend",
         "ref_active": "🎉 <b>{name}</b> is now active on The Alchemist: you earned <b>{days} Premium days</b>! Every active friend adds 3 more.",
         "founder_ok": "🌟 <b>Welcome, founding member #{number}!</b>\nYour free Premium is active for {days} days: divisional charts, ad-free detailed compatibility, unlimited saved charts, {nat} astrological and {syn} compatibility PDF reports.",
@@ -307,9 +315,9 @@ T = {
         "len6": "6 months",
         "len12": "1 year",
         "inv_plan_title": "Alchemist Premium · {len}",
-        "inv_plan_desc": "Premium for {len}, one payment, no auto-renewal: divisional charts D2–D60, ad-free synastry, monthly reports and all upcoming premium features. Added on top of any current subscription. Refundable within {days} days of purchase via /paysupport.",
+        "inv_plan_desc": "Premium for {len}, one payment, no auto-renewal: your personal forecast every week, full compatibility without ads, monthly PDF reports and your best city. Added on top of any current subscription. Refundable within {days} days of purchase via /paysupport.",
         "inv_m1_title": "Alchemist Premium",
-        "inv_m1_desc": "Monthly: divisional charts D2–D60, ad-free synastry, unlimited profiles, and upcoming premium features.",
+        "inv_m1_desc": "Monthly: your personal forecast every week, full compatibility without ads, astrological PDF reports, your best city, and unlimited charts.",
         "don_nudge": "💚 Enjoying The Alchemist? If you'd like to help us keep it going and growing, you can support the bot with Stars. It's completely optional and unlocks nothing, and we ask no more than once every 15 days.",
         "what_donate": "Donation",
         "help": "✍️ Type @{bot} in any chat: your sign, “Moon in Leo”, or “weekly picks”\n🌙 /month this month's forecast\n🔭 /app open the app · 📘 /guide user guide\n🎁 /invite invite friends, earn Premium days\n📢 /channel horoscopes for your channel\n💡 /suggest suggest an improvement\n🧾 /paysupport payment support & refunds\n🔐 /privacy privacy policy · /deletemydata delete my data\n🌐 /language change language\n💚 /donate support the bot\nℹ️ /about about & source code",

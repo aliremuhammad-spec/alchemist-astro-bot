@@ -62,6 +62,8 @@ async def overview(_: dict = Depends(admin_user)):
         "syn_reports": await q("SELECT count(*) FROM report_log WHERE kind='synastry'"),
     }
     out["donations"] = await donate.totals()
+    from . import sales
+    out["funnel"] = await sales.funnel(30)
     out["ads"] = [dict(r) for r in await p.fetch(
         """SELECT provider, status, count(*) n FROM ad_events
            WHERE created_at > now() - interval '30 days' AND status <> 'requested'

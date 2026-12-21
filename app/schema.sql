@@ -402,3 +402,13 @@ ALTER TABLE users ADD COLUMN IF NOT EXISTS onboard_pending BOOLEAN NOT NULL DEFA
 ALTER TABLE users ADD COLUMN IF NOT EXISTS tour_at TIMESTAMPTZ;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS guide_sent_at TIMESTAMPTZ;
 CREATE INDEX IF NOT EXISTS users_tour_pending ON users(tour_at) WHERE guide_sent_at IS NULL AND tour_at IS NOT NULL;
+
+-- 2026-12 sales: a personal monthly price for a few days after the free month ends (app/sales.py).
+-- Star subscriptions renew at the price they were bought at, so whoever subscribes in the window keeps it.
+CREATE TABLE IF NOT EXISTS offers (
+  user_id    BIGINT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  kind       TEXT NOT NULL,                 -- comeback
+  stars      INT NOT NULL,
+  ends_at    TIMESTAMPTZ NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);

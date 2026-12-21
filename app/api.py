@@ -24,6 +24,7 @@ from .config import settings
 from .langs import LANGS
 
 router = APIRouter(prefix="/api")
+log = __import__("logging").getLogger("api")
 HHMM = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
 _TZS = available_timezones()
 
@@ -282,7 +283,15 @@ async def chart(body: ChartIn, user: dict = Depends(current_user)):
                 except mainchart.MainLimit as e:   # the chart is saved; it just can't become "My chart" yet
                     main_locked = e.next_at or ""
     await db.event(user["id"], "chart")
+    trial = 0
+    if profile_id and n == 0:                  # the first saved chart starts the new-user trial (app/sales.py)
+        from . import sales
+        try:
+            trial = await sales.start_trial(user["id"])
+        except Exception:
+            log.exception("trial start failed")
     out = await heavy.run(_chart_out, c, style, lang, body.theme)
+    out["trial_days"] = trial
     out["profile_id"] = profile_id
     out["profile_limit_hit"] = body.save and profile_id is None
     out["main_locked"] = main_locked
@@ -641,3 +650,17 @@ async def booking_services(user: dict = Depends(current_user)):
     """The owner's personal readings, booked through a chat with the bot owner (app/bot/booking.py)."""
     from .bot.booking import services
     return {"services": services(), "bot": settings.bot_username}
+
+
+# ───────────── sales funnel: which locked screen a user saw (app/sales.py) ─────────────
+
+class TrackIn(BaseModel):
+    place: str = Field(..., max_length=20)
+
+
+@router.post("/track/paywall")
+async def track_paywall(body: TrackIn, user: dict = Depends(current_user)):
+    from . import sales
+    if body.place in sales.PLACES:
+        await sales.track(user["id"], "paywall_view", body.place)
+    return {"ok": True}
