@@ -309,6 +309,65 @@ CREATE TABLE IF NOT EXISTS booking_msgs (
   PRIMARY KEY (admin_chat, admin_msg)
 );
 
+-- 2026-12-21: bookings in the admin dashboard. booking_requests = one row per person who ever asked for a
+-- reading (kept after the chat closes, until the owner deletes it); booking_inbox = the messages both ways,
+-- text or caption plus Telegram's file id for media (the file itself stays on Telegram's servers).
+-- Deleted by the owner from the dashboard, with /deletemydata, or after 12 months (docs/PRIVACY.md).
+CREATE TABLE IF NOT EXISTS booking_requests (
+  user_id   BIGINT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  topic     TEXT,
+  first_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+  last_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+  seen_at   TIMESTAMPTZ
+);
+CREATE TABLE IF NOT EXISTS booking_inbox (
+  id         BIGSERIAL PRIMARY KEY,
+  user_id    BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  dir        TEXT NOT NULL,                  -- in (from the user) | out (our reply)
+  kind       TEXT NOT NULL,                  -- text | photo | voice | video | document | audio | sticker | video_note | request | other
+  body       TEXT,
+  file_id    TEXT,
+  file_name  TEXT,
+  src_chat   BIGINT,                         -- where the original sits (to copy it to the admin's Telegram)
+  src_msg    BIGINT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS booking_inbox_user ON booking_inbox(user_id, created_at);
+CREATE UNIQUE INDEX IF NOT EXISTS booking_inbox_src ON booking_inbox(src_chat, src_msg) WHERE src_msg IS NOT NULL;
+-- Earlier requests (before messages were kept): one row per person, once. Their old messages can be pulled
+-- in later from the dashboard (app/bot/booking.py import_old), from the copies in the admin's chat.
+INSERT INTO booking_requests(user_id, topic, first_at, last_at)
+  SELECT m.user_id, c.topic, min(m.created_at), max(m.created_at)
+  FROM booking_msgs m JOIN users u ON u.id = m.user_id LEFT JOIN booking_chats c ON c.user_id = m.user_id
+  WHERE NOT EXISTS (SELECT 1 FROM kv WHERE key = 'booking_inbox_since')
+  GROUP BY m.user_id, c.topic
+  ON CONFLICT (user_id) DO NOTHING;
+INSERT INTO booking_requests(user_id, topic, first_at, last_at)
+  SELECT c.user_id, c.topic, c.opened_at, c.last_at FROM booking_chats c
+  WHERE NOT EXISTS (SELECT 1 FROM kv WHERE key = 'booking_inbox_since')
+  ON CONFLICT (user_id) DO NOTHING;
+INSERT INTO kv(key, value) VALUES ('booking_inbox_since', now()::text) ON CONFLICT (key) DO NOTHING;
+
+-- 2026-12-21: suggestions the owner has answered (from the dashboard, /reply, or marked by hand)
+ALTER TABLE feedback ADD COLUMN IF NOT EXISTS replied_at TIMESTAMPTZ;
+ALTER TABLE feedback ADD COLUMN IF NOT EXISTS reply TEXT;
+
+-- 2026-12-21: per-user activity per day for the dashboard (app/activity.py). Estimates only: sessions and
+-- seconds come from the times of the person's own actions; daily_opens = taps on «Open the app» under that
+-- day's horoscope message. Kept 180 days.
+CREATE TABLE IF NOT EXISTS user_days (
+  user_id     BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  day         DATE NOT NULL,
+  sessions    INT NOT NULL DEFAULT 0,
+  seconds     INT NOT NULL DEFAULT 0,
+  app_actions INT NOT NULL DEFAULT 0,
+  bot_actions INT NOT NULL DEFAULT 0,
+  daily_sent  BOOLEAN NOT NULL DEFAULT FALSE,
+  daily_opens INT NOT NULL DEFAULT 0,
+  PRIMARY KEY (user_id, day)
+);
+CREATE INDEX IF NOT EXISTS user_days_day ON user_days(day);
+
 -- Weekly personal forecast (transits + dashas): sent on the birth weekday. natal caches the natal points
 -- of «خارطتي» (natal_key says which version of the chart); enabled = the user's own on/off.
 CREATE TABLE IF NOT EXISTS weekly_transits (

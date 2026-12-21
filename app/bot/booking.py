@@ -5,8 +5,10 @@ whatever the user sends (text, voice, photos, files) is copied to the admins, an
 one of those copies is copied back to the user, so neither side needs the other's username. The admin
 also gets a direct link to the user's profile, to continue privately outside the bot.
 
-Only routing is stored (booking_chats, booking_msgs), never message contents. A chat closes when the
-user taps "end" or after 72 hours of silence. The partner marketplace that once lived here is on the
+Routing is stored in booking_chats/booking_msgs. Since 2026-12-21 the messages themselves are kept too
+(booking_requests, booking_inbox: text or caption, plus Telegram's file id for media) so the owner can read
+and answer them in the dashboard's «Bookings» tab and delete them there. A chat closes when the user taps
+"end" or after 72 hours of silence; a reply from the dashboard opens it again. The partner marketplace that once lived here is on the
 `readings-marketplace` branch (docs/READINGS_MARKETPLACE.md)."""
 from __future__ import annotations
 
@@ -73,6 +75,11 @@ async def open_chat(m: Message, lang: str, arg: str) -> None:
         """INSERT INTO booking_chats(user_id,topic) VALUES($1,$2)
            ON CONFLICT (user_id) DO UPDATE SET topic=EXCLUDED.topic, opened_at=now(), last_at=now()""", uid, topic)
     _open[uid] = datetime.now(timezone.utc)
+    try:
+        await _request_seen(uid, topic)
+        await store(uid, "in", "request", topic)
+    except Exception:
+        log.exception("booking request not stored")
     from . import handlers                     # leave any other "waiting for your text" mode
     for s in (handlers._awaiting_suggestion, handlers._awaiting_payment_msg, handlers._awaiting_paysupport):
         s.discard(uid)
@@ -122,6 +129,16 @@ async def from_user(m: Message, bot: Bot):
     uid = m.from_user.id
     _open[uid] = datetime.now(timezone.utc)
     await db.pool().execute("UPDATE booking_chats SET last_at=now() WHERE user_id=$1", uid)
+    stored = False
+    try:
+        await _request_seen(uid, None)
+        stored = await store_message(uid, "in", m) is not None
+    except Exception:
+        log.exception("booking message not stored")
+    if not await tg_copy_on():
+        await _nudge_admins(bot, m.from_user, stored)
+        if stored:
+            return
     sent = 0
     for a in settings.admin_ids:
         try:
@@ -134,7 +151,7 @@ async def from_user(m: Message, bot: Bot):
             sent += 1
         except Exception as e:
             log.info("relay to admin %s failed: %s", a, e)
-    if not sent:
+    if not sent and not stored:
         await m.answer("ما قدرنا نوصّل رسالتك هلأ، جرّب بعد شوي." if (m.from_user.language_code or "").startswith("ar")
                        else "We couldn't deliver your message right now; please try again shortly.")
 
@@ -152,9 +169,14 @@ async def from_admin(m: Message, bot: Bot):
         from aiogram.dispatcher.event.bases import SkipHandler
         raise SkipHandler()                       # an ordinary reply (e.g. /broadcast): not ours
     try:
-        await bot.copy_message(uid, m.chat.id, m.message_id)
+        sent = await bot.copy_message(uid, m.chat.id, m.message_id)
     except Exception as e:
         return await m.reply(f"⚠️ ما وصلت: {escape(str(e))[:200]}")
+    try:
+        await store_message(uid, "out", m, src=(uid, getattr(sent, "message_id", None)))
+        await _request_seen(uid, None, seen=True)
+    except Exception:
+        log.exception("booking reply not stored")
     _open[uid] = datetime.now(timezone.utc)       # the user can answer back
     await db.pool().execute(
         """INSERT INTO booking_chats(user_id,topic) VALUES($1,NULL)
@@ -181,3 +203,150 @@ async def cmd_end(m: Message):
         _open.pop(m.from_user.id, None)
         await db.pool().execute("DELETE FROM booking_chats WHERE user_id=$1", m.from_user.id)
         await m.answer("انتهت المحادثة ✅")
+
+
+# ───────────── the dashboard's «Bookings» tab ─────────────
+
+_MEDIA = ("photo", "voice", "video", "document", "audio", "video_note", "animation", "sticker")
+_nudged: dict[int, float] = {}                   # user id -> when admins were last told "new message" (copy off)
+NUDGE_EVERY = 30 * 60
+_tg_copy: bool | None = None
+
+
+async def tg_copy_on() -> bool:
+    """Whether each booking message is also copied to the admins' Telegram (on unless switched off)."""
+    global _tg_copy
+    if _tg_copy is None:
+        _tg_copy = (await db.kv_get("booking_tg_copy", "on")) != "off"
+    return _tg_copy
+
+
+async def set_tg_copy(on: bool) -> None:
+    global _tg_copy
+    await db.kv_set("booking_tg_copy", "on" if on else "off")
+    _tg_copy = on
+
+
+def describe(m) -> tuple[str, str | None, str | None, str | None]:
+    """(kind, text, file_id, file_name) of a Telegram message."""
+    body = getattr(m, "text", None) or getattr(m, "caption", None)
+    for kind in _MEDIA:
+        v = getattr(m, kind, None)
+        if v:
+            if kind == "photo":
+                v = v[-1]                         # the largest size
+            if kind == "animation":
+                kind = "video"
+            return kind, body, getattr(v, "file_id", None), getattr(v, "file_name", None)
+    if getattr(m, "text", None):
+        return "text", body, None, None
+    return "other", body, None, None
+
+
+async def store(uid: int, direction: str, kind: str, body: str | None, file_id: str | None = None,
+                file_name: str | None = None, src: tuple[int, int | None] | None = None,
+                at: datetime | None = None) -> int | None:
+    src_chat, src_msg = src if src else (None, None)
+    return await db.pool().fetchval(
+        """INSERT INTO booking_inbox(user_id, dir, kind, body, file_id, file_name, src_chat, src_msg, created_at)
+           VALUES($1,$2,$3,$4,$5,$6,$7,$8,coalesce($9, now()))
+           ON CONFLICT (src_chat, src_msg) WHERE src_msg IS NOT NULL DO NOTHING RETURNING id""",
+        uid, direction, kind, (body or None) and body[:4000], file_id, (file_name or None) and file_name[:200],
+        src_chat, src_msg, at)
+
+
+async def store_message(uid: int, direction: str, m, src: tuple[int, int | None] | None = None,
+                        at: datetime | None = None) -> int | None:
+    kind, body, file_id, name = describe(m)
+    return await store(uid, direction, kind, body, file_id, name, src or (m.chat.id, m.message_id), at)
+
+
+async def _request_seen(uid: int, topic: str | None, seen: bool = False) -> None:
+    """Keep the person's row in the Bookings tab: a new topic replaces the old, last_at moves on."""
+    await db.pool().execute(
+        """INSERT INTO booking_requests(user_id, topic, seen_at) VALUES($1,$2,CASE WHEN $3 THEN now() END)
+           ON CONFLICT (user_id) DO UPDATE SET topic=coalesce(EXCLUDED.topic, booking_requests.topic),
+             last_at=now(), seen_at=CASE WHEN $3 THEN now() ELSE booking_requests.seen_at END""", uid, topic, seen)
+
+
+async def _nudge_admins(bot: Bot, u, stored: bool) -> None:
+    """Copies to Telegram are off: at most one short "new message in the dashboard" every half hour."""
+    import time
+    now = time.time()
+    if stored and now - _nudged.get(u.id, 0) < NUDGE_EVERY:
+        return
+    _nudged[u.id] = now
+    for a in settings.admin_ids:
+        try:
+            await bot.send_message(a, f"📥 رسالة جديدة من {escape(u.full_name)} بتبويب «الحجوزات» بالداشبورد.",
+                                   disable_notification=False)
+        except Exception as e:
+            log.info("booking nudge to %s failed: %s", a, e)
+
+
+async def reply_from_dashboard(bot: Bot, uid: int, text: str) -> int | None:
+    """Send the owner's answer to the user (as the bot) and reopen the chat so they can write back."""
+    lang = await db.pool().fetchval("SELECT lang FROM users WHERE id=$1", uid) or "ar"
+    sent = await bot.send_message(uid, escape(text), reply_markup=_end_kb(lang), disable_web_page_preview=True)
+    _open[uid] = datetime.now(timezone.utc)
+    await db.pool().execute(
+        """INSERT INTO booking_chats(user_id,topic) VALUES($1,NULL)
+           ON CONFLICT (user_id) DO UPDATE SET last_at=now()""", uid)
+    await _request_seen(uid, None, seen=True)
+    return await store(uid, "out", "text", text, src=(uid, getattr(sent, "message_id", None)))
+
+
+# Older requests: until 2026-12-21 only the copies in the admin's own chat existed. A forward of each copy
+# back into that same chat returns its content; the forward is deleted at once. Headers are skipped.
+_HEADER = ("💬 من ", "🔔 ")
+import_state: dict[int, dict] = {}               # admin id -> progress of a running import
+
+
+async def import_old(bot: Bot, admin_id: int) -> dict:
+    import asyncio
+    since = await db.kv_get("booking_inbox_since", "")
+    done_key = f"booking_import_done:{admin_id}"          # highest copy already looked at (headers included)
+    done_upto = int(await db.kv_get(done_key, "0") or 0)
+    rows = await db.pool().fetch(
+        """SELECT m.admin_msg, m.user_id, m.created_at FROM booking_msgs m JOIN users u ON u.id=m.user_id
+           WHERE m.admin_chat=$1 AND ($2 = '' OR m.created_at < $2::timestamptz) AND m.admin_msg > $3
+             AND NOT EXISTS (SELECT 1 FROM booking_inbox b WHERE b.src_chat=$1 AND b.src_msg=m.admin_msg)
+           ORDER BY m.admin_msg""", admin_id, since, done_upto)
+    st = import_state[admin_id] = {"total": len(rows), "done": 0, "added": 0, "missing": 0, "running": True}
+    try:
+        for r in rows:
+            try:
+                f = await bot.forward_message(admin_id, admin_id, r["admin_msg"], disable_notification=True)
+            except Exception:
+                st["missing"] += 1                # deleted from the chat, or too old to reach
+                f = None
+            if f is not None:
+                try:
+                    await bot.delete_message(admin_id, f.message_id)
+                except Exception:
+                    pass
+                kind, body, file_id, name = describe(f)
+                origin = getattr(f, "forward_origin", None)
+                at = getattr(origin, "date", None) or r["created_at"]
+                if body and body.startswith("🔔 "):
+                    topic = body.split("\n", 1)[0].split(":", 1)[-1].strip() or None
+                    await store(r["user_id"], "in", "request", topic, src=(admin_id, r["admin_msg"]), at=at)
+                    if topic:
+                        await db.pool().execute(
+                            "UPDATE booking_requests SET topic=coalesce(topic,$2) WHERE user_id=$1", r["user_id"], topic)
+                    st["added"] += 1
+                elif not (kind == "text" and body and body.startswith(_HEADER)):
+                    if await store(r["user_id"], "in", kind, body, file_id, name, (admin_id, r["admin_msg"]), at):
+                        st["added"] += 1
+            st["done"] += 1
+            done_upto = r["admin_msg"]
+            if st["done"] % 20 == 0:
+                await db.kv_set(done_key, str(done_upto))
+            await asyncio.sleep(1.1)              # Telegram: about one message a second in one chat
+    finally:
+        st["running"] = False
+        try:
+            await db.kv_set(done_key, str(done_upto))
+        except Exception:
+            log.exception("booking import progress not saved")
+    return st

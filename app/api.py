@@ -32,6 +32,9 @@ async def current_user(auth: dict = Depends(tg_user)) -> dict:
     u = auth["user"]
     row = await db.upsert_user(u["id"], u.get("first_name"), u.get("username"), u.get("language_code"),
                                auth.get("start_param"))
+    from . import activity
+    activity.touch(u["id"], "app")
+    activity.maybe_flush()
     return dict(row)
 
 
@@ -42,8 +45,13 @@ def _lang(req_lang: str | None, user: dict) -> str:
 # ───────────── session & meta ─────────────
 
 @router.post("/session")
-async def session(user: dict = Depends(current_user)):
+async def session(src: str | None = None, d: str | None = None, user: dict = Depends(current_user)):
     from . import referral
+    if src == "daily":                     # opened from the «Open the app» button of a daily horoscope
+        from . import activity
+        day = activity.parse_day(d)
+        if day:
+            await activity.daily_opened(user["id"], day)
     if user.get("start_param") and referral.inviter_from(user["start_param"]):
         await referral.attach(user["id"], user["start_param"])
     profiles = await db.pool().fetch("SELECT * FROM profiles WHERE user_id=$1 ORDER BY is_main DESC, id", user["id"])

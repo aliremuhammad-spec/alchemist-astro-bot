@@ -154,6 +154,8 @@ async def lifespan(app: FastAPI):
     dp.include_router(bot_router)
     from .bot.handlers import lang_middleware
     dp.update.middleware(lang_middleware)   # the language the user picked, for every handler
+    from . import activity
+    dp.update.middleware(activity.bot_middleware)   # per-user activity for the dashboard (in memory, batched)
     app.state.bot, app.state.dp = bot, dp
     try:
         await configure_bot(bot)
@@ -176,6 +178,10 @@ async def lifespan(app: FastAPI):
     jobs.spawn(jobs.resume_all(bot))
     yield
     sched.shutdown(wait=False)
+    try:
+        await activity.flush(final=True)
+    except Exception:
+        log.exception("activity not flushed")
     await bot.session.close()
     await db.close()
 

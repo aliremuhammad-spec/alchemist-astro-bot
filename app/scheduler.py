@@ -25,9 +25,11 @@ def _due(send_time: str, tz: str, last_sent) -> tuple[bool, datetime]:
     return (now.strftime("%H:%M") >= send_time and last_sent != now.date()), now
 
 
-def daily_keyboard(lang: str) -> InlineKeyboardMarkup:
+def daily_keyboard(lang: str, day=None) -> InlineKeyboardMarkup:
+    # ?src=daily&d=… lets the dashboard count opens from this message (app/activity.py)
+    path = f"?src=daily&d={day.isoformat()}" if day else ""
     return InlineKeyboardMarkup(inline_keyboard=[
-        [app_button(lang)],
+        [app_button(lang, path)],
         [InlineKeyboardButton(text=t(lang, "add_channel"), url=add_channel_link())]])
 
 
@@ -180,7 +182,7 @@ async def _send_user(bot: Bot, r: dict, day, data) -> bool | None:
     msgs = user_messages(r["lang"], r["sign"], day, data, r["tz"])
     ok: bool | None = True
     for i, m in enumerate(msgs):
-        ok = await _send(bot, r["user_id"], m, daily_keyboard(r["lang"]) if i == len(msgs) - 1 else None)
+        ok = await _send(bot, r["user_id"], m, daily_keyboard(r["lang"], day) if i == len(msgs) - 1 else None)
         if not ok:
             break
     return ok
@@ -206,16 +208,22 @@ async def dispatch_users(bot: Bot) -> None:
             for r in chunk:
                 r["last_sent"] = day           # claimed by us or someone else: not due again today
             results = await asyncio.gather(*[_send_user(bot, r, day, data) for r in todo], return_exceptions=True)
-            back, gone = [], []
+            back, gone, got = [], [], []
             for r, ok in zip(todo, results):
                 if ok is True:
                     sent += 1
+                    got.append(r["user_id"])
                 elif ok is False:
                     gone.append(r["user_id"])
                 else:                                   # None or an exception: try again next tick
                     if isinstance(ok, Exception):
                         log.warning("daily send to %s raised: %s", r["user_id"], ok)
                     back.append(r)
+            try:
+                from . import activity
+                await activity.daily_sent(got, day)
+            except Exception:
+                log.exception("daily delivery not recorded for the dashboard")
             try:
                 if gone:
                     blocked += len(gone)
@@ -358,6 +366,16 @@ async def nightly(bot: Bot) -> None:
             "UPDATE ad_tickets SET ip_hash=NULL WHERE ip_hash IS NOT NULL AND created_at < now() - interval '8 days'")
     except Exception:
         log.exception("ad ip cleanup failed")
+    try:                                   # promised in docs/PRIVACY.md: activity 180 days, booking chats 12 months
+        from . import activity
+        await activity.flush()
+        await activity.prune()
+        await db.pool().execute("DELETE FROM booking_inbox WHERE created_at < now() - interval '12 months'")
+        await db.pool().execute(
+            "DELETE FROM booking_requests r WHERE last_at < now() - interval '12 months' "
+            "AND NOT EXISTS (SELECT 1 FROM booking_inbox b WHERE b.user_id=r.user_id)")
+    except Exception:
+        log.exception("activity / booking cleanup failed")
 
 
 async def keepalive() -> None:

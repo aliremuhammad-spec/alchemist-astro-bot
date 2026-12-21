@@ -677,6 +677,8 @@ async def cmd_reply(m: Message, command: CommandObject, bot: Bot):
     uid, _, text = command.args.partition(" ")
     try:
         await bot.send_message(int(uid), f"✉️ <b>رد من فريق الخيميائي</b>\n\n{escape(text)}")
+        await db.pool().execute("UPDATE feedback SET replied_at=now(), reply=$2 WHERE user_id=$1 AND replied_at IS NULL",
+                                int(uid), text)            # shows as answered in the dashboard
         await m.answer("✅ تم الإرسال")
     except Exception as e:
         await m.answer(f"❌ {e}")

@@ -1,6 +1,6 @@
 # سياسة الخصوصية · الخيميائي للفلك
 
-**آخر تحديث: 17 كانون الأول 2026**
+**آخر تحديث: 21 كانون الأول 2026**
 
 هالسياسة بتشرح شو البيانات اللي بيجمعها بوت **الخيميائي للفلك** (@TheAlchemistAstroBot) وتطبيقه المصغّر داخل تلغرام، وليش، ولمين بتوصل، وكيف بتقدر تمسحها. المشغّل: «الخيميائي» (The Alchemist)، والتواصل معنا بيكون من خلال البوت نفسه.
 
@@ -14,6 +14,7 @@
 - **الدعوات والعضوية التأسيسية**: مين دعاك ومين دعيت، والأيام المجانية والتقارير اللي ربحتها.
 - **رسائلك لنا**: الاقتراحات ورسائل الدعم والدفع.
 - **استخدام مبسّط**: أسماء أحداث مع وقتها (مثلاً «تم حساب خارطة» أو «انطلب تقرير»)، وعدد التقارير الشهري لتطبيق الحدود، ونتيجة الإعلانات المكافِئة (اكتمل أو لا) ومدّتها.
+- **ملخّص نشاط يومي**: لكل يوم بتستعمل فيه البوت، منحفظ عدد الجلسات ووقت تقديري (محسوب من أوقات ضغطاتك ورسائلك للبوت، مش من مراقبة الشاشة)، وعدد حركاتك بالتطبيق وبالبوت، وإذا وصلك البرج اليومي، وكم مرة فتحت التطبيق من زر «افتح التطبيق» تحت رسالة البرج. ما منعرف إذا قريت رسالة بدون ما تكبس شي. منستعمله لنفهم شو مفيد ونحسّن البوت، وبيشوفه صاحب البوت بس بلوحة الإدارة، ومنمسحه بعد 180 يوم.
 - **بصمة عنوان الشبكة لما تشوف إعلان مكافِئ**: لنمنع الغش بالمكافآت، منحفظ بصمة مشفّرة من عنوان IP تبعك (مش العنوان نفسه) مع كل تذكرة إعلان، ومنمسحها بعد 8 أيام. منستعملها بس لنحسب كم مكافأة طلعت من نفس الشبكة باليوم.
 - **بلد إقامتك، إذا اخترت تعطينا ياه**: سؤال اختياري بالتطبيق «وين عايش هلا؟». منحفظ رمز البلد بس (مثلاً SY)، بلا مدينة ولا إحداثيات. منستعمله لنفهم من وين المستخدمين ونحسّن البوت، وبالإحصائيات منشوف أعداد بس. فيك تتجاهل السؤال، أو تغيّر البلد أو تمسحه بأي وقت من «حول ← بلد إقامتك»، وبينمسح كمان مع «مسح بياناتي».
 
@@ -42,12 +43,13 @@
 - بياناتك بتضل محفوظة طول ما حسابك موجود، ولحد ما تمسحها.
 - **نسخة احتياطية** يومية بتنحفظ بقناة خاصة بالمدير على تلغرام، وبتنحذف تلقائياً بعد **30 يوم**. يعني بعد ما تمسح بياناتك، ممكن تضل بنسخة احتياطية قديمة لحد 30 يوم، وبعدين بتختفي نهائياً. النسخ ما فيها مفتاح البصمة (الفقرة 5).
 - بصمة عنوان الشبكة تبع الإعلانات بتنمسح بعد **8 أيام**.
+- ملخّص النشاط اليومي بينمسح بعد **180 يوم**، ورسائل محادثة القراءات الشخصية بعد **12 شهر** أو أبكر إذا حذفها صاحب البوت (الفقرة 11).
 - ملفات PDF للتقارير بتنبنى وبتنبعتلك وما بتنحفظ عندنا.
 
 ## 5. حقوقك ومسح بياناتك
 
 - **تعديل**: بتقدر تعدّل أو تحذف أي خارطة من تبويب «الخرائط».
-- **مسح كل شي**: من التطبيق (حول ← مسح بياناتي) أو بالأمر **/deletemydata** بالبوت. بعد التأكيد بنمسح فوراً حسابك وخرائطك وإعداداتك وبلد إقامتك واشتراكك ودعواتك ورسائلك وسجل استخدامك. **الاشتراك المميز الحالي بينتهي مع المسح وما بيرجع.**
+- **مسح كل شي**: من التطبيق (حول ← مسح بياناتي) أو بالأمر **/deletemydata** بالبوت. بعد التأكيد بنمسح فوراً حسابك وخرائطك وإعداداتك وبلد إقامتك واشتراكك ودعواتك ورسائلك (منها رسائل القراءات الشخصية) وسجل استخدامك وملخّص نشاطك. **الاشتراك المميز الحالي بينتهي مع المسح وما بيرجع.**
 - شو بيضل بعد المسح، وليش:
   - **سجل الدفعات** (رقم العملية والمبلغ والتاريخ مع المعرّف الرقمي فقط، بلا اسم ولا خرائط)، لأنه لازم للرد على طلبات الاسترداد ونزاعات الدفع عند تلغرام.
   - **بصمة مشفّرة باتجاه واحد** لرقم المعرّف، ما فيها تنرجع للرقم الأصلي بدون مفتاح سري بيضل على الخادم وما بيدخل بأي نسخة احتياطية. وظيفتها الوحيدة تمنع إنو نفس الحساب ياخد هدية العضوية التأسيسية أو هدية الدعوة مرة تانية.
@@ -79,8 +81,9 @@
 
 ## 11. القراءات الشخصية (المحادثة معنا)
 
-- لما تحجز قراءة شخصية، رسائلك بالمحادثة بتنتقل لصاحب البوت عن طريق تلغرام.
-- البوت ما بيخزّن محتوى الرسائل. بيحفظ بس مين عم يحكي ومع مين، وهاد الربط بينمسح لما تمسح بياناتك.
+- لما تحجز قراءة شخصية، رسائلك بالمحادثة بتوصل لصاحب البوت عن طريق تلغرام وبلوحة الإدارة تبع البوت، ليقدر يقراها ويرد عليك منها.
+- منحفظ نوع القراءة اللي طلبتها، ونص رسائلك ورسائلنا أو التعليق على الصور، ومعرّف تلغرام للصور والفويس والملفات (الملف نفسه بيضل على خوادم تلغرام وبينجاب بس لما صاحب البوت يفتحه). وهالشي بيشمل رسائل الطلبات اللي إجت قبل 21 كانون الأول 2026، اللي منجيبها من نسخها بمحادثة صاحب البوت مع البوت.
+- بيشوفها صاحب البوت بس، وبيقدر يحذفها بأي وقت. بتنمسح تلقائياً بعد 12 شهر، وفوراً لما تمسح بياناتك. النسخ اللي وصلت لمحادثة صاحب البوت على تلغرام بتضل هناك.
 - إذا بعتت بيانات ولادتك، منستعملها للقراءة بس.
 - الشروط الكاملة: [شروط الخدمة](/terms).
 
@@ -106,7 +109,7 @@
 
 # Privacy Policy · The Alchemist Astro
 
-**Last updated: 17 December 2026**
+**Last updated: 21 December 2026**
 
 This policy explains what data **The Alchemist Astro** bot (@TheAlchemistAstroBot) and its Telegram Mini App collect, why, who receives it, and how to delete it. Operator: “The Alchemist”; you can reach us through the bot itself.
 
@@ -120,6 +123,7 @@ This policy explains what data **The Alchemist Astro** bot (@TheAlchemistAstroBo
 - **Invites and founding membership**: who invited you, whom you invited, and the free days and reports you earned.
 - **Your messages to us**: suggestions, support and payment messages.
 - **Light usage data**: event names with a timestamp (e.g. “chart cast”, “report requested”), your monthly report count to apply limits, and rewarded-ad outcomes (completed or not) and how long they took.
+- **A daily activity summary**: for each day you use the bot, the number of sessions and an estimated time (worked out from when you tap and send messages to the bot, not by watching your screen), how many actions you took in the app and in the bot, whether the daily horoscope reached you, and how many times you opened the app from the «Open the app» button under it. We can't tell whether you read a message without tapping anything. It is used to understand what is useful and improve the bot, only the bot owner sees it in the admin dashboard, and it is deleted after 180 days.
 - **A network-address fingerprint when you watch a rewarded ad**: to stop reward cheating, we store a keyed hash of your IP address (not the address itself) with each ad ticket, and delete it after 8 days. It is used only to count how many rewards came from the same network in a day.
 - **The country you live in, if you choose to tell us**: an optional question in the app (“Where do you live now?”). We store the country code only (e.g. SY), with no city or coordinates. We use it to understand where our users are and improve the bot, and statistics show counts only. You can ignore the question, or change or clear the country any time from About → Country you live in, and it is also erased by “Delete my data”.
 
@@ -148,12 +152,13 @@ These providers' servers may be outside your country.
 - Your data is kept while your account exists, until you delete it.
 - A daily **backup** is stored in the administrator's private Telegram channel and deleted automatically after **30 days**. After you delete your data it can survive in an older backup for up to 30 days, then it is gone for good. Backups never contain the fingerprint key (section 5).
 - The ad network-address fingerprint is deleted after **8 days**.
+- The daily activity summary is deleted after **180 days**, and personal-reading chat messages after **12 months**, or sooner if the bot owner deletes them (section 11).
 - Report PDFs are built, sent to you, and not stored by us.
 
 ## 5. Your rights and deleting your data
 
 - **Correct**: edit or delete any chart from the “Charts” tab.
-- **Delete everything**: in the app (About → Delete my data) or with **/deletemydata** in the bot. After you confirm, we immediately delete your account, charts, settings, country of residence, subscription, invites, messages and usage history. **Any active Premium ends with the deletion and is not refunded.**
+- **Delete everything**: in the app (About → Delete my data) or with **/deletemydata** in the bot. After you confirm, we immediately delete your account, charts, settings, country of residence, subscription, invites, messages (including personal-reading chats), usage history and activity summary. **Any active Premium ends with the deletion and is not refunded.**
 - What remains after deletion, and why:
   - **Payment records** (charge ID, amount and date, with the numeric ID only, no name or charts), needed to handle refund requests and Telegram payment disputes.
   - **A one-way encrypted fingerprint** of your numeric ID, which cannot be turned back into the ID without a secret key that stays on the server and is never included in any backup. Its only purpose is to stop the same account from claiming the founder gift or invite gift twice.
@@ -185,8 +190,9 @@ If we change this policy we update the date above, and we notify you through the
 
 ## 11. Personal readings (chatting with us)
 
-- When you book a personal reading, your chat messages are passed to the bot owner through Telegram.
-- The bot does not store message contents, only who is chatting with whom; that routing is deleted when you delete your data.
+- When you book a personal reading, your chat messages reach the bot owner through Telegram and in the bot's admin dashboard, so they can read and answer them there.
+- We store the reading you asked for, the text of your messages and ours (or photo captions), and Telegram's reference for photos, voice notes and files (the file itself stays on Telegram's servers and is fetched only when the bot owner opens it). This includes messages from requests made before 21 December 2026, which we bring in from their copies in the owner's chat with the bot.
+- Only the bot owner sees them and can delete them at any time. They are deleted automatically after 12 months, and at once when you delete your data. Copies already delivered to the owner's Telegram chat stay there.
 - Birth details you send are used for the reading only.
 - Full terms: [Terms of Service](/terms).
 

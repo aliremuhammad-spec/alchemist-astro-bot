@@ -36,7 +36,7 @@ def test_no_empty_strings():
 
 
 def test_every_key_used_in_app_exists():
-    app = (WEB / "app.js").read_text(encoding="utf-8")
+    app = (WEB / "app.js").read_text(encoding="utf-8") + (WEB / "admin.js").read_text(encoding="utf-8")
     used = set(re.findall(r'\bTM?\("([a-z0-9_]+)"\s*[,)]', app))
     ar = _load("ar")
     missing = sorted(k for k in used if k not in ar)
