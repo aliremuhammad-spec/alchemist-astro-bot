@@ -83,12 +83,24 @@ def L(lang: str | None) -> str:
 
 # ───────────── who gets what ─────────────
 
+# The flag is read once and then kept in memory. dispatch() runs every minute from the scheduler, and
+# reading it from the database each time kept Neon awake around the clock (about 6 CU-hours a day).
+_public: dict = {"value": None, "read": None}
+PUBLIC_REREAD = 6 * 3600
+
+
 async def is_public() -> bool:
-    return await db.kv_get(FLAG, "") == "1"
+    now = datetime.now(timezone.utc)
+    read = _public["read"]
+    if _public["value"] is None or read is None or (now - read).total_seconds() > PUBLIC_REREAD:
+        _public["value"] = await db.kv_get(FLAG, "") == "1"
+        _public["read"] = now
+    return _public["value"]
 
 
 async def set_public(on: bool) -> None:
     await db.kv_set(FLAG, "1" if on else "0")
+    _public["value"], _public["read"] = on, datetime.now(timezone.utc)
     invalidate()
 
 
