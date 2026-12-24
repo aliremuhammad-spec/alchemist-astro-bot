@@ -6,6 +6,7 @@ dashboard (.sqlite, .json or .json.gz export); it is stored in Postgres and kept
 from __future__ import annotations
 
 import gzip
+import io
 import json
 import logging
 import sqlite3
@@ -183,6 +184,24 @@ class Store:
         self.meta.update(payload.get("meta") or {})
         self.reference.clear()
         self.reference.update(payload.get("reference") or {})
+
+    def export_gz(self) -> bytes:
+        """The whole database as a .json.gz that parse_upload() reads back. Written entry by entry from memory,
+        so a 40 MB database neither wakes Postgres nor doubles the RAM on a small instance."""
+        def j(v):
+            return json.dumps(v, ensure_ascii=False)
+        buf = io.BytesIO()
+        with gzip.GzipFile(fileobj=buf, mode="wb", compresslevel=6) as gz:
+            gz.write(f'{{"meta": {j(self.meta)}, "reference": {j(self.reference)}, "entries": ['.encode())
+            first = True
+            for k, d in list(self.index.items()):
+                if len(k) != 5:             # the ("id", …) aliases of the same entries
+                    continue
+                row = {"id": d["id"], "system": k[0], "category": k[1], "k1": k[2], "k2": k[3], "k3": k[4], **d}
+                gz.write((("" if first else ",") + "\n" + j(row)).encode())
+                first = False
+            gz.write(b"\n]}\n")
+        return buf.getvalue()
 
     def ready(self) -> bool:
         return bool(self.index)
