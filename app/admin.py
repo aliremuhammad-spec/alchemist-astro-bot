@@ -499,6 +499,16 @@ async def backup_now(request: Request, user: dict = Depends(admin_user)):
     return {"ok": True, "counts": await backup.send(request.app.state.bot, [user["id"]])}
 
 
+@router.post("/backup/content")
+async def backup_content(request: Request, user: dict = Depends(admin_user)):
+    """Send the interpretation databases (no user data) to the admin who pressed the button, and only to them."""
+    from . import backup
+    sent = await backup.send_content(request.app.state.bot, user["id"])
+    if not sent:
+        raise HTTPException(404, "no databases loaded")
+    return {"ok": True, "sent": sent}
+
+
 # ───────────── one user's file: what they do in the bot ─────────────
 
 def _source(sp: str | None) -> dict:

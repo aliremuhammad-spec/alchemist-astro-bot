@@ -173,7 +173,8 @@ window.AlchemistAdmin = (h) => {
       <section class="card form"><h3>${T("rs_h")}</h3><p class="muted small">${T("rs_sub")}</p>
       <textarea id="rsj" dir="ltr" rows="10" spellcheck="false">${esc(JSON.stringify(rs.items, null, 1))}</textarea>
       <div class="row mt8"><button class="btn" id="rss">${T("save")}</button><button class="btn ghost" id="rsd">${T("rs_reset")}</button></div></section>
-      <section class="card"><h3>${T("bk_h")}</h3><p class="muted small">${T("bk_sub")}</p><button class="btn ghost" id="bkn">${T("bk_now")}</button></section>
+      <section class="card"><h3>${T("bk_h")}</h3><p class="muted small">${T("bk_sub")}</p><button class="btn ghost" id="bkn">${T("bk_now")}</button>
+      <p class="muted small mt8">${T("bk_db_sub")}</p><button class="btn ghost" id="bkdb">${T("bk_db_now")}</button></section>
       <section class="card"><h3>${T("fetched_days")}</h3>${c.days.length ? `<ul class="plain">${c.days.map((d) => `<li class="num">${d.day} <small class="muted">· ${d.fetched_at.slice(0, 16).replace("T", " ")}</small></li>`).join("")}</ul>` : `<p class="muted small">${T("no_items")}</p>`}</section>`;
     $("#cs").onclick = async () => {
       try { await post("/api/admin/settings", { daily_url: $("#du").value, weekly_url: $("#wu").value, daily_url_en: $("#due").value, weekly_url_en: $("#wue").value, ...Object.fromEntries(FEEDS_RUKK.map((k) => [k, $("#f_" + k).value.trim()])), premium_stars: +$("#pr").value, syn_report_stars: +$("#spr").value }); toast(T("saved")); }
@@ -221,6 +222,11 @@ window.AlchemistAdmin = (h) => {
     $("#bkn").onclick = async () => {
       const b = $("#bkn"); b.disabled = true;
       try { const r = await api("/api/admin/backup", { method: "POST", body: "{}", timeout: 180000 }); toast(T("bk_ok").replace("{n}", r.counts.users)); } catch (e) { toast(friendlyErr(e)); }
+      b.disabled = false;
+    };
+    $("#bkdb").onclick = async () => {
+      const b = $("#bkdb"); b.disabled = true;
+      try { const r = await api("/api/admin/backup/content", { method: "POST", body: "{}", timeout: 180000 }); toast(T("bk_db_ok").replace("{n}", Object.keys(r.sent).length)); } catch (e) { toast(friendlyErr(e)); }
       b.disabled = false;
     };
     $("#cf2").onclick = async () => { const r = await post("/api/admin/fetch"); toast(Object.keys(r).filter((k) => r[k] != "no url").map((k) => `${k}: ${r[k].split(":")[0]}`).join(" · ")); adContent(); };

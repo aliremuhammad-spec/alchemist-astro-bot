@@ -94,6 +94,25 @@ async def send(bot: Bot, to: list[int] | None = None) -> dict[str, int]:
     return counts
 
 
+async def send_content(bot: Bot, to: int) -> dict[str, int]:
+    """The private interpretation databases, one .json.gz each, to the admin who asked. No user data in them, so
+    they are not in the 30-day deletion list. Each file can be uploaded again from the dashboard as it is."""
+    from starlette.concurrency import run_in_threadpool
+
+    from . import interp
+    stamp = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    sent = {}
+    for kind, store in interp.STORES.items():
+        if not store.ready():
+            continue
+        n = store.status()["entries"]
+        raw = await run_in_threadpool(store.export_gz)
+        await bot.send_document(to, BufferedInputFile(raw, filename=f"alchemist-db-{kind}-{stamp}.json.gz"),
+                                caption=f"📚 {kind} · {n} · {len(raw) / 1024 / 1024:.1f} MB", disable_notification=True)
+        sent[kind] = n
+    return sent
+
+
 async def nightly(bot: Bot) -> None:
     try:
         await send(bot)

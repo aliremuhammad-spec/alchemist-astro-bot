@@ -7,7 +7,7 @@
   /* ───────────── text ─────────────
      Each language lives in web/i18n/<lang>.json and only the reader's language is downloaded.
      Bump I18N_V whenever a language file changes. BOOT holds the few lines needed before a file arrives. */
-  const I18N_V = 9;
+  const I18N_V = 10;
   const LANGS = ["ar", "en", "ru", "kk"];
   const I18N = {};
   const BOOT = {
@@ -1748,7 +1748,7 @@
   function loadAdmin() {
     return new Promise((res, rej) => {
       const sc = document.createElement("script");
-      sc.src = "/static/admin.js?v=2"; sc.onload = res; sc.onerror = () => { sc.remove(); rej(netErr("net")); };
+      sc.src = "/static/admin.js?v=3"; sc.onload = res; sc.onerror = () => { sc.remove(); rej(netErr("net")); };
       document.head.appendChild(sc);
     });
   }
