@@ -184,3 +184,19 @@ def test_usd_guide():
         await db.kv_set("usd_per_star", "0.02")
         assert await sales.usd(300) == "6"
     run(go())
+
+
+def test_admin_trial_gift_7_or_10_days():
+    from app import founders, sales
+
+    async def go():
+        db = await fresh_db()
+        await add_user(db, 1)
+        bot = FakeBot()
+        until, sent = await sales.gift_trial(1, 10, 99, None, bot)
+        assert sent and 9.99 < (until - datetime.now(timezone.utc)).total_seconds() / 86400 <= 10
+        row = await db.pool().fetchrow("SELECT source, granted_by, note FROM subscriptions WHERE user_id=1")
+        assert (row["source"], row["granted_by"], row["note"]) == ("trial", 99, "admin trial 10d")
+        assert await founders.tier(1) == "trial"
+        assert sales.TRIAL_OPTIONS == (7, 10)
+    run(go())

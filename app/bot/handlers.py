@@ -794,7 +794,7 @@ async def cmd_grant(m: Message, command: CommandObject):
         return
     parts = (command.args or "").split(maxsplit=2)
     if len(parts) < 2 or not parts[0].isdigit() or not parts[1].isdigit():
-        await m.answer("الاستخدام: /grant user_id days [ملاحظة]")
+        await m.answer("الاستخدام: /grant user_id days [ملاحظة]\nللتجربة: /trial user_id 7 أو 10")
         return
     uid, days = int(parts[0]), int(parts[1])
     exists = await db.pool().fetchval("SELECT 1 FROM users WHERE id=$1", uid)
@@ -805,6 +805,30 @@ async def cmd_grant(m: Message, command: CommandObject):
         "INSERT INTO subscriptions(user_id,source,ends_at,granted_by,note) VALUES($1,'manual',$2,$3,$4)",
         uid, datetime.now(timezone.utc) + timedelta(days=days), m.from_user.id, parts[2] if len(parts) > 2 else None)
     await m.answer(f"✅ تمت ترقية {uid} لمدة {days} يوم")
+
+
+@router.message(Command("trial"), F.chat.type == ChatType.PRIVATE)
+async def cmd_trial(m: Message, command: CommandObject, bot: Bot):
+    """/trial <user_id> [7|10] [note] — a free Premium trial given by hand (default 7 days)."""
+    if not is_admin(m.from_user.id):
+        return
+    from .. import sales
+    parts = (command.args or "").split(maxsplit=1)
+    rest = parts[1].split(maxsplit=1) if len(parts) > 1 else []
+    if rest and rest[0].isdigit():
+        days, note = int(rest[0]), rest[1] if len(rest) > 1 else None
+    else:                                  # no number of days: 7, and anything after the id is the note
+        days, note = sales.TRIAL_OPTIONS[0], parts[1] if len(parts) > 1 else None
+    if not parts or not parts[0].isdigit() or days not in sales.TRIAL_OPTIONS:
+        await m.answer("الاستخدام: /trial user_id 7 أو /trial user_id 10 [ملاحظة]\nبدون رقم أيام = 7 أيام")
+        return
+    uid = int(parts[0])
+    if not await db.pool().fetchval("SELECT 1 FROM users WHERE id=$1", uid):
+        await m.answer("❌ المستخدم لازم يكون فاتح البوت مرة على الأقل")
+        return
+    until, sent = await sales.gift_trial(uid, days, m.from_user.id, note, bot)
+    await m.answer(f"🎁 تفعّلت تجربة المميز لـ {uid} لمدة {days} أيام، لحد {until:%Y-%m-%d}.\n"
+                   + ("وصلته رسالة بلغته." if sent else "⚠️ ما قدرت أبعتله رسالة (يمكن حاظر البوت)، بس التجربة مفعّلة."))
 
 
 # ───────────── Stars payments ─────────────

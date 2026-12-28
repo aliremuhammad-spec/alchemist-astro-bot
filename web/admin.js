@@ -94,7 +94,7 @@ window.AlchemistAdmin = (h) => {
           <div class="muted small">${T("u_joined")} <span class="num">${u.created_at.slice(0, 10)}</span> · ${T("u_seen")} <span class="num">${u.last_seen.slice(0, 10)}</span></div>
           ${u.secs30 ? `<div class="muted small">${T("u_time30").replace("{t}", fmtDur(u.secs30))}</div>` : ""}</div>
           ${u.premium_until ? `<span class="pill gold">✨ ${T("premium_until")} <span class="num">${u.premium_until.slice(0, 10)}</span>${daysLeft(u.premium_until) <= 7 ? ` · <span class="num">${daysLeft(u.premium_until)}</span> ${T("days")}` : ""}</span>` : ""}</div>
-        <div class="row"><select data-days class="w-auto"><option value="30">30 ${T("days")}</option><option value="90">90 ${T("days")}</option><option value="180">180 ${T("days")}</option><option value="365">365 ${T("days")}</option></select>
+        <div class="row"><select data-days class="w-auto"><option value="t7">7 ${T("days")} · ${T("trial_opt")}</option><option value="t10">10 ${T("days")} · ${T("trial_opt")}</option><option value="30" selected>30 ${T("days")}</option><option value="90">90 ${T("days")}</option><option value="180">180 ${T("days")}</option><option value="365">365 ${T("days")}</option></select>
           <button class="btn small" data-grant>${T("upgrade")}</button>
           ${u.premium_until ? `<button class="btn small ghost" data-revoke>${T("revoke")}</button>` : ""}
           <button class="btn small ghost" data-msg>${T("message_user")}</button>
@@ -107,7 +107,8 @@ window.AlchemistAdmin = (h) => {
     a.querySelectorAll("[data-uid]").forEach((card) => {
       const uid = +card.dataset.uid;
       card.querySelector("[data-grant]").onclick = async () => {
-        try { await post("/api/admin/grant", { user_id: uid, days: +card.querySelector("[data-days]").value, note: card.querySelector("[data-note]").value }); toast(T("granted")); adUsers($("#uq").value); }
+        const dv = card.querySelector("[data-days]").value, trial = dv.startsWith("t");
+        try { await post("/api/admin/grant", { user_id: uid, days: +(trial ? dv.slice(1) : dv), trial, note: card.querySelector("[data-note]").value }); toast(T(trial ? "trial_given" : "granted")); adUsers($("#uq").value); }
         catch (e) { toast(friendlyErr(e)); }
       };
       const rv = card.querySelector("[data-revoke]");

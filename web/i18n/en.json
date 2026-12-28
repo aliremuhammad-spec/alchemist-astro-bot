@@ -510,6 +510,8 @@
   "revoke": "Revoke premium",
   "note": "Note (e.g. paid another way)",
   "granted": "Upgraded",
+  "trial_opt": "trial",
+  "trial_given": "Trial given",
   "revoked": "Premium revoked",
   "message_user": "Message",
   "msg_to": "To",

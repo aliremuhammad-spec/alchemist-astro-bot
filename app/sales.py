@@ -160,6 +160,35 @@ async def start_trial(uid: int) -> int:
     return days
 
 
+# ───────────── a trial the admin gives by hand (7 or 10 days) ─────────────
+
+TRIAL_OPTIONS = (7, 10)
+TRIAL_GIFT_TX = {
+    "ar": "🎁 صار عندك تجربة مجانية للمميز لمدة {d} أيام. افتح التطبيق وجرّب كل المزايا، وما في أي دفع تلقائي بعدها.",
+    "en": "🎁 You now have a free {d}-day Premium trial. Open the app and try every feature. Nothing is charged when it ends.",
+    "ru": "🎁 Вам открыт бесплатный пробный Премиум на {d} дн. Откройте приложение и попробуйте все возможности. После окончания ничего не списывается.",
+    "kk": "🎁 Сізге {d} күнге тегін Премиум сынақ ашылды. Қосымшаны ашып, барлық мүмкіндікті көріңіз. Аяқталғаннан кейін ештеңе төленбейді.",
+}
+
+
+async def gift_trial(uid: int, days: int, by: int, note: str | None, bot=None) -> tuple[datetime, bool]:
+    """Premium trial an admin gives to one user. Kept as source 'trial', so it counts like the new-user trial
+    (trial limits, the end-of-free messages). Returns (when it ends, whether the user got the message)."""
+    until = now() + timedelta(days=days)
+    await db.pool().execute(
+        "INSERT INTO subscriptions(user_id,source,ends_at,granted_by,note) VALUES($1,'trial',$2,$3,$4)",
+        uid, until, by, note or f"admin trial {days}d")
+    sent = False
+    if bot is not None:
+        lang = await db.pool().fetchval("SELECT lang FROM users WHERE id=$1", uid) or "ar"
+        try:
+            await bot.send_message(uid, TRIAL_GIFT_TX.get(lang, TRIAL_GIFT_TX["en"]).format(d=days))
+            sent = True
+        except Exception:
+            log.info("trial gift message to %s not delivered", uid)
+    return until, sent
+
+
 # ───────────── messages around the end of a free month ─────────────
 
 TX = {

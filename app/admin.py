@@ -180,12 +180,19 @@ class GrantIn(BaseModel):
     user_id: int
     days: int = Field(ge=1, le=3650)
     note: str = Field("", max_length=200)
+    trial: bool = False             # a 7 / 10 day trial: kept as source 'trial', with its own message
 
 
 @router.post("/grant")
 async def grant(body: GrantIn, request: Request, admin: dict = Depends(admin_user)):
     if not await db.pool().fetchval("SELECT 1 FROM users WHERE id=$1", body.user_id):
         raise HTTPException(404, "user must open the bot first")
+    if body.trial:
+        from . import sales
+        if body.days not in sales.TRIAL_OPTIONS:
+            raise HTTPException(400, "trial is 7 or 10 days")
+        until, sent = await sales.gift_trial(body.user_id, body.days, admin["id"], body.note, request.app.state.bot)
+        return {"ok": True, "until": until.isoformat(), "notified": sent}
     until = datetime.now(timezone.utc) + timedelta(days=body.days)
     await db.pool().execute(
         "INSERT INTO subscriptions(user_id,source,ends_at,granted_by,note) VALUES($1,'manual',$2,$3,$4)",
