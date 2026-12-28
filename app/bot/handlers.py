@@ -670,6 +670,52 @@ async def cmd_stats(m: Message):
     await m.answer(txt)
 
 
+def src_pattern(arg: str) -> tuple[str, str]:
+    """/src argument -> (SQL LIKE pattern, label). A trailing * matches every link that starts that way
+    (e.g. ad_gr* for one campaign split per placement)."""
+    arg = arg.strip()
+    if arg.endswith("*"):
+        base_ = arg[:-1].replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        return base_ + "%", arg
+    return arg.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_"), arg
+
+
+@router.message(Command("src"), F.chat.type == ChatType.PRIVATE)
+async def cmd_src(m: Message, command: CommandObject):
+    """Admin: who came through one /start link (an ad campaign) and what they did since."""
+    if not is_admin(m.from_user.id):
+        return
+    if not command.args:
+        await m.answer("استخدم: /src ad_gr1228 أو /src ad_gr* (كل الروابط اللي بتبلّش هيك)")
+        return
+    pat, label = src_pattern(command.args)
+    p = db.pool()
+    r = await p.fetchrow(
+        """SELECT count(*) n,
+                  count(*) FILTER (WHERE u.created_at > now() - interval '1 day') n24,
+                  count(*) FILTER (WHERE u.ru_ack_at IS NOT NULL) ack,
+                  count(*) FILTER (WHERE u.ru_declined_at IS NOT NULL AND u.ru_ack_at IS NULL) declined,
+                  count(*) FILTER (WHERE EXISTS (SELECT 1 FROM profiles pr WHERE pr.user_id=u.id)) charted,
+                  count(*) FILTER (WHERE EXISTS (SELECT 1 FROM daily_prefs d WHERE d.user_id=u.id AND d.subscribed)) daily,
+                  count(*) FILTER (WHERE EXISTS (SELECT 1 FROM subscriptions s WHERE s.user_id=u.id
+                                                 AND s.source='stars')) paid,
+                  count(*) FILTER (WHERE u.blocked) blocked,
+                  count(*) FILTER (WHERE u.last_seen > u.created_at + interval '1 hour') returned
+           FROM users u WHERE u.start_param LIKE $1 ESCAPE '\\'""", pat)
+    parts = await p.fetch("""SELECT start_param s, count(*) n FROM users WHERE start_param LIKE $1 ESCAPE '\\'
+                             GROUP BY s ORDER BY n DESC LIMIT 12""", pat)
+    langs = await p.fetch("""SELECT lang, count(*) n FROM users WHERE start_param LIKE $1 ESCAPE '\\'
+                             GROUP BY lang ORDER BY n DESC""", pat)
+    txt = (f"🔗 <b>{escape(label)}</b>\n👥 دخلوا البوت: {r['n']} (آخر 24 ساعة {r['n24']})\n"
+           f"🇷🇺 وافقوا على تنبيه الروسي: {r['ack']} · ضغطوا إلغاء: {r['declined']}\n"
+           f"🔭 عملوا خارطة: {r['charted']} · مشتركين بالأبراج اليومية: {r['daily']}\n"
+           f"⭐ دفعوا نجوم: {r['paid']} · رجعوا بعد ساعة أو أكثر: {r['returned']} · حظروا البوت: {r['blocked']}\n"
+           "🌐 " + (", ".join(f"{x['lang']} {x['n']}" for x in langs) or "-"))
+    if len(parts) > 1:
+        txt += "\n\n" + "\n".join(f"• {escape(x['s'])}: {x['n']}" for x in parts)
+    await m.answer(txt)
+
+
 @router.message(Command("reply"), F.chat.type == ChatType.PRIVATE)
 async def cmd_reply(m: Message, command: CommandObject, bot: Bot):
     if not is_admin(m.from_user.id) or not command.args:
