@@ -26,10 +26,13 @@ def _due(send_time: str, tz: str, last_sent) -> tuple[bool, datetime]:
 
 
 def daily_keyboard(lang: str, day=None) -> InlineKeyboardMarkup:
+    """The message is short on purpose: its button opens today's whole reading in the app."""
     # ?src=daily&d=… lets the dashboard count opens from this message (app/activity.py)
-    path = f"?src=daily&d={day.isoformat()}" if day else ""
+    path = (f"?src=daily&d={day.isoformat()}" if day else "") + "#daily"
+    more = app_button(lang, path)
+    more.text = t(lang, "daily_more")
     return InlineKeyboardMarkup(inline_keyboard=[
-        [app_button(lang, path)],
+        [more],
         [InlineKeyboardButton(text=t(lang, "add_channel"), url=add_channel_link())]])
 
 
@@ -50,9 +53,9 @@ def split_text(text: str, limit: int = 4000) -> list[str]:
 
 
 def user_messages(lang: str, sign: int, day, data: dict, tz: str) -> list[str]:
-    body = forecasts.daily_sign_html(data, SIGN_KEYS[sign], lang, tz)
+    body = forecasts.daily_brief_html(data, SIGN_KEYS[sign], lang, tz)
     text = (t(lang, "daily_title", sign=sign_name(sign, lang), glyph=SIGN_GLYPH[sign], date=day.isoformat())
-            + f"\n\n{body}\n\n<i>{t(lang, 'daily_footer')}</i>")
+            + f"\n\n{body}\n\n<i>{t(lang, 'daily_tease')}</i>")
     return split_text(text)
 
 
@@ -145,7 +148,7 @@ def _lang(lang: str | None) -> str:
 async def _content(day, lang: str = "ar"):
     key = (day, _lang(lang))
     if key not in _content_cache:
-        _content_cache[key] = await content.daily_for(day, key[1])
+        _content_cache[key] = await content.daily_fresh(day, key[1])
     return _content_cache[key]
 
 
@@ -338,6 +341,14 @@ async def run_donate_nudges(bot: Bot) -> None:
         log.exception("donate reminders failed")
 
 
+async def run_daily_nudges(bot: Bot) -> None:
+    from . import dailynudge
+    try:
+        await dailynudge.send_nudges(bot)
+    except Exception:
+        log.exception("daily horoscope reminders failed")
+
+
 async def six_hourly(bot: Bot) -> None:
     """Referral activations, expiry reminders and the donation reminder together, so the database
     wakes once, not three times. Four runs a day always land at least twice inside the 10:00-21:00
@@ -345,6 +356,7 @@ async def six_hourly(bot: Bot) -> None:
     await run_referrals(bot)
     await run_reminders(bot)
     await run_donate_nudges(bot)
+    await run_daily_nudges(bot)        # after the donation one: nobody gets both on one day
     try:
         from .bot import tour
         await tour.catch_up(bot)       # guides whose ten-minute timer was lost to a restart

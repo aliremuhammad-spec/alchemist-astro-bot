@@ -53,9 +53,9 @@ def test_today_text_uses_the_daily_file_and_falls_back(monkeypatch):
     async def some(day, lang):
         return {"format": "json", "signs": {"leo": {"ar": "يوم حلو", "en": "Nice day"}}}
 
-    monkeypatch.setattr(content, "daily_for", none)
+    monkeypatch.setattr(content, "daily_fresh", none)
     assert "♌" in asyncio.run(tour.today_text(4, "ar")) and "الصبح" in asyncio.run(tour.today_text(4, "ar"))
-    monkeypatch.setattr(content, "daily_for", some)
+    monkeypatch.setattr(content, "daily_fresh", some)
     assert "يوم حلو" in asyncio.run(tour.today_text(4, "ar"))
     assert "Nice day" in asyncio.run(tour.today_text(4, "en"))
 

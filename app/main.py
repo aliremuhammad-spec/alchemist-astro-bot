@@ -151,6 +151,8 @@ async def lifespan(app: FastAPI):
     dp.include_router(inline_router)
     from .bot.tour import router as tour_router
     dp.include_router(tour_router)
+    from .dailynudge import router as nudge_router
+    dp.include_router(nudge_router)
     dp.include_router(bot_router)
     from .bot.handlers import lang_middleware
     dp.update.middleware(lang_middleware)   # the language the user picked, for every handler

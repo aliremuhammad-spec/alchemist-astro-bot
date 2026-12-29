@@ -563,3 +563,48 @@ details.fold[open] > summary { margin-bottom: 4px; }
 .bubble .x { border: 0; background: none; color: var(--fog); cursor: pointer; padding: 0 2px; min-height: 0; font-size: 13px; }
 .bk-img { max-width: 100%; border-radius: 10px; margin-top: 6px; display: block; }
 .bubble audio { width: 100%; margin-top: 6px; }
+
+/* ───────── buttons that look like buttons (29 Dec 2026) ─────────
+   Everything that can be tapped has a filled face, a clear edge and a lower lip, and sinks when pressed.
+   Text and badges have none of the three, so the two can't be mixed up. */
+.btn, .ask-main, .week-link, .invite-cta, .rd-card, .link.back, .chip, .prem-btn { -webkit-user-select: none; user-select: none; touch-action: manipulation; }
+.btn { box-shadow: 0 3px 0 color-mix(in srgb, var(--verdigris) 55%, #000); transition: transform .08s, box-shadow .08s, opacity .15s; }
+.btn:active { transform: translateY(2px); box-shadow: 0 1px 0 color-mix(in srgb, var(--verdigris) 55%, #000); }
+.btn.gift { box-shadow: 0 3px 0 color-mix(in srgb, var(--brass) 55%, #000); }
+.btn.solid-danger { box-shadow: 0 3px 0 color-mix(in srgb, var(--danger-solid) 60%, #000); }
+.btn.ghost { background: color-mix(in srgb, var(--brass) 13%, var(--ink-2)); border: 1.5px solid color-mix(in srgb, var(--brass) 70%, transparent);
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--brass) 45%, transparent); }
+.btn.ghost:active { box-shadow: none; }
+.btn.ghost.danger, .btn.ghost.danger-text { background: color-mix(in srgb, var(--danger) 10%, var(--ink-2)); border-color: color-mix(in srgb, var(--danger) 60%, transparent);
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--danger) 35%, transparent); }
+.btn:disabled, .btn:disabled:active { box-shadow: none; transform: none; }
+
+/* cards that open something: brass edge, lip, and the arrow in its own circle */
+button.card { border: 1.5px solid color-mix(in srgb, var(--brass) 55%, transparent); box-shadow: 0 3px 0 color-mix(in srgb, var(--brass) 32%, transparent);
+  cursor: pointer; transition: transform .08s, box-shadow .08s; }
+button.card:active { transform: translateY(2px); box-shadow: 0 1px 0 color-mix(in srgb, var(--brass) 32%, transparent); }
+.week-link > span:last-child, .am-go { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%;
+  background: var(--brass); color: var(--ink); font-size: 20px; line-height: 1; padding-bottom: 3px; direction: ltr; unicode-bidi: isolate; }
+[dir="ltr"] .week-link > span:last-child, [dir="ltr"] .am-go { transform: scaleX(-1); }
+
+/* "Is this your own chart?" */
+.ask-main { display: flex; align-items: center; gap: 12px; width: 100%; margin: 4px 0 16px; padding: 11px 13px; min-height: 56px; text-align: start; cursor: pointer;
+  color: var(--parchment); background: color-mix(in srgb, var(--brass) 20%, var(--ink-2)); border: 1.5px solid var(--brass); border-radius: 14px;
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--brass) 60%, #000); transition: transform .08s, box-shadow .08s; }
+.ask-main:active { transform: translateY(2px); box-shadow: 0 1px 0 color-mix(in srgb, var(--brass) 60%, #000); }
+.am-ic { font-size: 22px; line-height: 1; flex: none; }
+.am-t { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.am-t b { font-weight: 700; font-size: 15.5px; line-height: 1.45; }
+.am-t small { color: var(--fog); font-size: 12.5px; line-height: 1.5; }
+
+/* small ones: chips, "back", the Premium pill, the + of a fold */
+button.chip { background: var(--ink-3); color: var(--parchment); border: 1.5px solid color-mix(in srgb, var(--brass) 32%, var(--line)); cursor: pointer;
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--brass) 22%, transparent); }
+button.chip:active { transform: translateY(1px); box-shadow: none; }
+button.chip[aria-pressed="true"] { background: var(--brass); color: var(--ink); border-color: var(--brass); font-weight: 600; }
+button.chip.add { background: color-mix(in srgb, var(--brass) 13%, var(--ink-2)); color: var(--brass); border-style: solid; }
+button.chip.add[aria-pressed="true"] { background: var(--brass); color: var(--ink); }
+.link.back { display: inline-flex; align-items: center; min-height: 36px; padding: 5px 14px; border-radius: 999px; font-size: 14px;
+  background: color-mix(in srgb, var(--brass) 13%, var(--ink-2)); border: 1.5px solid color-mix(in srgb, var(--brass) 55%, transparent); }
+.prem-btn { background: color-mix(in srgb, var(--brass) 14%, var(--ink-2)); border-width: 1.5px; box-shadow: 0 2px 0 color-mix(in srgb, var(--brass) 35%, transparent); }
+summary::after { display: grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--brass-soft); border: 1px solid color-mix(in srgb, var(--brass) 45%, transparent); }

@@ -243,7 +243,7 @@ async def today_text(sign: int, lang: str) -> str:
     tz = settings.default_tz
     try:
         day = datetime.now(ZoneInfo(tz)).date()
-        data = await content.daily_for(day, lang if lang in ("ar", "ru", "kk") else "en")
+        data = await content.daily_fresh(day, lang if lang in ("ar", "ru", "kk") else "en")
         text = forecasts.daily_sign_short(data, SIGN_KEYS[sign], lang, tz, sentences=3) if data else ""
     except Exception as e:
         log.info("tour daily text failed: %s", e)

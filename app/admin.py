@@ -10,7 +10,7 @@ from aiogram.exceptions import TelegramForbiddenError, TelegramRetryAfter
 from fastapi import APIRouter, Depends, File, HTTPException, Request, UploadFile
 from pydantic import BaseModel, Field
 
-from . import content, db, donate, interp, scheduler
+from . import content, dailynudge, db, donate, interp, scheduler
 from .api import current_user
 from .config import settings
 
@@ -359,6 +359,7 @@ async def content_status(_: dict = Depends(admin_user)):
         "syn_report_stars": int(await db.kv_get("syn_report_stars", "50")),
         "gift_url": await donate.gift_url(),
         "donate_nudge": await donate.nudge_on(),
+        "daily_nudge": await dailynudge.on(),
         "days": [{"day": r["day"].isoformat(), "fetched_at": r["fetched_at"].isoformat()} for r in days],
         "weeks": [{"week_start": r["week_start"].isoformat(), "fetched_at": r["fetched_at"].isoformat()} for r in weeks],
         "has_today": any(r["day"] == today for r in days),
@@ -384,6 +385,7 @@ class SettingsIn(BaseModel):
     syn_report_stars: int | None = Field(None, ge=1, le=10000)
     gift_url: str | None = None
     donate_nudge: bool | None = None
+    daily_nudge: bool | None = None
 
 
 @router.post("/settings")
@@ -415,6 +417,9 @@ async def save_settings(body: SettingsIn, _: dict = Depends(admin_user)):
     if body.donate_nudge is not None:
         await db.kv_set("donate_nudge", "on" if body.donate_nudge else "off")
         out["donate_nudge"] = body.donate_nudge
+    if body.daily_nudge is not None:
+        await db.kv_set("daily_nudge", "on" if body.daily_nudge else "off")
+        out["daily_nudge"] = body.daily_nudge
     return out
 
 

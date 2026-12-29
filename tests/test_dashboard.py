@@ -148,7 +148,7 @@ def test_session_endpoint_counts_daily_opens():
 def test_daily_keyboard_carries_the_day():
     from app import scheduler
     kb = scheduler.daily_keyboard("ar", date(2026, 12, 21))
-    assert kb.inline_keyboard[0][0].web_app.url.endswith("/?src=daily&d=2026-12-21")
+    assert kb.inline_keyboard[0][0].web_app.url.endswith("/?src=daily&d=2026-12-21#daily")
 
 
 def test_user_file_in_the_dashboard():

@@ -560,7 +560,7 @@ async def daily_today(tz: str = "Asia/Damascus", sign: int | None = None, lang: 
         pref = await db.pool().fetchval("SELECT sign FROM daily_prefs WHERE user_id=$1", user["id"])
         sign = pref if pref is not None else 0
     day = datetime.now(ZoneInfo(tz)).date()
-    data = await content.daily_for(day, lg)
+    data = await content.daily_fresh(day, lg)
     if not data:
         return {"day": day.isoformat(), "available": False, "sign": sign}
     body = forecasts.daily_sign_html(data, SIGN_KEYS[sign], lg, tz)

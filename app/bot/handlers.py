@@ -769,6 +769,30 @@ async def cmd_setdaily(m: Message, command: CommandObject):
         await m.answer(f"⚠️ تم حفظ الرابط، بس السحب فشل: {e}")
 
 
+@router.message(Command("dailytest"), F.chat.type == ChatType.PRIVATE)
+async def cmd_dailytest(m: Message, command: CommandObject, bot: Bot):
+    """Admin: today's short message and the reminders, as people get them. /dailytest ru for another language."""
+    if not is_admin(m.from_user.id):
+        return
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    from .. import dailynudge, scheduler as _sch
+    uid = m.from_user.id
+    row = await db.pool().fetchrow("SELECT u.lang, d.sign, d.tz FROM users u LEFT JOIN daily_prefs d ON d.user_id=u.id WHERE u.id=$1", uid)
+    lang = command.args if command.args in LANGS else (row["lang"] if row else "ar")
+    sign, tz = (row["sign"] or 0, row["tz"]) if row else (0, None)
+    tz = tz or settings.default_tz
+    day = datetime.now(ZoneInfo(tz)).date()
+    data = await content.daily_fresh(day, lang)
+    if data:
+        for msg in _sch.user_messages(lang, sign, day, data, tz):
+            await m.answer(msg, reply_markup=_sch.daily_keyboard(lang, day))
+    else:
+        await m.answer("⚠️ ما في أبراج لليوم بهاللغة.")
+    for n in range(dailynudge.VARIANTS):
+        await dailynudge.send_one(bot, uid, lang, n, sign if n < 2 else None, None, tz)
+
+
 @router.message(Command("fetch"), F.chat.type == ChatType.PRIVATE)
 async def cmd_fetch(m: Message):
     """Pull both forecast files now (after editing them on GitHub)."""

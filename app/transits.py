@@ -43,6 +43,7 @@ MONTHS = {"ar": ["كانون الثاني", "شباط", "آذار", "نيسان"
                  "تشرين الأول", "تشرين الثاني", "كانون الأول"],
           "en": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]}
 TONE = {"supportive": "🟢", "neutral": "🔵", "challenging": "🟠"}
+STILL = {"ar": "🕰 مستمر من قبل:", "en": "🕰 Still running:", "ru": "🕰 Продолжается:", "kk": "🕰 Жалғасуда:"}
 TX = {
     "ar": {
         "title": "🔭 <b>توقعاتك الأسبوعية</b> · {range}",
@@ -50,7 +51,7 @@ TX = {
         "sub_west": "<i>من عبور الكواكب على خارطتك {name}.</i>",
         "west": "🌍 <b>العبورات</b>", "vedic": "🕉 <b>الفيدي</b>",
         "from_to": "من {a} لـ {b}", "exact": "بيكون بأقوى درجاته يوم {d}", "on": "يوم {d}", "since": "من {d}",
-        "until": "مستمرة لحد {d}", "starts": "بتبلّش {d}",
+        "until": "مستمرة لحد {d}", "till": "لحد {d}", "starts": "بتبلّش {d}",
         "soft": "التأثير المريح لهالعبور أخف هالمرة، لأن في كوكب تاني بيعاكسه.",
         "no_time": "<i>ساعة ولادتك مش مسجلة، فما حسبنا البيوت والزوايا والداشا. إذا بتعرفها ضيفها لخارطتك.</i>",
         "quiet": "أسبوع هادي بدون عبورات قوية على خارطتك.",
@@ -65,7 +66,7 @@ TX = {
         "sub_west": "<i>From the planets moving over your chart {name}.</i>",
         "west": "🌍 <b>Transits</b>", "vedic": "🕉 <b>Vedic</b>",
         "from_to": "{a} to {b}", "exact": "strongest on {d}", "on": "on {d}", "since": "from {d}",
-        "until": "runs until {d}", "starts": "starts {d}",
+        "until": "runs until {d}", "till": "until {d}", "starts": "starts {d}",
         "soft": "This helpful effect is softer this time, because another planet works against it.",
         "no_time": "<i>Your birth time isn't saved, so houses, angles and the dasha are left out. Add it to your chart if you know it.</i>",
         "quiet": "A quiet week with no strong transits to your chart.",
@@ -177,7 +178,7 @@ async def build(p: dict, day: date, tz: str, store: bool = True) -> dict:
     n = await natal(p)
     start = datetime(day.year, day.month, day.day, tzinfo=ZoneInfo(tz))
     t0 = datetime.now(timezone.utc)
-    data = await heavy.run(calc.week, n, start, _entry, interp.timing.reference)
+    data = await heavy.run(calc.week, n, start, _entry, interp.timing.reference, await _told(p, day))
     log.info("weekly transits for %s built in %.2fs", p["user_id"], (datetime.now(timezone.utc) - t0).total_seconds())
     data.update(tz=tz, week_start=day.isoformat(), name=p["name"], profile_id=p["id"], natal_key=_natal_key(p))
     if store:
@@ -186,6 +187,33 @@ async def build(p: dict, day: date, tz: str, store: bool = True) -> dict:
                ON CONFLICT (user_id, week_start) DO UPDATE SET data=EXCLUDED.data, created_at=now()""",
             p["user_id"], day, json.dumps(data, ensure_ascii=False))
     return data
+
+
+TOLD_WEEKS = 9
+
+
+async def _told(p: dict, day: date) -> set[str]:
+    """Ids of the western items this chart had in the weeks before `day`."""
+    rows = await db.pool().fetch(
+        "SELECT data FROM transit_reports WHERE user_id=$1 AND week_start < $2 AND week_start >= $3",
+        p["user_id"], day, day - timedelta(weeks=TOLD_WEEKS))
+    out: set[str] = set()
+    for r in rows:
+        d = r["data"] if isinstance(r["data"], dict) else json.loads(r["data"])
+        if d.get("natal_key") == _natal_key(p):
+            out |= {h["id"] for h in d.get("western") or []}
+    return out
+
+
+def running(data: dict, lang: str) -> str:
+    """"Still running: X (until 3 May) · Y (until 8 June)": the slow aspects of earlier weeks, in one line."""
+    y = datetime.fromisoformat(data["start"]).astimezone(ZoneInfo(data["tz"])).year
+    parts = []
+    for h in data.get("running") or []:
+        title = (pick(interp.timing.by_id(h["id"]) or {}, lang) or {}).get("title")
+        if title:
+            parts.append(f"{title} ({TX[base(lang)]['till'].format(d=_d(h.get('end'), data['tz'], lang, y))})")
+    return f"{pick(STILL, lang)} " + " · ".join(parts) if parts else ""
 
 
 async def stored(uid: int, day: date, p: dict) -> dict | None:
@@ -284,6 +312,8 @@ def message(data: dict, lang: str, member: bool) -> str:
     ved = [i for i in its if i["group"] == "vedic"]
     parts = [head, (x["sub"] if ved else x["sub_west"]).format(name=name)]
     parts.append(x["west"] + "\n\n" + ("\n\n".join(_item_html(i) for i in west) if west else x["quiet"]))
+    if (line := running(data, lang)):
+        parts.append(f"<i>{escape_t(line)}</i>")
     if ved:
         parts.append(x["vedic"] + "\n\n" + "\n\n".join(_item_html(i) for i in ved))
     if not data.get("time_known"):
@@ -427,6 +457,7 @@ async def me(lang: str | None = None, user: dict = Depends(current_user)):
         out["locked"] = [{"title": i["title"], "tone": i["tone"], "when": i.get("when")} for i in its if i is not top][:12]
         return out
     out["items"] = its
+    out["running"] = running(data, lang)
     out["disclaimer"] = pick(interp.timing.meta.get("disclaimer") or {}, lang)
     return out
 

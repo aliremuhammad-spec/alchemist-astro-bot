@@ -126,7 +126,8 @@ DAILY_LABELS = {"عامة": "general", "عاطفية": "love", "مالية": "mo
                 "Финансы": "money", "Деньги": "money", "Карьера": "career", "Работа": "career",
                 "Совет дня": "advice", "Совет": "advice",
                 "Жалпы": "general", "Махаббат": "love", "Сезім": "love", "Қаржы": "money", "Ақша": "money",
-                "Мансап": "career", "Жұмыс": "career", "Күннің кеңесі": "advice", "Кеңес": "advice"}
+                "Мансап": "career", "Жұмыс": "career", "Күннің кеңесі": "advice", "Кеңес": "advice",
+                "Күн кеңесі": "advice", "Сезім мен қарым-қатынас": "love"}
 _DATE_WORDS = r"(?:التاريخ|Date|Дата|Күні|Күн)"
 _OVERVIEW_WORDS = ("أجواء", "atmosphere", "атмосфер", "ахуал", "обзор", "шолу")
 
@@ -225,6 +226,86 @@ def daily_sign_short(data: dict, key: str, lang: str, tz: str, sentences: int = 
     gen = localise_daily(gen, day, tz, lang)
     sent = re.split(r"(?<=[.!؟?])\s+", gen)
     return _md_inline(" ".join(sent[:sentences]))
+
+
+# ───────────── the short daily message, and no slow planet twice ─────────────
+# Saturn, Uranus, Neptune and Pluto stand on the same spot for weeks. The daily file names them for every sign, so
+# readers got "Saturn in your house 1" day after day. A slow planet is news once a week; and a sentence that was
+# already sent this week is not sent again.
+
+_W0, _W1 = r"(?<![\w])", r"(?![\w])"
+SLOW = {"saturn": r"[وبلف]{0,2}زحل|Saturn|Сатурн\w*", "uranus": r"[وبلف]{0,2}[أا]ورانوس|Uranus|Уран(?!и)\w*",
+        "neptune": r"[وبلف]{0,2}نبتون|Neptune|Нептун\w*", "pluto": r"[وبلف]{0,2}بلوتو|Pluto|Плутон\w*"}
+_SLOW = {k: re.compile(_W0 + f"(?:{v})" + _W1, re.I) for k, v in SLOW.items()}
+_CLOCK = re.compile(r"(?<![\d:])\d{1,2}:\d{2}(?![\d:])")
+_SENT = re.compile(r"(?<=[.!؟?])\s+(?=\S)")
+
+
+def slow_in(text: str) -> set[str]:
+    return {k for k, r in _SLOW.items() if r.search(text)}
+
+
+def sentences(text: str) -> list[str]:
+    return [x.strip() for x in _SENT.split(text or "") if x.strip()]
+
+
+def fresh(data: dict, earlier: list[dict]) -> dict:
+    """The same day without what this week's days (`earlier`) already said: sentences word for word, and slow planets
+    with nothing timed about them. A paragraph never gets empty: then its first sentence that names no slow planet stays."""
+    if data.get("format") != "md" or not earlier:
+        return data
+    out = {**data, "signs": {}}
+    for key, entry in data["signs"].items():
+        old = [p["text"] for d in earlier for p in (d.get("signs", {}).get(key) or {}).get("parts", [])]
+        said = {s for t in old for s in sentences(t)}
+        known = slow_in(" ".join(old))
+        parts = []
+        for p in entry.get("parts", []):
+            ss = sentences(p["text"])
+            keep = [s for s in ss if s not in said and not (slow_in(s) & known and not _CLOCK.search(s))]
+            parts.append({**p, "text": " ".join(keep or [s for s in ss if not slow_in(s)][:1] or ss[:1])})
+        out["signs"][key] = {**entry, "parts": parts}
+    known = slow_in(" ".join(x for d in earlier for x in d.get("overview", [])))
+    lines = [x for x in data.get("overview", []) if not (slow_in(x) & known and not _CLOCK.search(x))]
+    out["overview"] = lines or data.get("overview", [])
+    return out
+
+
+def _own(data: dict, key: str, kind: str) -> list[str]:
+    """What this sign's paragraph says that the others' don't (most of a day's text is shared by all twelve), slow
+    planets left out. All of it when nothing is its own."""
+    def text(k):
+        return next((p["text"] for p in (data["signs"].get(k) or {}).get("parts", []) if p["k"] == kind), "")
+    ss = [s for s in sentences(text(key)) if not slow_in(s)] or sentences(text(key))
+    bare = lambda x: re.sub(r"\d+", "#", x)              # noqa: E731  "your house 6" / "your house 7" is still the shared line
+    others = {bare(s) for k in data["signs"] if k != key for s in sentences(text(k))}
+    return [s for s in ss if bare(s) not in others] or ss
+
+
+BRIEF_ICON = {"general": "🌗", "love": "💞", "advice": "🗝"}
+
+
+def daily_brief_html(data: dict, key: str, lang: str, tz: str, limit: int = 230) -> str:
+    """The few lines that go out as a message; the whole reading is behind its button, in the app."""
+    if data.get("format") != "md":
+        t = html.unescape(re.sub(r"<[^>]+>", "", pick(data["signs"].get(key) or {}, lang) or ""))
+        ss, out = sentences(t), ""
+        for s in ss:
+            if out and len(out) + len(s) > limit * 1.6:
+                break
+            out = f"{out} {s}".strip()
+        return html.escape(out, quote=False)
+    day = date.fromisoformat(data["date"])
+    lines = []
+    for kind, icon in BRIEF_ICON.items():
+        own = _own(data, key, kind)
+        if not own:
+            continue
+        t = own[0]
+        if kind == "general" and len(own) > 1 and len(t) + len(own[1]) <= limit:
+            t += " " + own[1]
+        lines.append(f"{icon} " + _md_inline(localise_daily(t, day, tz, lang)))
+    return "\n\n".join(lines)
 
 
 def daily_overview_html(data: dict, lang: str, tz: str) -> str:

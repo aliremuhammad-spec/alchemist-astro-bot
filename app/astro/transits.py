@@ -10,7 +10,9 @@ Choices (README of the timing database, agreed with Ali on 13 Dec 2026):
 - orbs: 1° for the outer planets and the fast ones, 2° for Jupiter and Saturn; the Moon only when it
   perfects the aspect inside the week, and at most one Moon entry;
 - a hit on ASC is also a hit on DSC (MC/IC): only one of the pair is kept;
-- 3 to 5 western items ranked by weight + exactness, at most two per transiting planet;
+- 3 to 5 western items ranked by weight + exactness, at most two per transiting planet and two from the slow
+  planets; a slow aspect told in an earlier week comes back only when it is exact (29 Dec 2026, Ali: "Saturn on my
+  Venus" every time felt like a machine), otherwise it is one line under the forecast;
 - vedic: the current pratyantar dasha (PD), the next one when it starts inside the week, the antar (AD)
   or maha (MD) dasha only when it changes inside the week, and the grahas that change house from the
   natal Moon this week (vedha softens a favourable one);
@@ -34,6 +36,8 @@ ORB = {"sun": 1.0, "moon": 1.0, "mercury": 1.0, "venus": 1.0, "mars": 1.0,
 STEP_H = {"moon": 1, "sun": 4, "mercury": 4, "venus": 4, "mars": 6}       # sampling step in hours (else 12)
 VEDHA_FREE = ({"sun", "saturn"}, {"moon", "mercury"})                  # pairs that don't obstruct each other
 MAX_WESTERN, MAX_GOCHARA = 5, 2
+SLOW = ("jupiter", "saturn", "uranus", "neptune", "pluto")               # weeks to months on one natal point
+MAX_SLOW = 2
 
 
 # ───────────── positions ─────────────
@@ -277,10 +281,17 @@ def western_hits(n: dict, start: datetime, end: datetime, entry=lambda *_: None)
     return hits
 
 
-def pick_western(hits: list[dict]) -> list[dict]:
+def old_news(h: dict, told) -> bool:
+    """A slow aspect the reader already had in an earlier week. It is news again only in the week it is exact."""
+    return h["body"] in SLOW and h["id"] in told and not h.get("exact")
+
+
+def pick_western(hits: list[dict], told=()) -> list[dict]:
+    """told: ids of earlier weeks. Without it the same Saturn or Pluto aspect led every week for months."""
     hits = sorted(hits, key=lambda h: -h["score"])
-    out, seen, per, moon = [], set(), {}, 0
-    for h in hits:
+    out, seen, per, moon, slow = [], set(), {}, 0, 0
+    fresh = [h for h in hits if not old_news(h, told)]
+    for h in fresh or hits[:1]:
         if h["id"] in seen or (h.get("twin") and h["twin"] in seen):
             continue
         if per.get(h["body"], 0) >= 2:
@@ -289,11 +300,26 @@ def pick_western(hits: list[dict]) -> list[dict]:
             if moon:
                 continue
             moon += 1
+        if h["body"] in SLOW:
+            if slow >= MAX_SLOW:
+                continue
+            slow += 1
         out.append(h)
         seen.add(h["id"])
         per[h["body"]] = per.get(h["body"], 0) + 1
         if len(out) >= MAX_WESTERN:
             break
+    return _dated(out)
+
+
+def still_running(hits: list[dict], told, shown: list[dict]) -> list[dict]:
+    """The slow aspects left out as old news, strongest first, for one quiet line at the end."""
+    ids = {h["id"] for h in shown}
+    old = [h for h in sorted(hits, key=lambda h: -h["score"]) if old_news(h, told) and h["id"] not in ids]
+    return _dated([h for i, h in enumerate(old) if h["id"] not in {x["id"] for x in old[:i]} | {x.get("twin") for x in old[:i]}][:3])
+
+
+def _dated(out: list[dict]) -> list[dict]:
     for h in out:                                  # dates only for what is shown (the costly part)
         w = h.pop("_w", None)
         if w and h["body"] != "moon":
@@ -373,11 +399,13 @@ def dasha_items(n: dict, start: datetime, end: datetime, entry=lambda *_: None) 
 
 # ───────────── the week ─────────────
 
-def week(n: dict, start: datetime, entry, reference: dict | None = None) -> dict:
-    """The whole week for one natal chart. start: local midnight of the send day (aware)."""
+def week(n: dict, start: datetime, entry, reference: dict | None = None, told=()) -> dict:
+    """The whole week for one natal chart. start: local midnight of the send day (aware).
+    told: ids of the western items of earlier weeks."""
     start = start.astimezone(timezone.utc)
     end = start + timedelta(days=7)
-    west = pick_western(western_hits(n, start, end, entry))
+    hits = western_hits(n, start, end, entry)
+    west = pick_western(hits, told)
     return {"v": 1, "start": start.isoformat(), "end": end.isoformat(), "time_known": n["time_known"],
-            "western": west, "gochara": gochara_hits(n, start, end, reference or {}, entry),
+            "western": west, "running": still_running(hits, told, west), "gochara": gochara_hits(n, start, end, reference or {}, entry),
             "dasha": dasha_items(n, start, end, entry)}

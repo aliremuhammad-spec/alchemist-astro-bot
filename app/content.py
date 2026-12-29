@@ -159,6 +159,7 @@ async def fetch_daily(url: str, only_if_changed: bool = False, lang: str = "ar")
                ON CONFLICT(day) DO UPDATE SET data=EXCLUDED.data, fetched_at=now()""",
             d, json.dumps(data, ensure_ascii=False))
     from . import scheduler
+    _fresh_cache.clear()
     scheduler.forget_content()
     log.info("daily content: %d day(s) from %s", len(days), url)
     return len(days)
@@ -201,6 +202,28 @@ async def daily_for(d: date, lang: str = "ar") -> dict | None:
         row = await db.pool().fetchval(f"SELECT data FROM {_t('daily', lg)} WHERE day=$1", d)
         if row:
             return json.loads(row) if isinstance(row, str) else row
+    return None
+
+
+FRESH_DAYS = 7
+_fresh_cache: dict = {}
+
+
+async def daily_fresh(d: date, lang: str = "ar") -> dict | None:
+    """The day as readers get it: without the sentences and the slow planets this week already had (forecasts.fresh)."""
+    key = (d, lang)
+    if key in _fresh_cache:
+        return _fresh_cache[key]
+    for lg in _reads(lang):
+        rows = await db.pool().fetch(
+            f"SELECT day, data FROM {_t('daily', lg)} WHERE day <= $1 AND day >= $1 - {FRESH_DAYS}", d)
+        got = {r["day"]: json.loads(r["data"]) if isinstance(r["data"], str) else r["data"] for r in rows}
+        if d in got:
+            data = forecasts.fresh(got.pop(d), list(got.values()))
+            if len(_fresh_cache) > 40:
+                _fresh_cache.clear()
+            _fresh_cache[key] = data
+            return data
     return None
 
 

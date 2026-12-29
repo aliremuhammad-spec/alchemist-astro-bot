@@ -7,7 +7,7 @@
   /* ───────────── text ─────────────
      Each language lives in web/i18n/<lang>.json and only the reader's language is downloaded.
      Bump I18N_V whenever a language file changes. BOOT holds the few lines needed before a file arrives. */
-  const I18N_V = 11;
+  const I18N_V = 12;
   const LANGS = ["ar", "en", "ru", "kk"];
   const I18N = {};
   const BOOT = {
@@ -420,7 +420,7 @@
     const p = S.session.profiles.find((x) => x.id === S.profileId);
     if (!p) return "";
     return p.is_main ? `<p class="mine-badge">⭐ ${T("my_chart")}</p>`
-      : `<button class="btn small ghost mine-set" id="set-main">⭐ ${T("make_main")}</button>`;
+      : `<button class="ask-main" id="set-main"><span class="am-ic" aria-hidden="true">⭐</span><span class="am-t"><b>${T("make_main")}</b><small>${T("make_main_sub")}</small></span><span class="am-go" aria-hidden="true">‹</span></button>`;
   }
 
   /* «خارطتي» may change twice per 30 days (server: app/mainchart.py) */
@@ -1282,6 +1282,7 @@
       const west = r.items.filter((i) => i.group === "western"), ved = r.items.filter((i) => i.group === "vedic");
       $("#view").innerHTML = `${head}${range}<div class="protected" id="mt">
         <h3 class="wk-h">${T("mt_west")}</h3>${west.length ? west.map((it, i) => card(it, i === 0)).join("") : `<p class="muted">${T("mt_quiet")}</p>`}
+        ${r.running ? `<p class="muted small">${esc(r.running)}</p>` : ""}
         ${ved.length ? `<h3 class="wk-h">${T("mt_vedic")}</h3>${ved.map((it) => card(it, false)).join("")}` : ""}
         ${r.time_known === false ? `<p class="muted small">${T("mt_notime")}</p>` : ""}
         ${r.disclaimer ? `<p class="muted small">${esc(r.disclaimer)}</p>` : ""}</div>${on}`;
@@ -1748,7 +1749,7 @@
   function loadAdmin() {
     return new Promise((res, rej) => {
       const sc = document.createElement("script");
-      sc.src = "/static/admin.js?v=4"; sc.onload = res; sc.onerror = () => { sc.remove(); rej(netErr("net")); };
+      sc.src = "/static/admin.js?v=5"; sc.onload = res; sc.onerror = () => { sc.remove(); rej(netErr("net")); };
       document.head.appendChild(sc);
     });
   }

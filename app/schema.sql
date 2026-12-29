@@ -412,3 +412,8 @@ CREATE TABLE IF NOT EXISTS offers (
   ends_at    TIMESTAMPTZ NOT NULL,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+-- 2026-12: "want your daily horoscope?" every 5-6 days to people who are not subscribed (app/dailynudge.py)
+ALTER TABLE users ADD COLUMN IF NOT EXISTS daily_nudged_at TIMESTAMPTZ;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS daily_nudges INT NOT NULL DEFAULT 0;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS daily_nudge_off BOOLEAN NOT NULL DEFAULT FALSE;

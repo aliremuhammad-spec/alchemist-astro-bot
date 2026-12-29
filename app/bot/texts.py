@@ -57,7 +57,18 @@ T = {
         "start_weekly": "🗓 الاختيارات الفلكية الأسبوعية: أفضل الأوقات للبدايات والعقود والسفر، محوّلة لتوقيتك.",
         "digest_more": "📖 التوقعات الكاملة لبرجك (عاطفية، مالية، مهنية) بتوصلك كل يوم عالخاص: {link}",
         "digest_footer": "🤖 من @{bot} · أضف الأبراج اليومية لقناتك مجاناً: {link}",
-        "daily_footer": "📢 عندك قناة أو مجموعة؟ ضيف البوت لينشر الأبراج كل يوم تلقائياً.",
+        "daily_more": "📖 كمّل القراءة بالتطبيق",
+        "daily_tease": "💰 المال و💼 الشغل وباقي تفاصيل يومك جوا التطبيق 👇",
+        "dn_1": "🌅 <b>برجك اليوم ناطرك</b>\nكل يوم في شي صغير مكتوب لبرجك: المزاج، الحب، ونصيحة وحدة. فيك تخليه يوصلك لحاله، ومجاناً.",
+        "dn_2": "☕️ <b>بلّش نهارك بشي إلك</b>\nموجز صغير لبرجك كل يوم، بيتقرا بنص دقيقة، وباقي التفاصيل جوا التطبيق.",
+        "dn_3": "🔔 <b>الأبراج اليومية مجانية</b>\nبتوصلك هون بالساعة اللي بتختارها، وبتوقفها أي وقت من التطبيق.",
+        "dn_taste": "{glyph} <b>من برج {sign} اليوم:</b>\n<i>{line}</i>",
+        "dn_pick": "اكبس على برجك، وبيبلّش يوصلك كل يوم 👇",
+        "dn_btn": "🌅 ابعتلي برجي كل يوم",
+        "dn_off_btn": "🔕 لا تذكّرني",
+        "dn_set": "⚙️ غيّر الساعة أو البرج",
+        "dn_ok": "✅ تمام! {glyph} برج {sign} رح يوصلك كل يوم الساعة {time} ({tz}).",
+        "dn_off_ok": "تمام، ما رح ذكّرك مرة تانية. إذا غيّرت رأيك، الأبراج اليومية بالتطبيق ← اليوم.",
         "invite_info": (
             "🎁 <b>ادعُ أصحابك للخيميائي</b>\n\n"
             "• صديقك بياخد <b>تقرير فلكي مجاني</b> لخارطته (غربي + فيدي، PDF).\n"
@@ -222,7 +233,18 @@ T = {
         "start_weekly": "🗓 Weekly electional picks: the best windows for beginnings, contracts and travel, in your time zone.",
         "digest_more": "📖 Your sign's full reading (love, money, career) in private, every day: {link}",
         "digest_footer": "🤖 By @{bot} · Add free daily horoscopes to your channel: {link}",
-        "daily_footer": "📢 Have a channel or group? Add the bot to post horoscopes there every day.",
+        "daily_more": "📖 Read the rest in the app",
+        "daily_tease": "💰 Money, 💼 work and the rest of your day are in the app 👇",
+        "dn_1": "🌅 <b>Your sign has something today</b>\nEvery day there's a short note for your sign: the mood, love and one piece of advice. It can come to you on its own, for free.",
+        "dn_2": "☕️ <b>Start your day with something of yours</b>\nA short note for your sign every day. It takes half a minute to read, and the details are in the app.",
+        "dn_3": "🔔 <b>The daily horoscope is free</b>\nIt arrives here at the time you choose, and you can turn it off in the app whenever you like.",
+        "dn_taste": "{glyph} <b>{sign} today:</b>\n<i>{line}</i>",
+        "dn_pick": "Tap your sign and it starts coming every day 👇",
+        "dn_btn": "🌅 Send me my horoscope daily",
+        "dn_off_btn": "🔕 Don't remind me",
+        "dn_set": "⚙️ Change the time or sign",
+        "dn_ok": "✅ Done! {glyph} {sign} will reach you every day at {time} ({tz}).",
+        "dn_off_ok": "Got it, I won't remind you again. If you change your mind, the daily horoscope is in the app → Today.",
         "invite_info": (
             "🎁 <b>Invite friends to The Alchemist</b>\n\n"
             "• Your friend gets a <b>free astrological report</b> of their chart (Western + Vedic, PDF).\n"

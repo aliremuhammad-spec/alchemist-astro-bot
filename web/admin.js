@@ -170,7 +170,9 @@ window.AlchemistAdmin = (h) => {
       <input id="gfu" dir="ltr" placeholder="https://t.me/…" value="${esc(c.gift_url || "")}">
       <div class="row mt8"><button class="btn" id="gfs">${T("save")}</button></div>
       <label class="switch mt8"><input type="checkbox" id="dnon" ${c.donate_nudge ? "checked" : ""}> ${T("dn_on")}</label>
-      <p class="muted small">${T("dn_sub")}</p></section>
+      <p class="muted small">${T("dn_sub")}</p>
+      <label class="switch mt8"><input type="checkbox" id="hnon" ${c.daily_nudge ? "checked" : ""}> ${T("hn_on")}</label>
+      <p class="muted small">${T("hn_sub")}</p></section>
       <section class="card form"><h3>${T("rs_h")}</h3><p class="muted small">${T("rs_sub")}</p>
       <textarea id="rsj" dir="ltr" rows="10" spellcheck="false">${esc(JSON.stringify(rs.items, null, 1))}</textarea>
       <div class="row mt8"><button class="btn" id="rss">${T("save")}</button><button class="btn ghost" id="rsd">${T("rs_reset")}</button></div></section>
@@ -187,6 +189,10 @@ window.AlchemistAdmin = (h) => {
     };
     $("#dnon").onchange = async (e) => {
       try { await post("/api/admin/settings", { donate_nudge: e.target.checked }); toast(T("saved")); }
+      catch (err) { e.target.checked = !e.target.checked; toast(friendlyErr(err)); }
+    };
+    $("#hnon").onchange = async (e) => {
+      try { await post("/api/admin/settings", { daily_nudge: e.target.checked }); toast(T("saved")); }
       catch (err) { e.target.checked = !e.target.checked; toast(friendlyErr(err)); }
     };
     $("#ipu").onclick = async () => {
