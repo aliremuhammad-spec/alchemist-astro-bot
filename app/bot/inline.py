@@ -37,6 +37,7 @@ MAX_TEXT = 4096
 MAX_RESULTS = 50
 MAX_PLACES = 6
 CACHE_PUBLIC = 300
+CARD_WORDS = ("card", "بطاقتي", "بطاقة", "карточка", "картам")
 
 # ───────────────────────── normalisation ─────────────────────────
 
@@ -661,6 +662,10 @@ async def build(query: str, uid: int, language_code: str | None) -> tuple[list, 
     """Return (results, is_personal, lang)."""
     from .. import content, interp
     lang = detect_lang(query, language_code)
+    if (query or "").strip().lower() in CARD_WORDS:      # the «Send to a friend» button under a daily card
+        from ..card import inline_card
+        one = await inline_card(uid)
+        return [one] if one else [], True, lang
     p = parse(query)
     results: list = []
     personal = False
@@ -738,6 +743,8 @@ async def on_inline(q: InlineQuery, bot: Bot):
 @router.chosen_inline_result()
 async def on_chosen(r: ChosenInlineResult):
     try:
+        if r.result_id.startswith("card:"):
+            return await db.event(r.from_user.id, "card_share", "inline")
         await db.event(r.from_user.id, "inline_pick", r.result_id[:64])
     except Exception as e:
         log.warning("inline_pick event: %s", e)

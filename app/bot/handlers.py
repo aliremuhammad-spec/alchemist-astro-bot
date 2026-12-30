@@ -452,6 +452,14 @@ async def _start_route(m: Message, u, lang: str, args: str | None) -> bool:
         await m.answer(START_TEXT[base(lang)],
                        reply_markup=InlineKeyboardMarkup(inline_keyboard=[[app_button(lang, "#places")]]))
         return True
+    if command.args and command.args.startswith("dc") and referral.inviter_from(command.args):
+        # a friend shared their daily card: count it as their invite, then ask for the newcomer's sign
+        from ..card import landing
+        gift = await referral.attach(u.id, command.args)
+        await landing(m, u.id, lang)
+        if gift:
+            await m.answer(t(lang, "ref_gift"), reply_markup=InlineKeyboardMarkup(inline_keyboard=[[app_button(lang)]]))
+        return True
     if referral.inviter_from(command.args) and await referral.attach(u.id, command.args):
         await m.answer(await welcome_text(lang, u), reply_markup=main_keyboard(lang),
                        disable_web_page_preview=True)
@@ -786,7 +794,7 @@ async def cmd_dailytest(m: Message, command: CommandObject, bot: Bot):
     data = await content.daily_fresh(day, lang)
     if data:
         for msg in _sch.user_messages(lang, sign, day, data, tz):
-            await m.answer(msg, reply_markup=_sch.daily_keyboard(lang, day))
+            await m.answer(msg, reply_markup=_sch.daily_keyboard(lang, day, sign))
     else:
         await m.answer("⚠️ ما في أبراج لليوم بهاللغة.")
     for n in range(dailynudge.VARIANTS):

@@ -127,7 +127,7 @@ async def funnel(days: int = 30) -> dict:
         f"""SELECT meta place, count(DISTINCT user_id) n FROM events WHERE name='paywall_view' AND created_at > {since}
             GROUP BY meta ORDER BY n DESC LIMIT 10""")]
     out["sources"] = [dict(r) for r in await p.fetch(
-        f"""SELECT CASE WHEN u.start_param ~ '^r[0-9]+$' THEN 'invite' WHEN u.start_param LIKE '_tgr_%' THEN 'affiliate'
+        f"""SELECT CASE WHEN u.start_param ~ '^r[0-9]+$' THEN 'invite' WHEN u.start_param ~ '^dc[0-9]+$' THEN 'card' WHEN u.start_param LIKE '_tgr_%' THEN 'affiliate'
                     ELSE coalesce(u.start_param,'—') END src,
                   count(DISTINCT u.id) users,
                   count(DISTINCT e.user_id) saw,

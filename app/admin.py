@@ -62,7 +62,8 @@ async def overview(_: dict = Depends(admin_user)):
         "syn_reports": await q("SELECT count(*) FROM report_log WHERE kind='synastry'"),
     }
     out["donations"] = await donate.totals()
-    from . import sales
+    from . import card, sales
+    out["cards"] = await card.totals()
     out["funnel"] = await sales.funnel(30)
     out["ads"] = [dict(r) for r in await p.fetch(
         """SELECT provider, status, count(*) n FROM ad_events
@@ -87,7 +88,7 @@ async def overview(_: dict = Depends(admin_user)):
         "SELECT tz, count(*) n FROM users WHERE tz IS NOT NULL GROUP BY tz ORDER BY n DESC LIMIT 8")]
     out["langs"] = [dict(r) for r in await p.fetch("SELECT lang, count(*) n FROM users GROUP BY lang ORDER BY n DESC")]
     out["sources"] = [dict(r) for r in await p.fetch(
-        """SELECT CASE WHEN start_param ~ '^r[0-9]+$' THEN 'invite' WHEN start_param LIKE '_tgr_%' THEN 'affiliate'
+        """SELECT CASE WHEN start_param ~ '^r[0-9]+$' THEN 'invite' WHEN start_param ~ '^dc[0-9]+$' THEN 'card' WHEN start_param LIKE '_tgr_%' THEN 'affiliate'
                   ELSE coalesce(start_param,'—') END src, count(*) n FROM users GROUP BY src ORDER BY n DESC LIMIT 8""")]
     return out
 
@@ -531,7 +532,7 @@ def _source(sp: str | None) -> dict:
     from .referral import inviter_from
     ref = inviter_from(sp)
     if ref:
-        return {"kind": "invite" if sp.startswith("r") else "best_city", "raw": sp, "ref": ref}
+        return {"kind": "invite" if sp.startswith("r") else "card" if sp.startswith("dc") else "best_city", "raw": sp, "ref": ref}
     if sp.startswith("_tgr_"):
         return {"kind": "affiliate", "raw": sp}
     m = re.fullmatch(r"cd?([0-9]+)", sp)

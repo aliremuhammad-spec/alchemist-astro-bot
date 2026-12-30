@@ -20,6 +20,7 @@ from .api import router as api_router
 from .monetize import router as monetize_router
 from .donate import router as donate_router
 from .admin import router as admin_router
+from .card import api as card_api
 from .places import router as places_router
 from .transits import router as transits_router
 from .bot.handlers import router as bot_router
@@ -151,8 +152,10 @@ async def lifespan(app: FastAPI):
     dp.include_router(inline_router)
     from .bot.tour import router as tour_router
     dp.include_router(tour_router)
+    from .card import router as card_router
     from .dailynudge import router as nudge_router
     dp.include_router(nudge_router)
+    dp.include_router(card_router)
     dp.include_router(bot_router)
     from .bot.handlers import lang_middleware
     dp.update.middleware(lang_middleware)   # the language the user picked, for every handler
@@ -233,6 +236,7 @@ async def csp_report(request: Request):
     return {"ok": True}
 app.include_router(api_router)
 app.include_router(places_router)
+app.include_router(card_api)
 app.include_router(transits_router)
 app.include_router(monetize_router)
 app.include_router(donate_router)

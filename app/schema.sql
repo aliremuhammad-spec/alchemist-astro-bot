@@ -417,3 +417,12 @@ CREATE TABLE IF NOT EXISTS offers (
 ALTER TABLE users ADD COLUMN IF NOT EXISTS daily_nudged_at TIMESTAMPTZ;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS daily_nudges INT NOT NULL DEFAULT 0;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS daily_nudge_off BOOLEAN NOT NULL DEFAULT FALSE;
+
+-- 2026-12: the daily card (app/card.py). Telegram's own copy of a picture, so it is uploaded once. Nothing personal.
+CREATE TABLE IF NOT EXISTS card_files (
+  sig     TEXT NOT NULL,
+  shape   TEXT NOT NULL,
+  day     DATE NOT NULL,
+  file_id TEXT NOT NULL,
+  PRIMARY KEY (sig, shape)
+);

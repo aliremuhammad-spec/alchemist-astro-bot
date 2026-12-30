@@ -608,3 +608,14 @@ button.chip.add[aria-pressed="true"] { background: var(--brass); color: var(--in
   background: color-mix(in srgb, var(--brass) 13%, var(--ink-2)); border: 1.5px solid color-mix(in srgb, var(--brass) 55%, transparent); }
 .prem-btn { background: color-mix(in srgb, var(--brass) 14%, var(--ink-2)); border-width: 1.5px; box-shadow: 0 2px 0 color-mix(in srgb, var(--brass) 35%, transparent); }
 summary::after { display: grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--brass-soft); border: 1px solid color-mix(in srgb, var(--brass) 45%, transparent); }
+
+/* today's card: the picture beside its buttons */
+.day-card:not([hidden]) { display: grid; grid-template-columns: minmax(0, 42%) minmax(0, 1fr); gap: 14px; align-items: center; }
+.dc-pic img { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--brass) 45%, transparent); background: #131930; }
+.dc-side { display: grid; gap: 10px; align-content: center; }
+.dc-side h3, .dc-side p { margin: 0; }
+.dc-side .btn { width: 100%; padding-inline: 10px; line-height: 1.35; }
+.dc-how { grid-column: 1 / -1; margin: 0; }
+.dc-how summary { cursor: pointer; color: var(--brass); }
+.dc-how p { margin-top: 6px; }
+@media (max-width: 339px) { .day-card:not([hidden]) { grid-template-columns: 1fr; } .dc-pic { max-width: 220px; margin-inline: auto; } }

@@ -14,7 +14,7 @@ from .config import settings
 log = logging.getLogger(__name__)
 REWARD_DAYS = 3
 MONTHLY_CAP = 10          # rewards per inviter per 30 days (anti-abuse)
-_PARAM = re.compile(r"^(?:r|bc)(\d{4,15})$")     # r<id>: invite link; bc<id>: a shared "best city"
+_PARAM = re.compile(r"^(?:r|bc|dc)(\d{4,15})$")     # r<id>: invite link; bc<id>: a shared "best city"; dc<id>: a daily card
 
 
 def link(uid: int) -> str:

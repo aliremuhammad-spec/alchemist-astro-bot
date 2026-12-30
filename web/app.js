@@ -7,7 +7,7 @@
   /* ───────────── text ─────────────
      Each language lives in web/i18n/<lang>.json and only the reader's language is downloaded.
      Bump I18N_V whenever a language file changes. BOOT holds the few lines needed before a file arrives. */
-  const I18N_V = 12;
+  const I18N_V = 13;
   const LANGS = ["ar", "en", "ru", "kk"];
   const I18N = {};
   const BOOT = {
@@ -1176,8 +1176,9 @@
     const hasProfile = S.session.profiles.length > 0;
     const link = (id, ic, t, sub) => `<button class="card week-link" id="${id}"><span class="wl-ic" aria-hidden="true">${ic}</span><span><b>${T(t)}</b><small class="muted">${T(sub)}</small></span><span aria-hidden="true">‹</span></button>`;
     $("#view").innerHTML = `<section class="card" id="today"><div class="row between"><h2 class="today-h">${T("today_h")}</h2>
-        <select id="t-sign" class="w-auto" aria-label="${T("sign_pick")}">${T("signs").map((s, i) => `<option value="${i}" ${(d.sign ?? 0) === i ? "selected" : ""}>${GLYPHS[i]} ${s}</option>`).join("")}</select></div>
+        <select id="t-sign" class="w-auto" aria-label="${T("sign_pick")}">${T("signs").map((s, i) => `<option value="${i}" ${(S.cardSign ?? d.sign ?? 0) === i ? "selected" : ""}>${GLYPHS[i]} ${s}</option>`).join("")}</select></div>
         <div id="t-body" class="reading">${skeleton(2)}</div></section>
+      <section class="card day-card" id="t-card" hidden></section>
       ${link("go-week", "🗓", "week_title", "week_sub")}${link("go-month", "🌙", "mo_title", "mo_sub")}
       ${S.session.transits_on ? link("go-mt", "🔭", "mt_title", "mt_sub") : ""}
       ${sky}<button class="card invite-cta match-cta" data-nav="readings">${T("rd_entry")}</button>
@@ -1188,7 +1189,47 @@
         ${T("signs").map((s, i) => `<option value="${i}" ${d.sign === i && !d.follow_main ? "selected" : ""}>${GLYPHS[i]} ${s}</option>`).join("")}</select></div></div>
       <label for="d-tz">${T("tz")}</label><select id="d-tz">${tzs.map((z) => `<option ${z === tzOk ? "selected" : ""}>${z}</option>`).join("")}</select>
       <button class="btn block" id="d-save">${T("save")}</button></details>`;
+    /* today's card: a picture for stories and chats (app/card.py) */
+    const loadCard = async (show) => {
+      const box = $("#t-card"), sign = +$("#t-sign").value;
+      let c;
+      try { c = await api(`/api/card/today?sign=${sign}&tz=${encodeURIComponent($("#d-tz").value)}&lang=${S.lang}`); } catch (e) { c = {}; }
+      if (S.tab !== "daily" || !$("#t-card") || +$("#t-sign").value !== sign) return;
+      box.hidden = !c.available;
+      if (!c.available) return;
+      const story = tg && tg.shareToStory && tg.isVersionAtLeast && tg.isVersionAtLeast("7.8") && /android|ios/.test(tg.platform || "");
+      box.innerHTML = `<div class="dc-pic"><img src="${esc(new URL(c.story, location.href).pathname + new URL(c.story, location.href).search)}" alt="${esc(c.line)}" width="1080" height="1920"></div>
+        <div class="dc-side"><h3>${T("cd_h")}</h3><p class="muted small">${T("cd_sub")}</p>
+        ${story ? `<button class="btn" id="dc-story">${T("cd_story")}</button>` : ""}<button class="btn ${story ? "ghost" : ""}" id="dc-send">${T("cd_send")}</button>
+        <button class="btn ghost" id="dc-save">${T("cd_save")}</button></div>
+        <details class="dc-how"><summary class="small">${T("cd_how")}</summary><p class="muted small">${T("cd_how_t")}</p></details>`;
+      const count = (how) => post("/api/card/share", { sign, how, tz: $("#d-tz").value, lang: S.lang });
+      if (story) $("#dc-story").onclick = () => {
+        haptic("medium");
+        const prem = tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.is_premium;    // links in stories are for Telegram Premium only
+        tg.shareToStory(c.story, { text: `✨ @${S.session.meta.bot}`, ...(prem ? { widget_link: { url: c.link, name: T("cd_get") } } : {}) });
+        count("story").catch(() => {});
+      };
+      $("#dc-send").onclick = async () => {
+        haptic("medium"); const b = $("#dc-send"); b.disabled = true;
+        try {
+          const r = await count("chat");
+          if (r.prepared_id && tg && tg.shareMessage) tg.shareMessage(r.prepared_id, () => {});
+          else openTg(`https://t.me/share/url?url=${encodeURIComponent(c.link)}&text=${encodeURIComponent(c.text.replace(c.link, "").trim())}`);
+        } catch (e) { toast(friendlyErr(e)); }
+        b.disabled = false;
+      };
+      $("#dc-save").onclick = () => {
+        haptic(); const url = `${c.story}&dl=1`;
+        if (tg && tg.downloadFile && tg.isVersionAtLeast && tg.isVersionAtLeast("8.0")) tg.downloadFile({ url, file_name: c.file });
+        else if (tg && tg.openLink && tg.initData) tg.openLink(url);
+        else window.open(url, "_blank");
+        count("save").catch(() => {});
+      };
+      if (show) box.scrollIntoView({ block: "center" });
+    };
     const loadToday = async () => {
+      loadCard(S.cardFirst); S.cardFirst = false;
       try {
         const r = await api(`/api/daily/today?tz=${encodeURIComponent($("#d-tz").value)}&sign=${$("#t-sign").value}&lang=${S.lang}`);
         $("#t-body").innerHTML = r.available ? `<div>${r.html}</div>${r.overview ? `<details class="sky-ov"><summary class="small">${T("sky_today")}</summary><p class="muted small">${r.overview}</p></details>` : ""}<p class="muted small">${T("tz_note")} <span dir="ltr">${esc(r.tz)}</span></p>`
@@ -1749,7 +1790,7 @@
   function loadAdmin() {
     return new Promise((res, rej) => {
       const sc = document.createElement("script");
-      sc.src = "/static/admin.js?v=5"; sc.onload = res; sc.onerror = () => { sc.remove(); rej(netErr("net")); };
+      sc.src = "/static/admin.js?v=6"; sc.onload = res; sc.onerror = () => { sc.remove(); rej(netErr("net")); };
       document.head.appendChild(sc);
     });
   }
@@ -1785,6 +1826,7 @@
     try {
       // opened from the «Open the app» button under a daily horoscope: ?src=daily&d=<day> (counted for the admin)
       const sp = new URLSearchParams(location.search);
+      if (sp.get("src") === "card") { S.cardFirst = true; if (/^([0-9]|1[01])$/.test(sp.get("s") || "")) S.cardSign = +sp.get("s"); }    // the «story» button under the card in the chat
       await refreshSession(sp.get("src") === "daily" ? `?src=daily&d=${encodeURIComponent(sp.get("d") || "")}` : ""); S._prem = isPrem();
       if (S.session.user.lang && S.session.user.lang !== S.lang) { try { S.lang = await loadLang(S.session.user.lang); } catch (e) {} }
       if ((S.session.user.ru_blocked || S.lang === "ru") && !S.session.user.ru_ack && !(await ruGate())) return;

@@ -25,14 +25,15 @@ def _due(send_time: str, tz: str, last_sent) -> tuple[bool, datetime]:
     return (now.strftime("%H:%M") >= send_time and last_sent != now.date()), now
 
 
-def daily_keyboard(lang: str, day=None) -> InlineKeyboardMarkup:
+def daily_keyboard(lang: str, day=None, sign: int | None = None) -> InlineKeyboardMarkup:
     """The message is short on purpose: its button opens today's whole reading in the app."""
     # ?src=daily&d=… lets the dashboard count opens from this message (app/activity.py)
     path = (f"?src=daily&d={day.isoformat()}" if day else "") + "#daily"
     more = app_button(lang, path)
     more.text = t(lang, "daily_more")
+    from .card import button
     return InlineKeyboardMarkup(inline_keyboard=[
-        [more],
+        [more], *([[button(lang, day, sign)]] if day and sign is not None else []),
         [InlineKeyboardButton(text=t(lang, "add_channel"), url=add_channel_link())]])
 
 
@@ -185,7 +186,7 @@ async def _send_user(bot: Bot, r: dict, day, data) -> bool | None:
     msgs = user_messages(r["lang"], r["sign"], day, data, r["tz"])
     ok: bool | None = True
     for i, m in enumerate(msgs):
-        ok = await _send(bot, r["user_id"], m, daily_keyboard(r["lang"], day) if i == len(msgs) - 1 else None)
+        ok = await _send(bot, r["user_id"], m, daily_keyboard(r["lang"], day, r["sign"]) if i == len(msgs) - 1 else None)
         if not ok:
             break
     return ok
@@ -349,6 +350,16 @@ async def run_daily_nudges(bot: Bot) -> None:
         log.exception("daily horoscope reminders failed")
 
 
+async def warm_cards() -> None:
+    from . import card
+    try:
+        n = await card.warm()
+        if n:
+            log.info("%d daily cards drawn ahead", n)
+    except Exception:
+        log.exception("daily cards not drawn ahead")
+
+
 async def six_hourly(bot: Bot) -> None:
     """Referral activations, expiry reminders and the donation reminder together, so the database
     wakes once, not three times. Four runs a day always land at least twice inside the 10:00-21:00
@@ -405,6 +416,8 @@ def start(bot: Bot) -> AsyncIOScheduler:
     s = AsyncIOScheduler(timezone="UTC")
     s.add_job(tick, "interval", minutes=1, args=[bot], id="tick", max_instances=1, coalesce=True)
     s.add_job(pull_content, "interval", minutes=30, id="pull", next_run_time=datetime.now(ZoneInfo("UTC")))
+    s.add_job(warm_cards, "interval", minutes=30, id="cards", max_instances=1, coalesce=True,
+              next_run_time=datetime.now(ZoneInfo("UTC")) + timedelta(minutes=2))
     s.add_job(six_hourly, "interval", hours=6, args=[bot], id="six_hourly",
               next_run_time=datetime.now(ZoneInfo("UTC")) + timedelta(minutes=10))
     from . import announce

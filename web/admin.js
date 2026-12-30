@@ -50,6 +50,14 @@ window.AlchemistAdmin = (h) => {
       <h4>${T("fn_src")}</h4>${src}</section>`;
   }
 
+  /* the daily card: opened, shared, and who came through one (app/card.py totals) */
+  function cardsCard(c) {
+    if (!c) return "";
+    const h = c.how || {}, n = (k) => fmtNum(h[k] || 0);
+    return `<section class="card"><h3>${T("k_card_h")}</h3><div class="kpis">${kpi(c.views, T("k_card_v"))}${kpi(c.shares, T("k_card_s"))}${kpi(c.joined, T("k_card_j"))}${kpi(c.subscribed, T("k_card_d"))}</div>
+      <p class="muted small">${T("k_card_how").replace("{story}", n("story")).replace("{chat}", fmtNum((h.chat || 0) + (h.inline || 0))).replace("{save}", n("save"))}</p></section>`;
+  }
+
   async function adOverview() {
     const [o, f] = await Promise.all([api("/api/admin/overview"), api("/api/admin/ad_flags").catch(() => ({ flags: [], fast: [] }))]);
     const adRows = {}; o.ads.forEach((r) => { (adRows[r.provider] = adRows[r.provider] || {})[r.status] = r.n; });
@@ -61,6 +69,7 @@ window.AlchemistAdmin = (h) => {
       ${kpi(o.daily_subs, T("k_daily"))}${kpi(o.chats, T("k_chats"))}${kpi(o.charts, T("k_charts"))}${kpi(o.synastry, T("k_syn"))}
       ${kpi(o.premium, T("k_prem"))}${kpi(o.stars, "⭐ " + T("k_stars"))}${kpi(o.blocked, T("k_blocked"))}
       ${kpi(o.founders, "🌟 " + T("k_founders"))}${kpi(o.invited, T("k_inv"))}${kpi(o.invited_active, T("k_inv_act"))}${kpi(o.reports, T("k_reports"))}${kpi(o.syn_reports, T("k_syn_reports"))}${kpi(o.donations ? o.donations.stars : 0, "💚 " + T("k_don").replace("{n}", o.donations ? o.donations.n : 0))}</div>
+      ${cardsCard(o.cards)}
       ${funnelCard(o.funnel)}
       <section class="card"><h3>${T("k_newusers")} · ${T("k_series")}</h3>${seriesChart(o.series)}</section>
       <section class="card"><h3>${T("k_ads")}</h3><p class="muted small">${T("k_req")}: <span class="num">${o.ads_requested}</span></p>${adTable}</section>
