@@ -7,7 +7,7 @@
   /* ───────────── text ─────────────
      Each language lives in web/i18n/<lang>.json and only the reader's language is downloaded.
      Bump I18N_V whenever a language file changes. BOOT holds the few lines needed before a file arrives. */
-  const I18N_V = 13;
+  const I18N_V = 14;
   const LANGS = ["ar", "en", "ru", "kk"];
   const I18N = {};
   const BOOT = {
@@ -33,7 +33,7 @@
   const PL = {sun: ["☉"], moon: ["☽"], mercury: ["☿"], venus: ["♀"], mars: ["♂"], jupiter: ["♃"], saturn: ["♄"], uranus: ["♅"], neptune: ["♆"], pluto: ["♇"], mean_north_lunar_node: ["☊"], mean_south_lunar_node: ["☋"], chiron: ["⚷"], ascendant: ["AC"], medium_coeli: ["MC"]};   // glyphs; names live in i18n
   const ASP = {conjunction: ["☌"], opposition: ["☍"], trine: ["△"], square: ["□"], sextile: ["⚹"]};
 
-  const S = { lang: "ar", theme: "dark", session: null, tab: "chart", chart: null, profileId: null, system: "western", style: "north",
+  const S = { lang: "ar", theme: "dark", session: null, tab: "", chart: null, profileId: null, system: "western", style: "north",
               form: {}, editing: false, varga: 1, vargaSvg: null, vargas: null, adminTab: "overview" };
   const $ = (sel, el = document) => el.querySelector(sel);
   const T = (k) => (I18N[S.lang] || {})[k] ?? (BOOT[S.lang] || BOOT.en)[k] ?? (I18N.en || {})[k] ?? (I18N.ar || {})[k] ?? k;
@@ -144,7 +144,76 @@
     document.querySelectorAll("[data-t]").forEach((el) => { el.innerHTML = T(el.dataset.t); });
   }
 
+  /* ───────────── «your sign's sky»: the real stars around the reader's sign, very faint, behind every screen ─────────────
+     web/sky.json holds real positions (tenths of a degree). It is drawn once on a canvas; only a slow drift and up to
+     fourteen breathing stars move, with transform and opacity alone. Nothing moves for people who asked for less motion
+     or on phones Telegram calls slow. */
+  let skyData = null, skyKey = "";
+  async function drawSky(sign) {
+    const el = $("#sky"); if (!el || sign == null) return;
+    S.skySign = sign;
+    const W = el.clientWidth, H = el.clientHeight, light = S.theme === "light", key = [sign, W, light].join();
+    if (key === skyKey || !W) return;
+    skyKey = key;
+    try { skyData = skyData || await fetch("/static/sky.json?v=1").then((r) => r.json()); } catch (e) { skyKey = ""; return; }
+    if (skyKey !== key) return;
+    const rad = Math.PI / 180, own = skyData.zodiac[sign], P = 24;
+    let vx = 0, vy = 0, vz = 0;
+    own.forEach((l) => { for (let i = 0; i < l.length; i += 2) { const a = l[i] / 10 * rad, d = l[i + 1] / 10 * rad; vx += Math.cos(d) * Math.cos(a); vy += Math.cos(d) * Math.sin(a); vz += Math.sin(d); } });
+    const a0 = Math.atan2(vy, vx), d0 = Math.atan2(vz, Math.hypot(vx, vy));
+    const flat = (ra, dec) => {                              // stereographic, east to the left as seen from the ground
+      const a = ra / 10 * rad - a0, d = dec / 10 * rad, c = Math.sin(d0) * Math.sin(d) + Math.cos(d0) * Math.cos(d) * Math.cos(a);
+      if (c < -.35) return null;
+      const k = 2 / (1 + c); return [-k * Math.cos(d) * Math.sin(a) / 2, -k * (Math.cos(d0) * Math.sin(d) - Math.sin(d0) * Math.cos(d) * Math.cos(a)) / 2];
+    };
+    const xs = [], ys = [];
+    own.forEach((l) => { for (let i = 0; i < l.length; i += 2) { const p = flat(l[i], l[i + 1]); xs.push(p[0]); ys.push(p[1]); } });
+    const box = (v) => [Math.min(...v), Math.max(...v)], [x0, x1] = box(xs), [y0, y1] = box(ys);
+    const R = Math.max(480, Math.min(1000, .62 * Math.min(W, 480) / (x1 - x0), .3 * H / (y1 - y0)));
+    const cx = W / 2 - R * (x0 + x1) / 2 + P, cy = H * .73 - R * (y0 + y1) / 2 + P;
+    const at = (ra, dec) => { const p = flat(ra, dec); return p && [cx + R * p[0], cy + R * p[1]]; };
+    const seen = (p) => p && p[0] > -80 && p[0] < W + P * 2 + 80 && p[1] > -80 && p[1] < H + P * 2 + 80;
+    const cv = document.createElement("canvas"), dpr = Math.min(2, window.devicePixelRatio || 1), g = cv.getContext("2d");
+    cv.width = (W + P * 2) * dpr; cv.height = (H + P * 2) * dpr; cv.style.width = W + P * 2 + "px"; cv.style.height = H + P * 2 + "px"; g.scale(dpr, dpr);
+    const mist = light ? "60,72,104" : "154,167,189", gold = light ? "122,90,28" : "217,164,65", star = light ? "40,50,80" : "243,231,201";
+    const lines = (list, color, w, dash) => {
+      g.beginPath(); g.setLineDash(dash || []); g.strokeStyle = color; g.lineWidth = w;
+      list.forEach((l) => { const q = []; for (let i = 0; i < l.length; i += 2) q.push(at(l[i], l[i + 1])); for (let i = 1; i < q.length; i++) if (q[i] && q[i - 1] && (seen(q[i]) || seen(q[i - 1]))) { g.moveTo(...q[i - 1]); g.lineTo(...q[i]); } });
+      g.stroke();
+    };
+    const grid = [];
+    for (let dec = -750; dec < 900; dec += 150) { const l = []; for (let ra = 0; ra <= 3600; ra += 40) l.push(ra, dec); grid.push(l); }
+    for (let ra = 0; ra < 3600; ra += 150) { const l = []; for (let dec = -800; dec <= 800; dec += 50) l.push(ra, dec); grid.push(l); }
+    lines(grid, `rgba(${mist},${light ? .22 : .28})`, .6, [1, 5]);
+    lines(skyData.lines.concat(...skyData.zodiac.filter((_, i) => i !== sign)), `rgba(${mist},${light ? .2 : .18})`, .7);
+    lines(own, `rgba(${gold},${light ? .45 : .42})`, 1.1);
+    const st = skyData.stars, tw = [];
+    g.fillStyle = `rgba(${star},${light ? .28 : .34})`;
+    for (let i = 0; i < st.length; i += 3) {
+      const p = at(st[i], st[i + 1]); if (!seen(p)) continue;
+      const m = st[i + 2] / 10, r = Math.max(.6, 2.7 - m * .42);
+      if (m < 2.6 && tw.length < 14) { tw.push([p, r + .3]); continue; }
+      g.beginPath(); g.arc(p[0], p[1], r, 0, 7); g.fill();
+    }
+    const low = /;\s*LOW\)/.test(navigator.userAgent) || (navigator.deviceMemory && navigator.deviceMemory <= 2);
+    const layer = document.createElement("div");
+    layer.className = "sky-in" + (low ? " still" : "");
+    layer.append(cv, ...tw.map(([p, r], i) => {
+      const s = document.createElement("i");
+      s.style.cssText = `left:${(p[0] - r).toFixed(1)}px;top:${(p[1] - r).toFixed(1)}px;width:${(2 * r).toFixed(1)}px;height:${(2 * r).toFixed(1)}px;animation-duration:${[6, 7, 9, 11][i % 4]}s;animation-delay:-${(i * 3) % 10}s`;
+      return s;
+    }));
+    const old = [...el.children];
+    el.append(layer); requestAnimationFrame(() => layer.classList.add("on"));
+    old.forEach((o) => { o.classList.remove("on"); setTimeout(() => o.remove(), 900); });
+  }
+  let skyT; window.addEventListener("resize", () => { clearTimeout(skyT); skyT = setTimeout(() => drawSky(S.skySign), 250); });
+
   /* ───────────── tabs ───────────── */
+  /* the bar has five places; every other screen lights the one it was opened from */
+  const HOME = { weekly: "daily", monthly: "daily", mytransits: "daily", places: "chart", match: "synastry", channels: "more", about: "more", premium: "more", invite: "more", admin: "more" };
+  const home = () => (S.session && S.session.profiles.length) || mySign() != null ? "daily" : "chart";
+  const backBtn = (to) => `<button class="link back" data-back="${to}">${ICON.go}${T("back")}</button>`;
   const VIEWS = {};
   const isPrem = () => !!(S.session && (S.session.premium || S.session.is_admin));
   const _pw = new Set();
@@ -153,6 +222,8 @@
     _pw.add(place); post("/api/track/paywall", { place }).catch(() => {});
   }
   document.addEventListener("click", (e) => {           // in-view shortcuts to other screens
+    const k = e.target.closest("[data-back]");
+    if (k) return goBack(k.dataset.back);
     const b = e.target.closest("[data-nav]");
     if (b && !b.closest(".sheet")) { e.preventDefault(); haptic(); setTab(b.dataset.nav); }
   });
@@ -160,12 +231,11 @@
   /* Back stack: tab bar starts fresh, inner moves remember where you came from. Telegram's BackButton follows it. */
   S.hist = [];
   function setTab(tab, how) {
-    if (!VIEWS[tab]) tab = "chart";
+    if (!VIEWS[tab]) tab = home();
     if (how === "root") S.hist = [];
     else if (how !== "back" && S.tab && S.tab !== tab) { S.hist.push(S.tab); if (S.hist.length > 20) S.hist.shift(); }
     S.tab = tab;
-    document.querySelectorAll(".tabs button").forEach((b) => b.setAttribute("aria-selected", b.dataset.tab === tab));
-    $("#prem-btn").classList.toggle("on", tab === "premium");
+    document.querySelectorAll(".tabs button").forEach((b) => b.setAttribute("aria-selected", b.dataset.tab === (HOME[tab] || tab)));
     const v = $("#view"); v.classList.remove("enter"); void v.offsetWidth; v.classList.add("enter");
     const fail = (e) => { if (S.tab === tab) renderErr($("#view"), e, () => setTab(tab, "back")); };
     try { const p = VIEWS[tab](); if (p && p.catch) p.catch(fail); } catch (e) { fail(e); }
@@ -218,7 +288,11 @@
   }
 
   VIEWS.chart = function renderChart() {
-    const v = $("#view");
+    const v = $("#view"), ps = S.session.profiles;
+    if (!S.chart && !S.editing && ps.length) {             // first visit to this tab: open their own chart
+      v.innerHTML = profileChips() + skeleton(4);
+      return loadProfile((ps.find((p) => p.is_main) || ps[0]).id, false, true);
+    }
     const showForm = S.editing || !S.chart;
     const first = !S.session.profiles.length;
     v.innerHTML = `${profileChips()}${foundersBanner()}
@@ -575,7 +649,7 @@
       const btn = e.target.closest("[data-save],[data-clear]"); if (!btn) return;
       const cc = btn.hasAttribute("data-clear") ? null : box.querySelector("#res-edit").value || null;
       btn.disabled = true;
-      try { await saveCountry(cc); haptic("medium"); close(); toast(T("saved")); VIEWS.about(); }
+      try { await saveCountry(cc); haptic("medium"); close(); toast(T("saved")); VIEWS[S.tab](); }
       catch (err) { toast(friendlyErr(err)); btn.disabled = false; }
     });
     try { box.querySelector("#res-edit").innerHTML = await countryOptions(cur); } catch (e) { toast(friendlyErr(e)); close(); }
@@ -669,7 +743,7 @@
     });
   }
 
-  async function loadProfile(pid, keepSystem) {
+  async function loadProfile(pid, keepSystem, first) {
     try {
       if (!keepSystem) { S.profileId = pid; $("#view").innerHTML = profileChips() + skeleton(4); }
       const p = S.session.profiles.find((x) => x.id === pid);
@@ -679,7 +753,7 @@
       if (!keepSystem) { S.system = "western"; S.varga = 1; S.vargaSvg = null; S.vargaData = null; }
       else if (S.varga && S.varga !== 1) { const n = S.varga; S.varga = 1; S.vargaSvg = null; S.vargaData = null; VIEWS.chart(); return loadVarga(n); }
       if (S.tab === "chart") VIEWS.chart();
-    } catch (e) { toast(friendlyErr(e)); }
+    } catch (e) { if (first) throw e; toast(friendlyErr(e)); }       // the first load shows the error card, with a retry
   }
 
   /* ───────────── synastry tab ───────────── */
@@ -1166,96 +1240,163 @@
     } catch (e) { return ""; }
   }
 
+  /* A flask filled to n of 10. The number sits in the liquid from 6 up, above it below that, so the surface never cuts it. */
+  function flask(area, n) {
+    const cy = 90, r = 40, y = Math.max(cy - r + 2, cy + r - 2 * r * n / 10), dx = Math.sqrt(r * r - (y - cy) ** 2), m = dx / 2;
+    const f = (x) => x.toFixed(1), name = T("ar_" + area);
+    const liq = n >= 10 ? "M39.5 44 q5.25 -3 10.5 0 t10.5 0 V52A40.5 40.5 0 1 1 39.5 52Z"
+      : `M${f(50 - dx)} ${f(y)} q${f(m / 2)} -5 ${f(m)} 0 t${f(m)} 0 t${f(m)} 0 t${f(m)} 0 A${r} ${r} 0 ${y < cy ? 1 : 0} 1 ${f(50 - dx)} ${f(y)} Z`;
+    return `<div class="flask f-${area}"><svg role="img" aria-label="${T("ar_of").replace("{a}", name).replace("{n}", n)}" viewBox="0 0 100 136">
+      <path class="fl-in" d="M39 12V51.5A41 41 0 1 0 61 51.5V12Z"/>
+      <path class="fl-liq" d="${liq}"/>
+      <path class="fl-out" d="M39 12V51.5A41 41 0 1 0 61 51.5V12"/><path class="fl-lip" d="M33 9H67"/>
+      <text x="50" y="${n >= 6 ? 111 : f(y - 10)}" class="${n >= 6 ? "in" : "above"}">${n}</text></svg><span aria-hidden="true">${name}</span></div>`;
+  }
+
+  /* The sign "Today" opens on: the card's link, the daily setting, the person's own chart, what they tapped here before */
+  function mySign() {
+    if (S.cardSign != null) return S.cardSign;
+    const s = S.session || {};
+    if (s.daily && s.daily.sign != null) return s.daily.sign;
+    if (s.sun_sign != null) return s.sun_sign;
+    try { const v = localStorage.getItem("sign"); if (/^([0-9]|1[01])$/.test(v || "")) return +v; } catch (e) {}
+    return null;
+  }
+
+  function pickSign() {
+    $("#view").innerHTML = `<h1 class="page">${T("td_who")}</h1><p class="muted">${T("td_who_sub")}</p>
+      <div class="signs">${T("signs").map((s, i) => `<button class="sign" data-s="${i}"><span aria-hidden="true">${GLYPHS[i]}</span>${s}</button>`).join("")}</div>`;
+    $("#view").querySelectorAll("[data-s]").forEach((b) => b.onclick = () => {
+      haptic(); S.cardSign = +b.dataset.s;
+      try { localStorage.setItem("sign", b.dataset.s); } catch (e) {}
+      VIEWS.daily(); window.scrollTo(0, 0);
+    });
+  }
+
   VIEWS.daily = async function renderDaily() {
+    if (mySign() == null) return pickSign();
     const d = S.session.daily || {};
     const tz = d.tz || Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Damascus";
     $("#view").innerHTML = skeleton(3);
     const [sky, tzs] = await Promise.all([skyCard(), api("/api/timezones")]);
     if (S.tab !== "daily") return;
     const tzOk = tzs.includes(tz) ? tz : "Asia/Damascus";
-    const hasProfile = S.session.profiles.length > 0;
-    const link = (id, ic, t, sub) => `<button class="card week-link" id="${id}"><span class="wl-ic" aria-hidden="true">${ic}</span><span><b>${T(t)}</b><small class="muted">${T(sub)}</small></span><span aria-hidden="true">‹</span></button>`;
-    $("#view").innerHTML = `<section class="card" id="today"><div class="row between"><h2 class="today-h">${T("today_h")}</h2>
-        <select id="t-sign" class="w-auto" aria-label="${T("sign_pick")}">${T("signs").map((s, i) => `<option value="${i}" ${(S.cardSign ?? d.sign ?? 0) === i ? "selected" : ""}>${GLYPHS[i]} ${s}</option>`).join("")}</select></div>
-        <div id="t-body" class="reading">${skeleton(2)}</div></section>
-      <section class="card day-card" id="t-card" hidden></section>
-      ${link("go-week", "🗓", "week_title", "week_sub")}${link("go-month", "🌙", "mo_title", "mo_sub")}
-      ${S.session.transits_on ? link("go-mt", "🔭", "mt_title", "mt_sub") : ""}
-      ${sky}<button class="card invite-cta match-cta" data-nav="readings">${T("rd_entry")}</button>
-      <details class="card form fold" id="d-fold"><summary><b>${T("daily_settings")}</b><small class="muted">${T("daily_sub")}</small></summary>
+    const hasProfile = S.session.profiles.length > 0, sign0 = mySign();
+    const now = new Date();
+    let day; try { day = now.toLocaleDateString(LOCALES[S.lang], { weekday: "long", timeZone: tzOk }); } catch (e) { day = ""; }
+    if (S.lang === "kk") day = (T("weekdays") || [])[(new Date(now.toLocaleString("en-US", { timeZone: tzOk })).getDay() + 6) % 7] || day;
+    const iso = now.toLocaleDateString("en-CA", { timeZone: tzOk });
+    $("#view").innerHTML = `<div class="td-head"><div><p class="muted small">${day ? day[0].toLocaleUpperCase() + day.slice(1) : ""} ${fmtDate(iso, { year: false, noTime: true })}</p><h1 id="t-name">${sn(sign0)}</h1></div>
+        <label class="td-pick">${T("td_change")}${ICON.down}<select id="t-sign" aria-label="${T("sign_pick")}">${T("signs").map((s, i) => `<option value="${i}" ${sign0 === i ? "selected" : ""}>${GLYPHS[i]} ${s}</option>`).join("")}</select></label></div>
+      <p class="td-line" id="t-line"></p>
+      <div class="flasks" id="t-flasks"></div>
+      <div id="t-body">${skeleton(1)}</div>
+      <button class="btn block td-share" id="t-share" hidden>${ICON.share}${T("td_share")}</button>
+      <div class="grid2 td-more"><button class="btn ghost" id="go-week">${ICON.week}${T("td_week")}</button><button class="btn ghost" id="go-month">${ICON.moon}${T("td_month")}</button></div>
+      <div id="t-foot"></div>
+      ${S.session.transits_on ? row("go-mt", "chart", T("mt_title"), T("mt_sub")) : ""}
+      ${foundersBanner()}${sky}
+      <details class="card form fold" id="d-fold" ${S.openDaily ? "open" : ""}><summary><b>${T("daily_settings")}</b><small class="muted">${T("daily_sub")}</small></summary>
       <label class="switch"><input type="checkbox" id="d-on" ${d.subscribed !== false ? "checked" : ""}> ${T("daily_on")}</label>
       <div class="grid2"><div><label for="d-time">${T("send_time")}</label><input type="time" id="d-time" value="${d.send_time || "08:00"}"></div>
       <div><label for="d-sign">${T("sign_pick")}</label><select id="d-sign">${hasProfile ? `<option value="" ${d.follow_main ? "selected" : ""}>${T("sign_auto")}${mainName() ? ` (⭐ ${esc(mainName())})` : ""}</option>` : ""}
-        ${T("signs").map((s, i) => `<option value="${i}" ${d.sign === i && !d.follow_main ? "selected" : ""}>${GLYPHS[i]} ${s}</option>`).join("")}</select></div></div>
+        ${T("signs").map((s, i) => `<option value="${i}" ${(d.sign ?? (hasProfile ? null : sign0)) === i && !d.follow_main ? "selected" : ""}>${GLYPHS[i]} ${s}</option>`).join("")}</select></div></div>
       <label for="d-tz">${T("tz")}</label><select id="d-tz">${tzs.map((z) => `<option ${z === tzOk ? "selected" : ""}>${z}</option>`).join("")}</select>
       <button class="btn block" id="d-save">${T("save")}</button></details>`;
-    /* today's card: a picture for stories and chats (app/card.py) */
-    const loadCard = async (show) => {
-      const box = $("#t-card"), sign = +$("#t-sign").value;
-      let c;
-      try { c = await api(`/api/card/today?sign=${sign}&tz=${encodeURIComponent($("#d-tz").value)}&lang=${S.lang}`); } catch (e) { c = {}; }
-      if (S.tab !== "daily" || !$("#t-card") || +$("#t-sign").value !== sign) return;
-      box.hidden = !c.available;
-      if (!c.available) return;
-      const story = tg && tg.shareToStory && tg.isVersionAtLeast && tg.isVersionAtLeast("7.8") && /android|ios/.test(tg.platform || "");
-      box.innerHTML = `<div class="dc-pic"><img src="${esc(new URL(c.story, location.href).pathname + new URL(c.story, location.href).search)}" alt="${esc(c.line)}" width="1080" height="1920"></div>
-        <div class="dc-side"><h3>${T("cd_h")}</h3><p class="muted small">${T("cd_sub")}</p>
-        ${story ? `<button class="btn" id="dc-story">${T("cd_story")}</button>` : ""}<button class="btn ${story ? "ghost" : ""}" id="dc-send">${T("cd_send")}</button>
-        <button class="btn ghost" id="dc-save">${T("cd_save")}</button></div>
-        <details class="dc-how"><summary class="small">${T("cd_how")}</summary><p class="muted small">${T("cd_how_t")}</p></details>`;
-      const count = (how) => post("/api/card/share", { sign, how, tz: $("#d-tz").value, lang: S.lang });
-      if (story) $("#dc-story").onclick = () => {
-        haptic("medium");
-        const prem = tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.is_premium;    // links in stories are for Telegram Premium only
-        tg.shareToStory(c.story, { text: `✨ @${S.session.meta.bot}`, ...(prem ? { widget_link: { url: c.link, name: T("cd_get") } } : {}) });
-        count("story").catch(() => {});
-      };
-      $("#dc-send").onclick = async () => {
-        haptic("medium"); const b = $("#dc-send"); b.disabled = true;
-        try {
-          const r = await count("chat");
-          if (r.prepared_id && tg && tg.shareMessage) tg.shareMessage(r.prepared_id, () => {});
-          else openTg(`https://t.me/share/url?url=${encodeURIComponent(c.link)}&text=${encodeURIComponent(c.text.replace(c.link, "").trim())}`);
-        } catch (e) { toast(friendlyErr(e)); }
-        b.disabled = false;
-      };
-      $("#dc-save").onclick = () => {
-        haptic(); const url = `${c.story}&dl=1`;
-        if (tg && tg.downloadFile && tg.isVersionAtLeast && tg.isVersionAtLeast("8.0")) tg.downloadFile({ url, file_name: c.file });
-        else if (tg && tg.openLink && tg.initData) tg.openLink(url);
-        else window.open(url, "_blank");
-        count("save").catch(() => {});
-      };
-      if (show) box.scrollIntoView({ block: "center" });
-    };
+    if (S.openDaily) { S.openDaily = false; setTimeout(() => { const f = $("#d-fold"); if (f) f.scrollIntoView({ block: "start" }); }, 60); }
+    bindFounders();
     const loadToday = async () => {
-      loadCard(S.cardFirst); S.cardFirst = false;
-      try {
-        const r = await api(`/api/daily/today?tz=${encodeURIComponent($("#d-tz").value)}&sign=${$("#t-sign").value}&lang=${S.lang}`);
-        $("#t-body").innerHTML = r.available ? `<div>${r.html}</div>${r.overview ? `<details class="sky-ov"><summary class="small">${T("sky_today")}</summary><p class="muted small">${r.overview}</p></details>` : ""}<p class="muted small">${T("tz_note")} <span dir="ltr">${esc(r.tz)}</span></p>`
-          : `<p class="muted">${T("today_none")}</p>`;
-      } catch (e) { renderErr($("#t-body"), e, loadToday); }
+      const sign = +$("#t-sign").value;
+      $("#t-name").textContent = sn(sign); drawSky(sign);
+      const q = `sign=${sign}&tz=${encodeURIComponent($("#d-tz").value)}&lang=${S.lang}`;
+      const mine = () => S.tab === "daily" && $("#t-sign") && +$("#t-sign").value === sign;
+      loadCard(q, sign, mine);
+      let r;
+      try { r = await api(`/api/daily/today?${q}`); }
+      catch (e) { if (mine()) renderErr($("#t-body"), e, loadToday); return; }
+      if (!mine()) return;
+      $("#t-line").textContent = r.line || ""; $("#t-foot").innerHTML = "";
+      $("#t-flasks").innerHTML = r.scores ? ["love", "work", "energy"].map((a) => flask(a, r.scores[a])).join("") : "";
+      if (!r.available) { $("#t-body").innerHTML = `<p class="muted center">${T("today_none")}</p>`; return; }
+      const parts = (r.parts || []).filter((p) => p.k !== "advice" && T("td_" + p.k) !== "td_" + p.k), adv = (r.parts || []).find((p) => p.k === "advice");
+      const bare = (x) => String(x || "").replace(/<[^>]+>/g, "").replace(/[.\s]+$/, "").trim();
+      const foot = `${adv && bare(adv.html) !== bare(r.line) ? `<p class="td-adv"><b>${esc(adv.label)}</b> ${adv.html}</p>` : ""}${r.overview ? `<details class="sky-ov"><summary class="small">${T("sky_today")}</summary><p class="muted small">${r.overview}</p></details>` : ""}
+        <p class="muted small">${T("tz_note")} <span dir="ltr">${esc(r.tz)}</span></p>`;
+      $("#t-foot").innerHTML = foot;
+      if (!parts.length) { $("#t-body").innerHTML = `<div class="reading">${r.html}</div>`; return; }
+      $("#t-body").innerHTML = `<div class="stabs" role="tablist" style="--n:${parts.length}">${parts.map((p, i) => `<button role="tab" id="st-${p.k}" aria-controls="t-text" aria-selected="${!i}" data-k="${p.k}">${T("td_" + p.k)}</button>`).join("")}</div>
+        <div class="reading" id="t-text" role="tabpanel" aria-labelledby="st-${parts[0].k}">${parts[0].html}</div>`;
+      $("#t-body .stabs").onclick = (e) => {
+        const b = e.target.closest("[data-k]"); if (!b) return;
+        haptic();
+        $("#t-body").querySelectorAll("[data-k]").forEach((x) => x.setAttribute("aria-selected", x === b));
+        $("#t-text").innerHTML = parts.find((p) => p.k === b.dataset.k).html; $("#t-text").setAttribute("aria-labelledby", b.id);
+      };
     };
-    $("#t-sign").onchange = loadToday; $("#d-tz").onchange = loadToday; loadToday();
-    $("#go-week").onclick = () => setTab("weekly");
-    if ($("#go-mt")) $("#go-mt").onclick = () => setTab("mytransits");
-    $("#go-month").onclick = () => setTab("monthly");
+    /* today's card: a picture for stories and chats (app/card.py), behind the one gold button */
+    const loadCard = async (q, sign, mine) => {
+      const b = $("#t-share"); b.hidden = true;
+      let c;
+      try { c = await api(`/api/card/today?${q}`); } catch (e) { return; }
+      if (!mine() || !c.available) return;
+      b.hidden = false; b.onclick = () => { haptic(); cardSheet(c, sign, $("#d-tz").value); };
+      if (S.cardFirst) { S.cardFirst = false; cardSheet(c, sign, $("#d-tz").value); }
+    };
+    $("#t-sign").onchange = () => { haptic(); S.cardSign = +$("#t-sign").value; loadToday(); };
+    $("#d-tz").onchange = loadToday; loadToday();
+    $("#go-week").onclick = () => { haptic(); setTab("weekly"); };
+    if ($("#go-mt")) $("#go-mt").onclick = () => { haptic(); setTab("mytransits"); };
+    $("#go-month").onclick = () => { haptic(); setTab("monthly"); };
     $("#d-save").onclick = async () => {
       const sign = $("#d-sign").value;
       try {
         S.session.daily = await post("/api/daily", { subscribed: $("#d-on").checked, send_time: $("#d-time").value || "08:00",
           tz: $("#d-tz").value, sign: sign === "" ? null : +sign });
-        toast(T("saved")); haptic("medium");
+        S.cardSign = null; toast(T("saved")); haptic("medium");
+        if (+$("#t-sign").value !== mySign()) { $("#t-sign").value = String(mySign()); loadToday(); }
       } catch (e) { toast(friendlyErr(e)); }
     };
   };
+
+  function cardSheet(c, sign, tz) {
+    const story = tg && tg.shareToStory && tg.isVersionAtLeast && tg.isVersionAtLeast("7.8") && /android|ios/.test(tg.platform || "");
+    const u = new URL(c.story, location.href);
+    const { box } = sheet(`<div class="day-card"><div class="dc-pic"><img src="${esc(u.pathname + u.search)}" alt="${esc(c.line)}" width="1080" height="1920"></div>
+      <div class="dc-side"><h3>${T("cd_h")}</h3><p class="muted small">${T("cd_sub")}</p>
+      ${story ? `<button class="btn" id="dc-story">${T("cd_story")}</button>` : ""}<button class="btn ${story ? "ghost" : ""}" id="dc-send">${T("cd_send")}</button>
+      <button class="btn ghost" id="dc-save">${T("cd_save")}</button></div>
+      <details class="dc-how"><summary class="small">${T("cd_how")}</summary><p class="muted small">${T("cd_how_t")}</p></details></div>`);
+    const count = (how) => post("/api/card/share", { sign, how, tz, lang: S.lang });
+    if (story) $("#dc-story", box).onclick = () => {
+      haptic("medium");
+      const prem = tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.is_premium;    // links in stories are for Telegram Premium only
+      tg.shareToStory(c.story, { text: `✨ @${S.session.meta.bot}`, ...(prem ? { widget_link: { url: c.link, name: T("cd_get") } } : {}) });
+      count("story").catch(() => {});
+    };
+    $("#dc-send", box).onclick = async () => {
+      haptic("medium"); const b = $("#dc-send", box); b.disabled = true;
+      try {
+        const r = await count("chat");
+        if (r.prepared_id && tg && tg.shareMessage) tg.shareMessage(r.prepared_id, () => {});
+        else openTg(`https://t.me/share/url?url=${encodeURIComponent(c.link)}&text=${encodeURIComponent(c.text.replace(c.link, "").trim())}`);
+      } catch (e) { toast(friendlyErr(e)); }
+      b.disabled = false;
+    };
+    $("#dc-save", box).onclick = () => {
+      haptic(); const url = `${c.story}&dl=1`;
+      if (tg && tg.downloadFile && tg.isVersionAtLeast && tg.isVersionAtLeast("8.0")) tg.downloadFile({ url, file_name: c.file });
+      else if (tg && tg.openLink && tg.initData) tg.openLink(url);
+      else window.open(url, "_blank");
+      count("save").catch(() => {});
+    };
+  }
 
   /* ───────────── invite friends ───────────── */
   VIEWS.invite = async function renderInvite() {
     $("#view").innerHTML = skeleton(3);
     const st = await api("/api/invite");
     if (S.tab !== "invite") return;
-    $("#view").innerHTML = `<section class="prem-hero"><div class="star" aria-hidden="true">🎁</div><h2>${T("inv_title")}</h2><p class="muted">${T("inv_sub")}</p></section>
+    $("#view").innerHTML = `${backBtn("more")}<section class="prem-hero"><div class="star" aria-hidden="true">🎁</div><h2>${T("inv_title")}</h2><p class="muted">${T("inv_sub")}</p></section>
       <div class="kpis three"><div class="kpi"><b class="num">${st.invited}</b><span>${T("inv_invited")}</span></div><div class="kpi"><b class="num">${st.active}</b><span>${T("inv_active")}</span></div><div class="kpi"><b class="num">${st.days}</b><span>${T("inv_days")}</span></div></div>
       <div class="card form"><label>${T("inv_link")}</label><div class="row"><input id="inv-link" dir="ltr" readonly value="${esc(st.link)}"><button class="btn small ghost" id="inv-copy">${T("inv_copy")}</button></div>
       <button class="btn block big mt8" id="inv-share">${T("inv_share")}</button><p class="muted small">${T("inv_how")}</p></div>`;
@@ -1270,24 +1411,24 @@
     let w;
     try { w = await api(`/api/weekly?tz=${encodeURIComponent(tz)}&lang=${S.lang}`); } catch (e) { renderErr($("#view"), e, () => setTab(S.tab, "back")); return; }
     if (S.tab !== "weekly") return;
-    const head = `<button class="link back" id="wk-back">› ${T("daily_title")}</button><h2>${T("week_title")}</h2>`;
-    if (!w.available) { $("#view").innerHTML = `${head}<p class="muted">${T("week_none")}</p>`; bindBack(); return; }
-    const range = `<p class="muted num">${w.week_start}${w.week_end ? " → " + w.week_end : ""}</p>`;
+    const head = `${backBtn("daily")}<h2>${T("week_title")}</h2>`;
+    if (!w.available) { $("#view").innerHTML = `${head}<p class="muted">${T("week_none")}</p>`; return; }
+    const range = `<p class="muted">${fmtDate(w.week_start, { year: false })}${w.week_end ? " – " + fmtDate(w.week_end) : ""}</p>`;
     if (w.locked) {
       $("#view").innerHTML = `${head}${range}<section class="card locked"><p>🔒 ${T("week_locked")}</p><button class="btn block" id="wk-prem">${T("go_premium")}</button></section>`;
-      $("#wk-prem").onclick = () => setTab("premium"); bindBack(); return;
+      $("#wk-prem").onclick = () => setTab("premium"); return;
     }
     const sec = (s) => s.days
       ? `<h3 class="wk-h">${esc(s.title)}</h3>${s.days.map((d, i) => `<details class="card wk-day" ${i === 0 ? "open" : ""}><summary>${esc(d.title)}</summary>${d.html}</details>`).join("")}`
       : `<section class="card"><h3>${esc(s.title)}</h3>${s.html}</section>`;
-    const order = (s) => (/أهم|top pick/i.test(s.title) ? 0 : /تجنب|avoid/i.test(s.title) ? 1 : /أبرز|main events|highlights/i.test(s.title) ? 2 : /تفصيل|day by day/i.test(s.title) ? 3 : 4);
+    /* the pick first, how it was worked out last */
+    const order = (s) => (/أهم|اختيار|top pick|главный|басты/i.test(s.title) ? 0 : /تجنب|avoid/i.test(s.title) ? 1 : /بديل|alternative|другой|басқа/i.test(s.title) ? 2 : /أبرز|main events|highlights/i.test(s.title) ? 3
+      : s.days ? 4 : /قبل ما|before you|прежде|бұрын/i.test(s.title) ? 6 : /طريقة|كيف|method|как рассчитано|тәсіл/i.test(s.title) ? 7 : 5);
     $("#view").innerHTML = `${head}${range}<p class="muted small">${T("week_tz")} <span dir="ltr">${esc(w.tz)}</span></p>
       <div class="protected" id="wk">${[...w.sections].sort((a, b) => order(a) - order(b)).map(sec).join("")}
       ${w.intro ? `<p class="muted small">${w.intro}</p>` : ""}</div>`;
     const box = $("#wk");
     ["copy", "cut", "contextmenu", "selectstart", "dragstart"].forEach((ev) => box.addEventListener(ev, (e) => e.preventDefault()));
-    bindBack();
-    function bindBack() { $("#wk-back").onclick = () => goBack("daily"); }
   };
 
   /* ───────────── my weekly forecast: transits + dashas (Premium; free users see a teaser) ───────────── */
@@ -1296,12 +1437,11 @@
     let r;
     try { r = await api(`/api/transits/me?lang=${S.lang}`); } catch (e) { renderErr($("#view"), e, () => setTab(S.tab, "back")); return; }
     if (S.tab !== "mytransits") return;
-    const head = `<button class="link back" id="mt-back">› ${T("daily_title")}</button><h2>${T("mt_title")}</h2>`;
-    const bindBack = () => { $("#mt-back").onclick = () => goBack("daily"); };
+    const head = `${backBtn("daily")}<h2>${T("mt_title")}</h2>`;
     if (r.state === "soon" || r.state === "no_main") {
       $("#view").innerHTML = `${head}<section class="card"><p class="muted">${T(r.state === "soon" ? "mt_soon" : "mt_nomain")}</p>
         ${r.state === "no_main" ? `<button class="btn block" id="mt-chart">${T("tab_chart")}</button>` : ""}</section>`;
-      bindBack(); if ($("#mt-chart")) $("#mt-chart").onclick = () => setTab("chart"); return;
+      if ($("#mt-chart")) $("#mt-chart").onclick = () => setTab("chart"); return;
     }
     const dot = { supportive: "🟢", neutral: "🔵", challenging: "🟠" };
     const on = `<div class="card form"><label class="switch"><input type="checkbox" id="mt-on" ${r.enabled ? "checked" : ""}> ${T("mt_on")}</label>
@@ -1335,7 +1475,6 @@
       try { await post("/api/transits/toggle", { on: v }); toast(T("saved")); haptic(); }
       catch (err) { e.target.checked = !v; toast(friendlyErr(err)); }
     };
-    bindBack();
   };
 
   /* ───────────── monthly forecast (free) ───────────── */
@@ -1345,8 +1484,8 @@
     const q = Number.isInteger(signArg) ? `&sign=${signArg}` : "";
     try { r = await api(`/api/monthly?lang=${S.lang}${q}`); } catch (e) { renderErr($("#view"), e, () => setTab(S.tab, "back")); return; }
     if (S.tab !== "monthly") return;
-    const head = `<button class="link back" id="mo-back">› ${T("daily_title")}</button>`;
-    if (!r.available) { $("#view").innerHTML = `${head}<h2>${T("mo_title")}</h2><p class="muted">${T("mo_none")}</p>`; $("#mo-back").onclick = () => goBack("daily"); return; }
+    const head = backBtn("daily");
+    if (!r.available) { $("#view").innerHTML = `${head}<h2>${T("mo_title")}</h2><p class="muted">${T("mo_none")}</p>`; return; }
     const rd = r.reading, m = S.session.meta || {};
     const icon = { general: "✨", emotional: "💞", financial: "💰", career: "💼", note: "ℹ️" };
     const ig = `<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6"/></svg>`;
@@ -1365,7 +1504,6 @@
         <a href="#" data-link="https://instagram.com/${esc(m.instagram_main)}">${ig}<span><bdi dir="ltr">@${esc(m.instagram_main)}</bdi><small>${T("follow_main_sub")}</small></span></a>
         ${m.instagram_partner ? `<a href="#" data-link="https://instagram.com/${esc(m.instagram_partner)}">${ig}<span>${esc(m.instagram_partner_label)} <bdi dir="ltr">@${esc(m.instagram_partner)}</bdi><small>${T("follow_partner_sub")}</small></span></a>` : ""}
         </div></section>`;
-    $("#mo-back").onclick = () => goBack("daily");
     $("#mo-sign").onchange = () => { haptic(); VIEWS.monthly(+$("#mo-sign").value); };
     $("#view").querySelectorAll("[data-link]").forEach((a) => a.onclick = (e) => { e.preventDefault(); haptic(); openLink(a.dataset.link); });
   };
@@ -1373,7 +1511,7 @@
   /* ───────────── channels tab ───────────── */
   VIEWS.channels = async function renderChannels() {
     const m = S.session.meta;
-    $("#view").innerHTML = `<section class="card promo"><h2>${T("ch_title")}</h2><p class="muted">${T("ch_sub")}</p>
+    $("#view").innerHTML = `${backBtn("more")}<section class="card promo"><h2>${T("ch_title")}</h2><p class="muted">${T("ch_sub")}</p>
       <div class="row"><button class="btn" id="c-add">📢 ${T("add_channel")}</button><button class="btn ghost" id="g-add">👥 ${T("add_group")}</button></div>
       <p class="muted small">${T("ch_steps")}</p></section>
       <section class="card"><h3>${T("ch_why_h")}</h3><ul class="plain checks">${T("ch_why").map((x) => `<li>${x}</li>`).join("")}</ul>
@@ -1398,57 +1536,83 @@
     });
   };
 
-  /* ───────────── about tab ───────────── */
-  VIEWS.about = function renderAbout() {
-    const m = S.session.meta;
-    const ig = `<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6"/></svg>`;
-    const code = `<svg viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg>`;
-    $("#view").innerHTML = `<h2>${T("about_title")}</h2><p>${T("about_body")}</p>
-      <button class="donate-card" id="don-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><span><b>${T("don_btn")}</b><small>${T("don_btn_sub")}</small></span></button>
-      <div class="follow"><a href="#" id="guide-btn"><svg viewBox="0 0 24 24"><path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v16H5.5c-.8 0-1.5-.7-1.5-1.5zM20 5.5c0-.8-.7-1.5-1.5-1.5H13v16h5.5c.8 0 1.5-.7 1.5-1.5z"/></svg><span>${T("guide_h")}<small>${T("guide_sub")}</small></span></a></div>
-      <h3>${T("follow")}</h3>
-      <div class="follow">
-        <a href="#" data-link="https://instagram.com/${m.instagram_main}">${ig}<span><bdi dir="ltr">@${esc(m.instagram_main)}</bdi><small>${T("follow_main_sub")}</small></span></a>
-        ${m.instagram_partner ? `<a href="#" data-link="https://instagram.com/${m.instagram_partner}">${ig}<span>${esc(m.instagram_partner_label)} <bdi dir="ltr">@${esc(m.instagram_partner)}</bdi><small>${T("follow_partner_sub")}</small></span></a>` : ""}
-      </div>
-      <h3>${T("suggest_title")}</h3><p class="muted">${T("suggest_sub")}</p>
-      <textarea id="fb" maxlength="3500" placeholder="${T("suggest_ph")}"></textarea>
-      <button class="btn block" id="fb-send">${T("suggest_send")}</button>
-      <h3>${T("source")}</h3>
-      <div class="follow"><a href="#" data-link="${esc(m.source)}">${code}<span>GitHub<small>${T("source_sub")}</small></span></a></div>
-      <h3>${T("priv_h")}</h3>
-      <div class="follow"><a href="#" data-link="${location.origin}/privacy${S.lang === "ar" ? "" : "#" + S.lang}"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.7-7 9-4-1.3-7-4.5-7-9V6z"/></svg><span>${T("priv_link")}<small>${T("priv_sub")}</small></span></a></div>
-      <div class="follow"><a href="#" id="res-btn"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg><span>${T("res_h")}<small>${S.session.user.country ? esc(countryName(S.session.user.country)) : T("res_none")}</small></span></a></div>
-      ${S.session.is_admin ? "" : `<button class="btn ghost block danger-text" id="del-me">${T("del_btn")}</button>`}
+  /* ───────────── more tab: everything that isn't one of the four daily things ───────────── */
+  const ICON = (() => {
+    const s = (d) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+    return {
+      down: s('<path d="M6 9l6 6 6-6"/>'), go: s('<path d="M9 6l6 6-6 6"/>'), share: s('<path d="M12 15V4M8 7.5L12 4l4 3.5M5 12v7h14v-7"/>'),
+      week: s('<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8.5 3v4M15.5 3v4"/>'), moon: s('<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>'),
+      chart: s('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v5M12 16v5M3 12h5M16 12h5"/>'),
+      star: s('<path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z"/>'), gift: s('<path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-2-4-6-4-6-1.5S9 7 12 7c3 0 6 1 6-1.5S14 3 12 7z"/>'),
+      channels: s('<path d="M4 10v4h3l6 4V6L7 10z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11"/>'), bell: s('<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5h4"/>'),
+      book: s('<path d="M12 6c-2-1.5-4.5-2-8-2v14c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2V4c-3.5 0-6 .5-8 2zM12 6v14"/>'), heart: s('<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>'),
+      info: s('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>'), idea: s('<path d="M4 5h16v11H10l-4 4v-4H4z"/>'), shield: s('<path d="M12 3l7 3v6c0 4.5-3 7.7-7 9-4-1.3-7-4.5-7-9V6z"/>'),
+      globe: s('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/>'), bars: s('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),
+      ig: s('<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6"/>'), code: s('<path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/>'),
+    };
+  })();
+  /* one line of a list that opens something */
+  const row = (id, ic, title, sub, cls = "") => `<button class="mrow ${cls}" id="${id}">${ICON[ic]}<span><b>${title}</b>${sub ? `<small>${sub}</small>` : ""}</span>${ICON.go.replace('"ic"', '"ic go"')}</button>`;
+
+  VIEWS.more = function renderMore() {
+    const u = S.session.user, bare = (s) => String(s).replace(/^[^\p{L}\p{N}]+/u, "");       // labels that also live on Telegram buttons start with an emoji
+    $("#view").innerHTML = `<h1 class="page">${T("tab_more")}</h1>
+      ${row("mo-prem", "star", T("prem_title"), T(isPrem() ? "more_prem_on" : "more_prem_sub"), "gold")}
+      <div class="mlist">${S.session.is_admin ? row("mo-admin", "bars", T("tab_admin")) : ""}${row("mo-inv", "gift", T("inv_title"), T("more_inv_sub"))}
+        ${row("mo-ch", "channels", T("tab_channels"), T("ch_title"))}${row("mo-daily", "bell", T("daily_settings"))}</div>
       <h3>${T("ui_lang")}</h3>
       <div class="seg four" id="lang">${[["ar", "العربية"], ["en", "English"], ["ru", "Русский"], ["kk", "Қазақша"]].map(([v, n]) =>
-        `<button data-v="${v}" lang="${v}" aria-pressed="${S.lang === v}">${n}</button>`).join("")}</div>`;
-    $("#view").querySelectorAll("[data-link]").forEach((a) => a.onclick = (e) => { e.preventDefault(); openLink(a.dataset.link); });
-    $("#guide-btn").onclick = async (e) => {
-      e.preventDefault(); const a = $("#guide-btn"); if (a.dataset.busy) return;
-      a.dataset.busy = "1"; haptic();
-      try { await post("/api/guide", { lang: S.lang }); toast(T("guide_sent")); haptic("medium"); }
-      catch (err) { toast(friendlyErr(err)); }
-      delete a.dataset.busy;
-    };
-    $("#don-btn").onclick = () => { haptic(); openDonate(); };
-    if ($("#del-me")) $("#del-me").onclick = () => { haptic(); deleteMyData(); };
-    $("#res-btn").onclick = (e) => { e.preventDefault(); haptic(); editCountry(); };
-    $("#fb-send").onclick = async () => {
-      const text = $("#fb").value.trim(); if (text.length < 3) return;
-      const b = $("#fb-send"); b.disabled = true;
-      try { await post("/api/feedback", { text }); $("#fb").value = ""; toast(T("suggest_ok")); haptic("medium"); }
-      catch (e) { toast(friendlyErr(e)); }
-      b.disabled = false;
-    };
+        `<button data-v="${v}" lang="${v}" aria-pressed="${S.lang === v}">${n}</button>`).join("")}</div>
+      <div class="mlist">${row("guide-btn", "book", T("guide_h"), T("guide_sub"))}${row("mo-idea", "idea", T("suggest_title"), T("suggest_sub"))}
+        ${row("don-btn", "heart", T("don_btn"), T("don_btn_sub"), "rose")}${row("mo-about", "info", T("about_title"), T("more_about_sub"))}</div>
+      <h3>${T("priv_h")}</h3>
+      <div class="mlist">${row("mo-priv", "shield", T("priv_link"), T("priv_sub"))}${row("res-btn", "globe", T("res_h"), u.country ? esc(countryName(u.country)) : T("res_none"))}</div>
+      ${S.session.is_admin ? "" : `<button class="btn ghost block danger-text" id="del-me">${bare(T("del_btn"))}</button>`}`;
+    const on = (id, f) => { const b = $("#" + id); if (b) b.onclick = () => { haptic(); f(b); }; };
+    on("mo-prem", () => setTab("premium")); on("mo-admin", () => setTab("admin")); on("mo-inv", () => setTab("invite")); on("mo-ch", () => setTab("channels"));
+    on("mo-daily", () => { S.openDaily = true; if (mySign() == null) S.openDaily = false; setTab("daily"); });
+    on("mo-about", () => setTab("about")); on("don-btn", openDonate); on("del-me", deleteMyData); on("res-btn", editCountry); on("mo-idea", ideaSheet);
+    on("mo-priv", () => openLink(`${location.origin}/privacy${S.lang === "ar" ? "" : "#" + S.lang}`));
+    on("guide-btn", async (b) => {
+      if (b.dataset.busy) return;
+      b.dataset.busy = "1";
+      try { await post("/api/guide", { lang: S.lang }); toast(T("guide_sent")); haptic("medium"); } catch (err) { toast(friendlyErr(err)); }
+      delete b.dataset.busy;
+    });
     $("#lang").onclick = async (e) => {
       const b = e.target.closest("button"); if (!b) return;
       if (b.dataset.v === "ru" && !(S.session && S.session.user.ru_ack) && !(await ruGate())) return;   // Cancel closes the app
       try { S.lang = await loadLang(b.dataset.v); } catch (err) { toast(friendlyErr(err)); return; }
-      applyLang(); VIEWS.about();
+      applyLang(); VIEWS.more();
       post("/api/lang", { lang: S.lang }).catch(() => {});
       if (S.profileId) api(`/api/profiles/${S.profileId}/chart?style=${S.style}&theme=${S.theme}&lang=${S.lang}`).then((c) => { S.chart = c; }).catch(() => {});
     };
+  };
+
+  function ideaSheet() {
+    sheet(`<h3>${T("suggest_title")}</h3><p class="muted small">${T("suggest_sub")}</p>
+      <textarea id="fb" maxlength="3500" aria-label="${T("suggest_title")}" placeholder="${T("suggest_ph")}"></textarea>
+      <button class="btn block" data-send>${T("suggest_send")}</button><button class="btn ghost block" data-close>${T("cancel")}</button>`,
+    async (e, close, box) => {
+      if (e.target.closest("[data-close]")) return close();
+      const b = e.target.closest("[data-send]"); if (!b) return;
+      const text = $("#fb", box).value.trim(); if (text.length < 3) return $("#fb", box).focus();
+      b.disabled = true;
+      try { await post("/api/feedback", { text }); close(); toast(T("suggest_ok")); haptic("medium"); }
+      catch (err) { toast(friendlyErr(err)); b.disabled = false; }
+    });
+  }
+
+  VIEWS.about = function renderAbout() {
+    const m = S.session.meta;
+    const a = (url, ic, t, sub) => `<a href="#" data-link="${esc(url)}">${ICON[ic]}<span>${t}<small>${sub}</small></span></a>`;
+    $("#view").innerHTML = `${backBtn("more")}<h2>${T("about_title")}</h2><p>${T("about_body")}</p>
+      <h3>${T("follow")}</h3>
+      <div class="follow">${a(`https://instagram.com/${m.instagram_main}`, "ig", `<bdi dir="ltr">@${esc(m.instagram_main)}</bdi>`, T("follow_main_sub"))}
+        ${m.instagram_partner ? a(`https://instagram.com/${m.instagram_partner}`, "ig", `${esc(m.instagram_partner_label)} <bdi dir="ltr">@${esc(m.instagram_partner)}</bdi>`, T("follow_partner_sub")) : ""}</div>
+      <h3>${T("source")}</h3>
+      <div class="follow">${a(m.source, "code", "GitHub", T("source_sub"))}</div>`;
+    $("#view").querySelectorAll("[data-link]").forEach((x) => x.onclick = (e) => { e.preventDefault(); haptic(); openLink(x.dataset.link); });
   };
 
   /* ───────────── premium ───────────── */
@@ -1749,7 +1913,7 @@
           <span class="plan-price">⭐ ${off ? `<s class="muted num">${off.regular}</s> ` : ""}<b class="num">${info.stars}</b> <small>${T("pl_per_m")}</small></span>
           <small class="muted">${off ? T("of_keep").replace("{d}", esc(fmtDate(off.until, { noTime: true }))) : T("pl_m1_note")}${usd(info.usd)}</small>
           ${off && info.active ? `<small class="muted">${T("of_now")}</small>` : ""}</button>` : "";
-    $("#view").innerHTML = `<section class="prem-hero"><div class="star" aria-hidden="true">✦</div><h2>${T("prem_title")}</h2><p class="muted">${T("prem_sub")}</p>
+    $("#view").innerHTML = `${backBtn("more")}<section class="prem-hero"><div class="star" aria-hidden="true">✦</div><h2>${T("prem_title")}</h2><p class="muted">${T("prem_sub")}</p>
       ${fd.claimed ? `<p class="pill gold">🌟 ${T("fd_badge").replace("{n}", fd.number)}</p>` : ""}</section>${foundersBanner()}
       <ul class="perks">${perks}</ul>
       ${info.active ? `<p class="warn ok">${T("prem_active")}<bdi>${esc(fmtDate(info.until, { noTime: true }))}</bdi></p>` : ""}
@@ -1790,7 +1954,7 @@
   function loadAdmin() {
     return new Promise((res, rej) => {
       const sc = document.createElement("script");
-      sc.src = "/static/admin.js?v=6"; sc.onload = res; sc.onerror = () => { sc.remove(); rej(netErr("net")); };
+      sc.src = "/static/admin.js?v=7"; sc.onload = res; sc.onerror = () => { sc.remove(); rej(netErr("net")); };
       document.head.appendChild(sc);
     });
   }
@@ -1811,7 +1975,7 @@
     if (tg) {
       tg.ready(); tg.expand();
       S.theme = tg.colorScheme === "light" ? "light" : "dark";
-      try { const c = S.theme === "light" ? "#f6f2e8" : "#141a33"; tg.setHeaderColor(c); tg.setBackgroundColor(c); } catch (e) {}
+      try { const c = S.theme === "light" ? "#f6f0e2" : "#0e1726"; tg.setHeaderColor(c); tg.setBackgroundColor(c); if (tg.setBottomBarColor) tg.setBottomBarColor(S.theme === "light" ? "#fffbf2" : "#0a111d"); } catch (e) {}
     }
     if (qs.get("theme") === "light") S.theme = "light";
     document.documentElement.classList.toggle("light", S.theme === "light");
@@ -1820,7 +1984,6 @@
     try { S.lang = await loadLang(S.lang); } catch (e) { document.documentElement.dir = S.lang === "ar" ? "rtl" : "ltr"; return renderErr($("#view"), e, () => { $("#view").innerHTML = skeleton(5); boot(); }); }
     applyLang();
     document.querySelectorAll(".tabs button").forEach((b) => b.onclick = () => { haptic(); setTab(b.dataset.tab, "root"); });
-    $("#prem-btn").onclick = () => { haptic(); setTab("premium"); };
     if (!DEV && !(tg && tg.initData)) { $("#view").innerHTML = `<p class="warn">${T("open_in_tg")}</p>`; return; }
     $("#view").innerHTML = skeleton(5);
     try {
@@ -1831,18 +1994,16 @@
       if (S.session.user.lang && S.session.user.lang !== S.lang) { try { S.lang = await loadLang(S.session.user.lang); } catch (e) {} }
       if ((S.session.user.ru_blocked || S.lang === "ru") && !S.session.user.ru_ack && !(await ruGate())) return;
       applyLang();
-      if (S.session.is_admin) { $("#tab-admin").hidden = false; document.querySelector(".tabs").classList.add("six"); }
+      drawSky(mySign() ?? 7);
       api("/api/vargas").then((v) => { S.vargas = v; }).catch(() => {});
       // Telegram adds tgWebAppData to the hash (#donate?tgWebAppData=… or #donate&…); the leading word is our tab link
       let h = location.hash.replace("#", "");
       const mt = /^match=([A-Za-z0-9]{6,32})/.exec(h) || /^m([A-Za-z0-9]{6,32})$/.exec((tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || "");
       if (mt) { S.matchToken = mt[1]; h = "match"; }
       const word = (/^([a-z]+)(?=$|[?&])/.exec(h) || [])[1];
-      const start = word || (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || "chart";
-      const main = S.session.profiles[0];
-      if (start === "donate") { setTab("about", "root"); openDonate(); }
-      else if (main && start === "chart") { S.style = main.indian_style; setTab("chart", "root"); await loadProfile(main.id); }
-      else setTab(VIEWS[start] ? start : "chart", "root");
+      const start = word || (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || "";
+      if (start === "donate") { setTab("more", "root"); openDonate(); }
+      else setTab(VIEWS[start] ? start : home(), "root");
     } catch (e) {
       renderErr($("#view"), e, () => { $("#view").innerHTML = skeleton(5); boot(); });
     }

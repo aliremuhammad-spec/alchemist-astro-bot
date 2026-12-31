@@ -3,19 +3,12 @@ from ..config import settings
 
 T = {
     "ar": {
-        "welcome": (
-            "✨ أهلاً {name}، أنا <b>بوت الخيميائي للفلك</b>، من تطوير الخيميائي.\n\n"
-            "مع البوت بتقدر:\n"
-            "🔭 تطلع خارطتك الفلكية بالنظامين الغربي والفيدي، بالشكل الهندي الشمالي أو الجنوبي\n"
-            "💞 تشوف توافقك مع أي شخص: نسبة التوافق وتحليل العلاقة بالغربي والفيدي\n"
-            "🌅 تشترك بالأبراج اليومية بالوقت اللي بيناسبك، وتقرا توقعات الشهر لبرجك\n"
-            "📢 تضيف البوت لقناتك أو مجموعتك لينشر الأبراج كل يوم تلقائياً\n"
-            "🎁 تدعي أصحابك: كل صديق بيوصله تقرير فلكي مجاني، وإنت بتاخد 3 أيام مميز عن كل صديق نشط (/invite)\n"
-            "💡 تبعتلنا اقتراحاتك لتطوير البوت\n"
-            "✍️ تكتب @{bot} بأي محادثة: برجك، أو «القمر في الأسد»، أو «الاختيارات الأسبوعية»\n\n"
-            "{founder}"
-            "📸 وتابعنا على إنستغرام حتى توصلك كل الأخبار الفلكية أول بأول 👇"
-        ),
+        "welcome": "✨ أهلاً {name}، أنا <b>الخيميائي</b>.\n\nبقلّك شو مخبّيلك اليوم، وبطلّعلك خارطتك الفلكية وتوافقك مع اللي بتحبه. من وين منبلّش؟ 👇\n\n{founder}",
+        "kb_today": "🌙 برجي اليوم",
+        "kb_chart": "🔭 خارطتي",
+        "kb_match": "💞 توافقي",
+        "kb_more": "المزيد ⌄",
+        "kb_back": "رجوع",
         "welcome_founder": "🌟 <b>العضوية المؤسسة:</b> شهر مميز مجاني لأول {total} عضو، باقي <b>{left}</b> مقعد. "
                            "احسب خارطتك بالتطبيق واحجز مقعدك.\n\n",
         "open_app": "🔭 افتح التطبيق",
@@ -155,6 +148,12 @@ T = {
         "pm_intl": "🌍 بطاقات فيزا وماستر وغيرها",
         "what_plan6": "مميز 6 أشهر",
         "what_plan12": "مميز سنة",
+        "bk_got": "✅ وصلت رسالتك. منرد عليك هون.\n\nكل شي بتكتبه هلأ بيوصلنا، ولما تخلص اكبس «إنهاء المحادثة».",
+        "bk_failed": "ما قدرنا نوصّل رسالتك هلأ، جرّب بعد شوي.",
+        "bk_ended": "انتهت المحادثة. فيك ترجع تفتحها بأي وقت من «احجز قراءة».",
+        "bk_closed": "المحادثة مسكّرة. افتحها من «احجز قراءة».",
+        "bk_chart_btn": "📎 أرفق خارطة {name}",
+        "bk_chart_ok": "✅ وصلتنا بيانات خارطة {name}: تاريخ ووقت ومكان الولادة. ضل تكتبلنا سؤالك.",
         "bk_end": "✖️ إنهاء المحادثة",
         "bk_general": "استفسار عام",
         "bk_premium": "دفع المميز بطريقة تانية",
@@ -188,19 +187,12 @@ T = {
         "chart_caption": "🔭 خارطة {name}",
     },
     "en": {
-        "welcome": (
-            "✨ Hi {name}, I'm <b>The Alchemist Astro bot</b>, developed by The Alchemist.\n\n"
-            "Here you can:\n"
-            "🔭 Cast your birth chart in Western and Vedic systems (North or South Indian style)\n"
-            "💞 Check your compatibility with anyone: a score and a relationship analysis, Western and Vedic\n"
-            "🌅 Get your daily horoscope at a time you choose, and the monthly forecast for your sign\n"
-            "📢 Add the bot to your channel or group to post daily horoscopes automatically\n"
-            "🎁 Invite friends: each friend gets a free astrological report, you get 3 Premium days per active friend (/invite)\n"
-            "💡 Send us your ideas to improve the bot\n"
-            "✍️ Type @{bot} in any chat: your sign, “Moon in Leo”, or “weekly picks”\n\n"
-            "{founder}"
-            "📸 Follow us on Instagram for astro news 👇"
-        ),
+        "welcome": "✨ Hi {name}, I'm <b>The Alchemist</b>.\n\nI tell you what today holds, cast your birth chart, and show how well you match with anyone. Where shall we start? 👇\n\n{founder}",
+        "kb_today": "🌙 My sign today",
+        "kb_chart": "🔭 My chart",
+        "kb_match": "💞 Compatibility",
+        "kb_more": "More ⌄",
+        "kb_back": "Back",
         "welcome_founder": "🌟 <b>Founding members:</b> a free month of Premium for the first {total} members, "
                            "<b>{left}</b> seats left. Cast your chart in the app to claim yours.\n\n",
         "open_app": "🔭 Open the app",
@@ -340,6 +332,12 @@ T = {
         "pm_intl": "🌍 Visa, Mastercard and more",
         "what_plan6": "Premium 6 months",
         "what_plan12": "Premium 1 year",
+        "bk_got": "✅ Your message has arrived. We'll reply here.\n\nEverything you write now reaches us; tap «End chat» when you're done.",
+        "bk_failed": "We couldn't deliver your message right now; please try again shortly.",
+        "bk_ended": "Chat ended. You can reopen it any time from «Book a reading».",
+        "bk_closed": "The chat is closed. Open it from «Book a reading».",
+        "bk_chart_btn": "📎 Attach {name}'s chart",
+        "bk_chart_ok": "✅ We have {name}'s birth date, time and place. Now just write your question.",
         "bk_end": "✖️ End chat",
         "bk_general": "General question",
         "bk_premium": "Paying for Premium another way",

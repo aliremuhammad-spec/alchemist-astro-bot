@@ -438,9 +438,15 @@ def test_match_decline_tells_inviter_once():
 def test_booking_chat_relay():
     async def go():
         db = await fresh_db()
+        from dataclasses import replace
+
         from app.bot import booking
+        booking.settings = replace(booking.settings, admin_ids={8449364055})
+        booking._open.clear(); booking._acked.clear()
         for u in (8449364055, 1301):
             await add_user(db, u)
+        await db.pool().execute("INSERT INTO profiles(user_id,name,birth_date,birth_time,lat,lng,tz,city,country,is_main) "
+                                "VALUES(1301,'Sam','1996-03-14','09:20',33.5,36.3,'Asia/Damascus','Damascus','SY',TRUE)")
         b = MatchBot()
         b.copies = []
 
@@ -462,6 +468,20 @@ def test_booking_chat_relay():
         assert booking._user_filter(msg)
         await booking.from_user(msg, b)
         assert (8449364055, 1301, 9) in b.copies
+        assert "وصلت رسالتك" in answers[-1] and len(answers) == 2                # told once that it arrived
+        await booking.from_user(msg, b); assert len(answers) == 2
+        # an answer after four days still reaches us (it used to go nowhere after 72 hours), and is acknowledged again
+        from datetime import datetime, timedelta, timezone
+        booking._open[1301] = datetime.now(timezone.utc) - timedelta(days=4)
+        assert booking._user_filter(msg); await booking.from_user(msg, b); assert len(answers) == 3
+        booking._open[1301] = datetime.now(timezone.utc) - timedelta(days=31); assert not booking._user_filter(msg)
+        booking._open[1301] = datetime.now(timezone.utc)
+        # one tap attaches the birth details of their own chart
+        async def quiet(*a, **k): pass
+        n = len(b.sent)
+        await booking.cb_chart(SimpleNamespace(from_user=user, answer=quiet, message=SimpleNamespace(edit_reply_markup=quiet, answer=answer)), b)
+        assert "1996-03-14" in b.sent[n][1] and "09:20" in b.sent[n][1] and "Sam" in answers[-1]
+        assert "1996-03-14" in await db.pool().fetchval("SELECT body FROM booking_inbox WHERE user_id=1301 ORDER BY id DESC LIMIT 1")
         # the admin replies to the copied message -> copied back to the user
         copied_id = 500 + len(b.copies)
         admin = SimpleNamespace(id=8449364055)

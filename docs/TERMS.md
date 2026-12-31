@@ -20,7 +20,7 @@
 - الرسائل اللي بتبعتها بالمحادثة (نص، أو فويس، أو صور) بتوصل لصاحب البوت مباشرة عن طريق تلغرام.
 - البوت ما بيخزّن محتوى الرسائل. بيحفظ بس مين عم يحكي ومع مين، لحتى يوصل الردود.
 - إذا بعتت بيانات ولادتك، منستعملها للقراءة بس.
-- لتنهي المحادثة: كبسة «إنهاء المحادثة» أو `/end`. وبتسكّر لحالها بعد 72 ساعة بدون رسائل.
+- لتنهي المحادثة: كبسة «إنهاء المحادثة» أو `/end`. وبتسكّر لحالها بعد 30 يوم بدون رسائل.
 - التفاصيل الكاملة بـ[سياسة الخصوصية](/privacy).
 
 ## 4. الاستخدام المقبول
@@ -55,7 +55,7 @@
 - Messages you send in the chat (text, voice, photos) go straight to the bot owner through Telegram.
 - The bot does not store message contents, only who is chatting with whom, so replies can be delivered.
 - If you send your birth details, we use them for the reading only.
-- To end the chat, tap «End chat» or send `/end`. It also closes after 72 hours without messages.
+- To end the chat, tap «End chat» or send `/end`. It also closes after 30 days without messages.
 - Full details are in the [Privacy Policy](/privacy).
 
 ## 4. Acceptable use

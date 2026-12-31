@@ -61,6 +61,11 @@ def raw(day: date, sign: int, area: str) -> float:
 
 
 def scores(day: date, sign: int) -> dict[str, int]:
+    return dict(_scores(day, sign))
+
+
+@lru_cache(maxsize=256)
+def _scores(day: date, sign: int) -> dict[str, int]:
     out = {}
     for area in AREAS:
         mean, spread = SCALE[area]

@@ -8,7 +8,8 @@ also gets a direct link to the user's profile, to continue privately outside the
 Routing is stored in booking_chats/booking_msgs. Since 2026-12-21 the messages themselves are kept too
 (booking_requests, booking_inbox: text or caption, plus Telegram's file id for media) so the owner can read
 and answer them in the dashboard's «Bookings» tab and delete them there. A chat closes when the user taps
-"end" or after 72 hours of silence; a reply from the dashboard opens it again. The partner marketplace that once lived here is on the
+"end" or after 30 days of silence (it was 72 hours: people who answered later wrote to nobody, 31 Dec 2026);
+a reply from the dashboard opens it again. The partner marketplace that once lived here is on the
 `readings-marketplace` branch (docs/READINGS_MARKETPLACE.md)."""
 from __future__ import annotations
 
@@ -27,8 +28,10 @@ from .texts import t
 
 log = logging.getLogger("booking")
 router = Router(name="booking")
-IDLE = timedelta(hours=72)
+IDLE = timedelta(days=30)
+QUIET = timedelta(hours=6)               # after this much silence the next message is acknowledged ("it arrived")
 _open: dict[int, datetime] = {}          # user id -> last activity (mirrors booking_chats)
+_acked: set[int] = set()                 # people told since the restart that their messages arrive
 _last_header: dict[int, int] = {}        # admin id -> user whose header was shown last
 
 # The owner's readings (Arabic only). Prices in US dollars, agreed and paid privately.
@@ -53,16 +56,26 @@ async def load_open() -> None:
 
 
 def _is_open(uid: int) -> bool:
-    t = _open.get(uid)
-    if t and datetime.now(timezone.utc) - t > IDLE:
+    last = _open.get(uid)
+    if last and datetime.now(timezone.utc) - last > IDLE:
         _open.pop(uid, None)
         return False
-    return t is not None
+    return last is not None
 
 
-def _end_kb(lang: str) -> InlineKeyboardMarkup:
-    return InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(
-        text=t(lang, "bk_end"), callback_data="bkend")]])
+def _end_kb(lang: str, chart: str | None = None) -> InlineKeyboardMarkup:
+    rows = [[InlineKeyboardButton(text=t(lang, "bk_chart_btn", name=chart), callback_data="bkchart", style="success")]] if chart else []
+    return InlineKeyboardMarkup(inline_keyboard=rows + [[InlineKeyboardButton(text=t(lang, "bk_end"), callback_data="bkend")]])
+
+
+async def _main_chart(uid: int):
+    return await db.pool().fetchrow(
+        "SELECT name, birth_date, birth_time, city, country, tz FROM profiles WHERE user_id=$1 AND is_main", uid)
+
+
+async def _lang_of(uid: int, code: str | None) -> str:
+    from .handlers import lang_of
+    return await db.pool().fetchval("SELECT lang FROM users WHERE id=$1", uid) or lang_of(code)
 
 
 async def open_chat(m: Message, lang: str, arg: str) -> None:
@@ -100,7 +113,8 @@ async def open_chat(m: Message, lang: str, arg: str) -> None:
                 "\n\nWrite what you'd like (readings are in Arabic): your question, and your birth date, time and place if "
                 "you wish. Text, voice notes and photos all reach us directly. We'll reply here or contact you privately "
                 "to agree on details and payment.\n\n<i>Readings are symbolic entertainment content with no scientific proof.</i>")
-    await m.answer(text, reply_markup=_end_kb(lang))
+    chart = None if pay else await _main_chart(uid)
+    await m.answer(text, reply_markup=_end_kb(lang, chart["name"] if chart else None))
     u = m.from_user
     who = f"{escape(u.full_name)}" + (f" (@{escape(u.username)})" if u.username else "") + f" · <code>{uid}</code>"
     kb = [[InlineKeyboardButton(text="💬 راسله عالخاص", url=f"tg://user?id={uid}")]]
@@ -133,8 +147,20 @@ def _user_filter(m: Message) -> bool:
 @router.message(_user_filter)
 async def from_user(m: Message, bot: Bot):
     uid = m.from_user.id
+    before = _open.get(uid)
     _open[uid] = datetime.now(timezone.utc)
     await db.pool().execute("UPDATE booking_chats SET last_at=now() WHERE user_id=$1", uid)
+    lang = await _lang_of(uid, m.from_user.language_code)
+    if not await _relay(m, bot, uid):
+        return await m.answer(t(lang, "bk_failed"))
+    # say once that it arrived, and again after a long silence, when nobody remembers the chat is still open
+    if uid not in _acked or not before or _open[uid] - before > QUIET:
+        _acked.add(uid)
+        await m.answer(t(lang, "bk_got"), reply_markup=_end_kb(lang))
+
+
+async def _relay(m: Message, bot: Bot, uid: int) -> bool:
+    """Store the message and copy it to the admins. False = it reached nobody."""
     stored = False
     try:
         await _request_seen(uid, None)
@@ -144,7 +170,7 @@ async def from_user(m: Message, bot: Bot):
     if not await tg_copy_on():
         await _nudge_admins(bot, m.from_user, stored)
         if stored:
-            return
+            return True
     sent = 0
     for a in settings.admin_ids:
         try:
@@ -157,9 +183,36 @@ async def from_user(m: Message, bot: Bot):
             sent += 1
         except Exception as e:
             log.info("relay to admin %s failed: %s", a, e)
-    if not sent and not stored:
-        await m.answer("ما قدرنا نوصّل رسالتك هلأ، جرّب بعد شوي." if (m.from_user.language_code or "").startswith("ar")
-                       else "We couldn't deliver your message right now; please try again shortly.")
+    return bool(sent or stored)
+
+
+@router.callback_query(F.data == "bkchart")
+async def cb_chart(c: CallbackQuery, bot: Bot):
+    """One tap sends the birth details of their own chart, so nobody types them again. Only when they tap."""
+    uid = c.from_user.id
+    lang, p = await _lang_of(uid, c.from_user.language_code), await _main_chart(uid)
+    if not p or not _is_open(uid):
+        return await c.answer(t(lang, "bk_closed"), show_alert=True)
+    when = p["birth_time"].strftime("%H:%M") if p["birth_time"] else "وقت الولادة غير معروف"
+    body = f"📎 خارطة {p['name']}: {p['birth_date']:%Y-%m-%d} · {when} · {p['city'] or ''} {p['country'] or ''} ({p['tz']})"
+    await store(uid, "in", "text", body)
+    await _request_seen(uid, None)
+    if await tg_copy_on():
+        for a in settings.admin_ids:
+            try:
+                msg = await bot.send_message(a, f"👤 {escape(c.from_user.full_name)} · <code>{uid}</code>\n{escape(body)}")
+                await _map(a, msg.message_id, uid)
+                _last_header[a] = uid
+            except Exception as e:
+                log.info("booking chart to %s failed: %s", a, e)
+    else:
+        await _nudge_admins(bot, c.from_user, True)
+    await c.answer()
+    try:
+        await c.message.edit_reply_markup(reply_markup=_end_kb(lang))
+    except Exception:
+        pass
+    await c.message.answer(t(lang, "bk_chart_ok", name=escape(p["name"])))
 
 
 def _admin_reply_filter(m: Message) -> bool:
@@ -194,9 +247,8 @@ async def from_admin(m: Message, bot: Bot):
 async def cb_end(c: CallbackQuery):
     _open.pop(c.from_user.id, None)
     await db.pool().execute("DELETE FROM booking_chats WHERE user_id=$1", c.from_user.id)
-    ar = (c.from_user.language_code or "ar").startswith("ar")
-    await c.answer("انتهت المحادثة. فيك ترجع تفتحها بأي وقت من «احجز قراءة»." if ar else
-                   "Chat ended. You can reopen it any time from «Book a reading».", show_alert=True)
+    _acked.discard(c.from_user.id)
+    await c.answer(t(await _lang_of(c.from_user.id, c.from_user.language_code), "bk_ended"), show_alert=True)
     try:
         await c.message.edit_reply_markup(reply_markup=None)
     except Exception:
@@ -208,7 +260,8 @@ async def cmd_end(m: Message):
     if _is_open(m.from_user.id):
         _open.pop(m.from_user.id, None)
         await db.pool().execute("DELETE FROM booking_chats WHERE user_id=$1", m.from_user.id)
-        await m.answer("انتهت المحادثة ✅")
+        _acked.discard(m.from_user.id)
+        await m.answer(t(await _lang_of(m.from_user.id, m.from_user.language_code), "bk_ended"))
 
 
 # ───────────── the dashboard's «Bookings» tab ─────────────

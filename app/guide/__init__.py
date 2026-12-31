@@ -87,11 +87,11 @@ def _shot(lang: str, name: str) -> str:
     return f'<figure class="phone"><img src="{f.as_uri()}" alt=""></figure>'
 
 
-SIGIL = """<svg class="sigil" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#c9a464">
+SIGIL = """<svg class="sigil" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#d9a441">
 <circle cx="100" cy="100" r="92" stroke-width="0.8"/><circle cx="100" cy="100" r="84" stroke-width="0.4"/>
 <circle cx="100" cy="100" r="58" stroke-width="1.2"/>
 <path d="M100 22 L167.5 139 L32.5 139 Z" stroke-width="1"/><path d="M100 178 L32.5 61 L167.5 61 Z" stroke-width="1"/>
-<circle cx="100" cy="100" r="16" stroke-width="1.4"/><circle cx="100" cy="100" r="2.5" fill="#c9a464"/>
+<circle cx="100" cy="100" r="16" stroke-width="1.4"/><circle cx="100" cy="100" r="2.5" fill="#d9a441"/>
 <g stroke-width="0.6">""" + "".join(
     f'<line x1="100" y1="8" x2="100" y2="16" transform="rotate({i * 30} 100 100)"/>' for i in range(12)) + "</g></svg>"
 
@@ -128,13 +128,17 @@ def build_html(lang: str, bot: str = "TheAlchemistAstroBot", instagram: str = "t
         notes = "".join(f'<div class="note">{f(x)}</div>' for x in s.get("notes", []))
         terms = "".join(f'<div class="term"><dt>{escape(a)}</dt><dd>{f(b)}</dd></div>' for a, b in s.get("terms", []))
         faq = "".join(f'<div class="qa"><p class="q">{f(a)}</p><p class="a">{f(b)}</p></div>' for a, b in s.get("faq", []))
+        # beside one picture the steps alone fill the column; the list goes under both, or the block outgrows the page
+        below = ""
+        if len(shots) == 1 and steps and bullets and not s.get("premium"):
+            below, bullets = f"<ul class=dots>{bullets}</ul>", ""
         text = (f'{"<ul class=dots>" + bullets + "</ul>" if bullets and steps and s.get("premium") else ""}'
                 f'{"<ol class=steps>" + steps + "</ol>" if steps else ""}'
                 f'{"<ul class=dots>" + bullets + "</ul>" if bullets and not (steps and s.get("premium")) else ""}'
                 f'{"<dl class=terms>" + terms + "</dl>" if terms else ""}'
                 f'{"<div class=faq>" + faq + "</div>" if faq else ""}')
         shots_html = f'<div class="shots n{len(shots)}">{figs}</div>' if shots else ""
-        inner = (f'<div class="side">{shots_html}<div class="txt">{text}</div></div>{notes}' if len(shots) == 1
+        inner = (f'<div class="side">{shots_html}<div class="txt">{text}</div></div>{below}{notes}' if len(shots) == 1
                  else f'{shots_html}<div class="txt">{text}</div>{notes}')
         body.append(f"""<section class="sec" id="s{i}">
 <div class="sh"><span class="num">{i:02d}</span><div><h2>{escape(s['title'])}</h2>{tag}</div></div>

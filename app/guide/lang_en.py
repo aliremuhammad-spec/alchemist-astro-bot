@@ -36,21 +36,21 @@ EN = {
                 "Open Telegram and tap the search field at the top (the magnifying glass).",
                 "Type {bot} and tap the bot with that exact name in the results.",
                 "Tap <b>Start</b> at the bottom of the screen. The bot replies with a welcome message.",
-                "Under the welcome message, tap <b>🔭 Open the app</b>. If Telegram asks for permission, tap <b>Open</b> or <b>Allow</b>.",
+                "Under the welcome message, tap <b>🌙 My sign today</b>. If Telegram asks for permission, tap <b>Open</b> or <b>Allow</b>.",
                 "The app opens on top of the chat. To close it, swipe it down or tap <b>Close</b> at the top.",
                 "Next time, tap the <b>🔭 الخيميائي</b> button next to the message box, or type <b>/app</b> and send it.",
             ],
             "bullets": [
-                "<b>Charts:</b> your chart and those of family and friends.",
-                "<b>Match:</b> compare two people's charts.",
-                "<b>Today:</b> today's horoscope, today's sky and forecasts.",
-                "<b>Channels:</b> daily horoscopes for a Telegram channel or group you run.",
-                "<b>About:</b> language, suggestions, privacy, support and this guide.",
+                "<b>Today:</b> your sign, energy and forecasts.",
+                "<b>My chart:</b> yours, family's and friends'.",
+                "<b>Match:</b> compare two charts.",
+                "<b>Readings:</b> book a personal reading.",
+                "<b>More:</b> Premium, channels, language, settings.",
             ],
             "notes": [
-                "The five tabs are at the bottom of the app. Tap one to switch. The <b>✨ Premium</b> button at the top "
-                "opens the subscription page.",
-                "The app picks your Telegram language by itself. To change it, open <b>About</b> or send <b>/language</b> to the bot.",
+                "The five tabs are at the bottom of the app. Tap one to switch. The Premium page is the first line "
+                "in <b>More</b>.",
+                "The app picks your Telegram language by itself. To change it, open <b>More</b> or send <b>/language</b> to the bot.",
             ],
         },
         {
@@ -83,7 +83,7 @@ EN = {
                     "It takes about a minute.",
             "shots": ["new_chart"],
             "steps": [
-                "Open the <b>Charts</b> tab and tap <b>+ New chart</b>.",
+                "Open the <b>My chart</b> tab and tap <b>+ New chart</b>.",
                 "Type the name. It can be your first name or a nickname.",
                 "Pick the birth date, then the birth time in 24-hour format (for example 14:30 for half past two in the afternoon).",
                 "Choose the continent, then the country, then the city of birth. If the city isn't listed, pick the nearest big city.",
@@ -158,7 +158,7 @@ EN = {
                     "of the relationship.",
             "shots": ["match_pick", "match_wheel"],
             "steps": [
-                "First cast both charts in the <b>Charts</b> tab (yours and the other person's).",
+                "First cast both charts in the <b>My chart</b> tab (yours and the other person's).",
                 "Open <b>Match</b> and pick the first person, then the second.",
                 "Tap <b>Compare charts</b>.",
                 "Read the summary and the score first, then scroll down for the details: attraction, feelings, communication, "
@@ -181,13 +181,15 @@ EN = {
             "shots": ["today", "today_more"],
             "bullets": [
                 "<b>Today's reading:</b> general mood, love, money, career and a piece of advice for your sign.",
+                "<b>The three flasks:</b> your love, work and energy today out of 10, worked out from where the planets really are, the Moon most of all.",
+                "<b>Share today's card:</b> a picture ready for a story, to send to a friend or to save.",
                 "<b>Where the planets are today:</b> the sign every planet is in right now.",
-                "<b>Weekly electional picks:</b> the best times this week to start something, sign a contract or travel, "
+                "<b>This week:</b> the best times this week to start something, sign a contract or travel, "
                 "already shown in your own time.",
-                "<b>Monthly forecast:</b> your sign week by week. You can also send <b>/month</b> to the bot.",
+                "<b>This month:</b> your sign week by week. You can also send <b>/month</b> to the bot.",
                 "<b>My weekly forecast</b> (Premium): a weekly forecast made from your own chart, not just your sign.",
                 "<b>Today's sky:</b> the Moon's sign and phase, and which planets are retrograde (seem to move backwards).",
-                "<b>🔮 Book a personal reading</b> with our astrologer.",
+                "<b>Book a personal reading</b> with our astrologer from the <b>Readings</b> tab.",
             ],
             "notes": [
                 "<b>Get your horoscope every day:</b> open <b>Daily horoscope message settings</b>, tick <b>Send me my horoscope "
@@ -200,7 +202,7 @@ EN = {
             "lead": "Do you run a Telegram channel or group? The bot can post the horoscope for all 12 signs there every day, by itself and for free.",
             "shots": ["channels"],
             "steps": [
-                "Open the <b>Channels</b> tab and tap <b>Add to a channel</b> or <b>Add to a group</b>.",
+                "Open <b>More</b> → <b>Channels</b> and tap <b>Add to a channel</b> or <b>Add to a group</b>.",
                 "Telegram shows your channels and groups. Pick one.",
                 "For a channel, Telegram asks you to make the bot an admin. Keep <b>Post messages</b> switched on and confirm.",
                 "Back in the tab, your channel now appears. Set the posting time, time zone and language, or pause posting whenever you like.",
@@ -226,7 +228,7 @@ EN = {
                 "A personal weekly forecast made from “My chart”.",
             ],
             "steps": [
-                "Tap <b>✨ Premium</b> at the top of the app and choose a plan.",
+                "Open <b>More</b> → <b>Alchemist Premium</b> and choose a plan.",
                 "Telegram opens its own payment window with the price in Stars.",
                 "If you don't have enough Stars, Telegram offers to buy them right there with your card or your phone's payment service.",
                 "Confirm the payment. Premium turns on at once, and the bot sends you a confirmation.",
@@ -239,8 +241,8 @@ EN = {
             ],
         },
         {
-            "title": "About and your settings",
-            "lead": "Language, support, suggestions and your privacy, all in the <b>About</b> tab.",
+            "title": "More and your settings",
+            "lead": "Language, support, suggestions and your privacy, all in the <b>More</b> tab.",
             "shots": ["about"],
             "bullets": [
                 "<b>Interface language:</b> العربية, English, Русский or Қазақша. Tap one and the whole app and bot switch.",
@@ -272,10 +274,10 @@ EN = {
                 ("How do I get a refund?",
                  "Send <b>/paysupport</b> to the bot and describe the problem. 6-month and yearly plans are refundable within 21 days."),
                 ("How do I change the language?",
-                 "Open <b>About</b> → <b>Interface language</b>, or send <b>/language</b> to the bot. Choosing Russian first asks "
+                 "Open <b>More</b> → <b>Interface language</b>, or send <b>/language</b> to the bot. Choosing Russian first asks "
                  "you to read and confirm a short notice."),
                 ("How do I erase all my data?",
-                 "Open <b>About</b> → <b>Privacy</b> → <b>🗑 Delete my data</b>, or send <b>/deletemydata</b>. This can't be undone, "
+                 "Open <b>More</b> → <b>Delete my data</b>, or send <b>/deletemydata</b>. This can't be undone, "
                  "and active Premium ends without a refund."),
             ],
         },

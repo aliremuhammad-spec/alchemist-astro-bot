@@ -202,9 +202,16 @@ def month_button(lang: str) -> InlineKeyboardButton:
 
 
 def main_keyboard(lang: str) -> InlineKeyboardMarkup:
-    rows = [[app_button(lang)], [month_button(lang)],
-            [InlineKeyboardButton(text=t(lang, "reading_btn"),
-                                  web_app=WebAppInfo(url=f"{settings.public_url}/#readings"))],
+    """The four things people come for; the rest waits behind "More" (more_keyboard), in the same message."""
+    def b(key: str, tab: str, **kw) -> InlineKeyboardButton:
+        return InlineKeyboardButton(text=t(lang, key), web_app=WebAppInfo(url=f"{settings.public_url}/#{tab}"), **kw)
+    return InlineKeyboardMarkup(inline_keyboard=[
+        [b("kb_today", "daily", style="primary")], [b("kb_chart", "chart"), b("kb_match", "synastry")], [b("reading_btn", "readings")],
+        [InlineKeyboardButton(text=t(lang, "kb_more"), callback_data="menu:more")]])
+
+
+def more_keyboard(lang: str) -> InlineKeyboardMarkup:
+    rows = [[month_button(lang)],
             [InlineKeyboardButton(text=t(lang, "follow_main", ig=settings.instagram_main),
                                   url=f"https://instagram.com/{settings.instagram_main}")]]
     if settings.instagram_partner:
@@ -215,7 +222,19 @@ def main_keyboard(lang: str) -> InlineKeyboardMarkup:
                  InlineKeyboardButton(text=t(lang, "add_group"), url=add_group_link())])
     rows.append([InlineKeyboardButton(text=t(lang, "suggest_btn"), callback_data="suggest")])
     rows.append([donate_button(lang)])
+    rows.append([InlineKeyboardButton(text=t(lang, "kb_back"), callback_data="menu:main")])
     return InlineKeyboardMarkup(inline_keyboard=rows)
+
+
+@router.callback_query(F.data.in_({"menu:more", "menu:main"}))
+async def cb_menu(c: CallbackQuery):
+    """Swap the buttons under the same message."""
+    lang = await db.pool().fetchval("SELECT lang FROM users WHERE id=$1", c.from_user.id) or lang_of(c.from_user.language_code)
+    try:
+        await c.message.edit_reply_markup(reply_markup=(more_keyboard if c.data == "menu:more" else main_keyboard)(lang))
+    except Exception:                                    # tapped twice, or a message too old to edit
+        pass
+    await c.answer()
 
 
 def donate_button(lang: str) -> InlineKeyboardButton:

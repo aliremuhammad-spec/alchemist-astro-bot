@@ -132,7 +132,7 @@ def card_svg(names: tuple[str, str], kind: str, score: int, bars: list[dict], la
     e = lambda s: html.escape(str(s))     # noqa: E731
     a, b = (n[:16] for n in names)
     font = "IBM Plex Sans Arabic, Noto Sans Arabic, DejaVu Sans, sans-serif"
-    ink, ink2, line, brass, verd, parch, fog = "#131930", "#1b2344", "#2c3763", "#c9a45c", "#4fb796", "#ece4cf", "#9ba3c2"
+    ink, ink2, line, brass, verd, parch, fog = "#0e1726", "#1a2540", "#2c3a5c", "#d9a441", "#4fa39a", "#f3e7c9", "#a9b5c9"
     cx, cy, r = 540, 455, 170
     circ = 2 * math.pi * r
     stars = "".join(f'<circle cx="{(i * 397) % 1080}" cy="{(i * 211) % 1080}" r="{1 + i % 3 * .6}" fill="{parch}" '

@@ -447,3 +447,37 @@ def test_kazakh_and_russian_monthly_and_weekly_files():
     assert not any(s["title"].startswith("Как читать") for s in w["sections"])
     view = forecasts.weekly_view(w, "Asia/Yekaterinburg", "ru")
     assert "Дубай" not in str(view)
+
+
+def test_weekly_prose_in_dubai_time_is_converted():
+    """Files from December 2026 write clock times inside sentences, say once that they are Dubai's, and list raw links."""
+    from app.forecasts import parse_weekly_md, weekly_view
+    md = """# الأسبوع
+**الأسبوع:** من 2026-12-25 إلى 2026-12-31
+
+## طريقة الحساب
+
+جنب كل وقت UTC في ساعته المقروءة بتوقيت دبي (UTC+4). نافذة الجانب درجة واحدة.
+
+## اختيار الأسبوع
+
+**`2026-12-28T07:38Z` (دبي 28/12 11:38) إلى `2026-12-28T09:29Z` (دبي 28/12 13:29)**
+
+الاثنين قبل 13:29 بتوقيت دبي، خُد أول خطوة. الدقة عند 13:29.
+
+## يوم بيوم
+
+### الجمعة 25/12
+
+أردرا بتكمّل لحد 00:17 بدبي. الفراغ من 04:09.
+
+## المصادر
+
+- <https://cafeastrology.com/events/mercury-enters-capricorn-december-2026/>
+"""
+    v = weekly_view(parse_weekly_md(md), "Asia/Damascus", "ar")
+    page = str(v)
+    assert "دبي" not in page and "http" not in page and "###" not in page
+    assert "قبل <b class='t'>12:29</b>، خُد" in v["sections"][1]["html"] and "عند <b class='t'>12:29</b>." in v["sections"][1]["html"]
+    day = v["sections"][2]["days"][0]
+    assert "لحد <b class='t'>23:17 (الخميس 24/12)</b>." in day["html"] and "من <b class='t'>03:09</b>." in day["html"]

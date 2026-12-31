@@ -14,7 +14,7 @@ FONT = "Readex Pro, Noto Sans Arabic, Noto Naskh Arabic, DejaVu Sans, Arial, san
 LRI, PDI = "⁦", "⁩"  # isolate numbers inside Arabic text
 
 THEMES = {
-    "dark": {"bg": "#0f1629", "line": "#c9a45c", "grid": "#3a4466", "text": "#e9e4d8",
+    "dark": {"bg": "#0e1726", "line": "#d9a441", "grid": "#3a4466", "text": "#e9e4d8",
              "muted": "#9aa3bf", "accent": "#e2b866", "asc": "#e2b866", "panel": "#141d36"},
     "light": {"bg": "#fbf8f1", "line": "#8a6a2c", "grid": "#d8cdb5", "text": "#1f2233",
               "muted": "#6b6f80", "accent": "#a5741c", "asc": "#a5741c", "panel": "#f3eee2"},

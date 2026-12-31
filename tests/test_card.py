@@ -162,3 +162,51 @@ def test_from_the_button_to_the_new_user(monkeypatch, tmp_path):
         (tmp_path / "2020-01-01-1-ar-story-x.jpg").write_text("x"); C.prune(today); assert not list(tmp_path.glob("2020*"))
         await db.close()
     run(go())
+
+
+def test_welcome_has_four_doors_and_the_rest_behind_more():
+    from app.bot.handlers import main_keyboard, more_keyboard
+    from app.bot.texts import t
+    for lang in ("ar", "en", "ru", "kk"):
+        rows = main_keyboard(lang).inline_keyboard
+        urls = [b.web_app.url.split("/#")[-1] for r in rows for b in r if b.web_app]
+        assert urls == ["daily", "chart", "synastry", "readings"] and rows[-1][0].callback_data == "menu:more"
+        more = [b for r in more_keyboard(lang).inline_keyboard for b in r]
+        assert more[-1].callback_data == "menu:main" and any(b.callback_data == "suggest" for b in more) and any("instagram" in (b.url or "") for b in more)
+        assert len(t(lang, "welcome", name="A", founder="")) < 230
+
+
+@db_only
+def test_today_has_scores_without_a_forecast_and_sections_with_one(monkeypatch):
+    from app import api, content
+    from tests.test_ops import fresh_db, run
+
+    async def go():
+        db = await fresh_db()
+        await db.upsert_user(901, "A", None, "en", None)
+        user = dict(await db.pool().fetchrow("SELECT * FROM users WHERE id=901"))
+
+        async def none(*a):
+            return None
+        monkeypatch.setattr(content, "daily_fresh", none)
+        r = await api.daily_today(tz="Asia/Damascus", sign=3, lang="en", user=user)
+        assert not r["available"] and set(r["scores"]) == {"love", "work", "energy"} and all(3 <= v <= 10 for v in r["scores"].values())
+
+        async def some(day, lang):
+            parts = [{"k": k, "label": k.title(), "text": f"{k} text for you."} for k in ("general", "love", "money", "career", "advice")]
+            return {"format": "md", "date": day.isoformat(), "overview": [], "signs": {"cancer": {"parts": parts}}}
+        monkeypatch.setattr(content, "daily_fresh", some)
+        r = await api.daily_today(tz="Asia/Damascus", sign=3, lang="en", user=user)
+        assert [p["k"] for p in r["parts"]] == ["general", "love", "money", "career", "advice"] and r["line"] == "advice text for you"
+        await db.pool().execute("INSERT INTO profiles(user_id,name,birth_date,lat,lng,tz,is_main) VALUES(901,'A','1996-03-14',33.5,36.3,'Asia/Damascus',TRUE)")
+        assert (await api.session(user=user))["sun_sign"] == 11
+    run(go())
+
+
+def test_the_sky_file_has_all_twelve_and_its_licence():
+    import json
+    from pathlib import Path
+    web = Path(__file__).resolve().parents[1] / "web"
+    d = json.loads((web / "sky.json").read_text())
+    assert len(d["zodiac"]) == 12 and all(d["zodiac"]) and len(d["stars"]) % 3 == 0 and (web / "sky.json").stat().st_size < 40_000
+    assert "Olaf Frohn" in (web / "sky.LICENSE.txt").read_text()

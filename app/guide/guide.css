@@ -17,8 +17,8 @@
 @font-face { font-family: "KufiAr"; font-weight: 700; src: url(../report/fonts/kufi-ar-700.woff); }
 
 :root {
-  --bg: #141a33; --card: #1c2347; --card-2: #232b55; --line: rgba(201,164,100,.28);
-  --brass: #c9a464; --brass-dk: #b08a4a; --verd: #4fb898; --ink: #ece9f7; --soft: #c3bfdc; --mute: #8e8ab0;
+  --bg: #0e1726; --card: #1a2540; --card-2: #24314f; --line: rgba(217,164,65,.28);
+  --brass: #d9a441; --brass-dk: #c08f35; --verd: #62b8ae; --ink: #f3e7c9; --soft: #cfcbbb; --mute: #a9b5c9;
 }
 
 @page {

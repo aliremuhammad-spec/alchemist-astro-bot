@@ -216,6 +216,15 @@ def daily_sign_html(data: dict, key: str, lang: str, tz: str) -> str:
     return "\n\n".join(out)
 
 
+def daily_sign_parts(data: dict, key: str, lang: str, tz: str) -> list[dict]:
+    """The same reading as daily_sign_html, cut into its sections for the app's tabs. Empty for the legacy format."""
+    if data.get("format") != "md":
+        return []
+    day = date.fromisoformat(data["date"])
+    return [{"k": p["k"], "label": p["label"], "html": _md_inline(localise_daily(p["text"], day, tz, lang)).replace("\n", "<br>")}
+            for p in (data["signs"].get(key) or {}).get("parts", [])]
+
+
 def daily_sign_short(data: dict, key: str, lang: str, tz: str, sentences: int = 2) -> str:
     """Compact text for channel digests: first sentences of the general paragraph."""
     entry = data["signs"].get(key) or {}
@@ -317,16 +326,18 @@ def daily_overview_html(data: dict, lang: str, tz: str) -> str:
 
 # ───────────────────────── weekly ─────────────────────────
 
-WEEKLY_SKIP = ("كيف تُقرأ", "مصادر", "ملاحظات الدشاس", "بيانات للبوت",
+WEEKLY_SKIP = ("كيف تُقرأ", "مصادر", "المصادر", "ملاحظات الدشاس", "الدشاس", "Dashas", "Даши", "Дашалар", "بيانات للبوت",
                "How to read", "Sources", "Dasha notes", "Bot data",
                "Как читать", "Источники", "Заметки о дашах", "Данные для бота",
                "Қалай оқу", "Дереккөздер", "Даша туралы", "Бот деректері", "Ботқа арналған")
-_DAY_BY_DAY = ("تفصيل الأيام", "day by day", "по дням", "күн сайын", "күндер бойынша")
+_DAY_BY_DAY = ("تفصيل الأيام", "يوم بيوم", "день за днём", "day by day", "по дням", "күн сайын", "күндер бойынша")
 _ISO = re.compile(r"`(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?Z)`(?:\s*UTC\b)?")
 _DUBAI_COPY = re.compile(r"[،,]\s*" + _DUBAI + r"\s+\d{1,2}:\d{2}(?:\s*\(\d{1,2}/\d{1,2}\))?")
 B0, B1 = "\x02", "\x03"  # markers for localised times, turned into <b> after escaping
 _DAY_HEAD = re.compile(r"(\d{1,2})/(\d{1,2})/(\d{4})")
 _DUBAI_HM = re.compile(r"(?<![\d:])(\d{1,2}):(\d{2})\s+" + _DUBAI)
+_DUBAI_SAID = re.compile(r"\s*(?:" + _DUBAI_TIME + r"|بدبي|время\s+Дубая|(?<=\d)\s+Dubai\b)")   # "13:29 بتوقيت دبي", "00:17 بدبي", "13:29 Dubai"
+_BARE_HM = re.compile(r"(?<![\d:T(`])(\d{1,2}):(\d{2})(?![\d:Z]|\s*UTC)")
 
 
 def parse_weekly_md(md: str) -> dict:
@@ -359,7 +370,9 @@ def parse_weekly_md(md: str) -> dict:
             "week_end_utc": events.get("week_end_utc")}
 
 
-def localise_weekly(text: str, tz: str, ref_day: date | None, lang: str = "ar") -> str:
+def localise_weekly(text: str, tz: str, ref_day: date | None, lang: str = "ar", hm_day: date | None = None) -> str:
+    """hm_day: the day a bare "13:29 Dubai" belongs to when the section itself has no day (ref_day None)."""
+    hm_day = hm_day or ref_day
     def iso(m):
         dt = datetime.strptime(m[1].replace("Z", "+0000"),
                                "%Y-%m-%dT%H:%M%z" if len(m[1]) == 17 else "%Y-%m-%dT%H:%M:%S%z")
@@ -367,15 +380,40 @@ def localise_weekly(text: str, tz: str, ref_day: date | None, lang: str = "ar") 
     text = _DUBAI_COPY.sub("", _drop_dubai_parens(text))
 
     def dubai_hm(m):
-        if ref_day is None:
+        if hm_day is None:
             return m[0]
-        src = datetime(ref_day.year, ref_day.month, ref_day.day, int(m[1]), int(m[2]), tzinfo=SOURCE_TZ)
+        src = datetime(hm_day.year, hm_day.month, hm_day.day, int(m[1]), int(m[2]), tzinfo=SOURCE_TZ)
         return f"{B0}{fmt_local(src.astimezone(timezone.utc), tz, ref_day, lang)}{B1}"
+    text = _dubai_prose(text, tz, hm_day, lang)
     text = _DUBAI_HM.sub(dubai_hm, text)
     text = _ISO.sub(iso, text)
     text = re.sub(r"\s+UTC\b", "", text)
     text = re.sub(r"\.\.", ".", text)
+    text = re.sub("\u2066(" + B0 + "[^" + B1 + "]*" + B1 + ")\u2069", r"\1", text)      # the file wraps its ISO times left-to-right; ours read with the line
     return text
+
+
+def _dubai_prose(text: str, tz: str, day: date | None, lang: str) -> str:
+    """Prose that says a time is Dubai's: every bare clock time in the section is then Dubai's too, so all of them
+    move to the reader's zone and the words "Dubai time" go. A sentence that only explains the source's zone goes too."""
+    if day is None or not _DUBAI_SAID.search(text):
+        return text
+    keep = []
+    for ln in text.split("\n"):
+        parts = re.split(r"(?<=[.!؟?])\s+", ln)
+        keep.append(" ".join(p for p in parts if not (_DUBAI_SAID.search(p) and not _BARE_HM.search(p))))
+
+    def conv(m):
+        if int(m[1]) > 23 or int(m[2]) > 59:
+            return m[0]
+        src = datetime(day.year, day.month, day.day, int(m[1]), int(m[2]), tzinfo=SOURCE_TZ)
+        return f"{B0}{fmt_local(src.astimezone(timezone.utc), tz, day, lang)}{B1}"
+    return _BARE_HM.sub(conv, _DUBAI_SAID.sub("", "\n".join(keep)))
+
+
+def _links(s: str) -> str:
+    """<https://site/long/address> -> a link that shows only the site."""
+    return re.sub(r"&lt;(https?://([^\s/&]+)[^\s&]*)&gt;", r'<a href="\1" target="_blank" rel="noopener">\2</a>', s)
 
 
 def _md_block_html(md: str) -> str:
@@ -392,29 +430,50 @@ def _md_block_html(md: str) -> str:
             flush()
             continue
         if s.startswith("- "):
-            items.append(_md_inline(s[2:]))
+            items.append(_links(_md_inline(s[2:])))
         elif s.startswith(">"):
             flush()
             out.append(f"<p class='note'>{_md_inline(s[1:].strip())}</p>")
         else:
             flush()
-            out.append(f"<p>{_md_inline(s)}</p>")
+            out.append(f"<p>{_links(_md_inline(s))}</p>")
     flush()
     return "".join(out)
+
+
+def _first_day(body: str) -> date | None:
+    """The day a section starts with, so that a bare "13:29 Dubai" in it can be converted too."""
+    m = _ISO.search(body)
+    return datetime.fromisoformat(m[1].replace("Z", "+00:00")).astimezone(SOURCE_TZ).date() if m else None
+
+
+def _day_of_title(title: str, week_start: str) -> date | None:
+    """"الجمعة 25/12" has no year: take the one that falls next to the start of the week."""
+    m, start = re.search(r"(?<!\d)(\d{1,2})/(\d{1,2})(?![\d/])", title), date.fromisoformat(week_start)
+    if not m:
+        return None
+    try:
+        return min((date(y, int(m[2]), int(m[1])) for y in (start.year - 1, start.year, start.year + 1)), key=lambda d: abs(d - start))
+    except ValueError:
+        return None
 
 
 def weekly_view(data: dict, tz: str, lang: str = "ar") -> dict:
     """Localised, render-ready weekly elections for the Mini App."""
     secs = []
     for s in data["sections"]:
+        if s["title"].startswith(WEEKLY_SKIP):           # stored before the skip list knew this title
+            continue
         if "days" in s:
             days = []
             for d in s["days"]:
-                ref = date.fromisoformat(d["day"]) if d["day"] else None
+                ref = date.fromisoformat(d["day"]) if d["day"] else _day_of_title(d["title"], data["week_start"])
                 days.append({"title": d["title"], "html": _md_block_html(localise_weekly(d["body"], tz, ref, lang))})
             secs.append({"title": s["title"], "days": days})
         else:
-            secs.append({"title": s["title"], "html": _md_block_html(localise_weekly(s["body"], tz, None, lang))})
+            if _DUBAI_SAID.search(s["body"]) and not _ISO.search(s["body"]):      # how the source counts, not a forecast
+                s = {**s, "body": " ".join(p for p in re.split(r"(?<=[.!؟?])\s+", s["body"]) if not _DUBAI_SAID.search(p))}
+            secs.append({"title": s["title"], "html": _md_block_html(localise_weekly(s["body"], tz, None, lang, _first_day(s["body"])))})
     return {"week_start": data["week_start"], "week_end": data.get("week_end"), "tz": tz,
             "intro": _md_inline(data.get("intro", "")), "sections": secs}
 

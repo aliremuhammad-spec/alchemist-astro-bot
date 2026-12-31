@@ -70,12 +70,19 @@ async def session(src: str | None = None, d: str | None = None, user: dict = Dep
         "quota": await _quotas(user["id"]),
         "profiles": [_profile_out(p) for p in profiles],
         "daily": _daily_out(daily),
+        "sun_sign": await _sun_of_main(profiles),
         "meta": meta(),
         "match": await _match_on(user["id"]),
         "main_quota": await _main_quota(user["id"]),
         "places_on": user["id"] in settings.admin_ids or await _places_public(),
         "transits_on": await _transits_on(user["id"]),
     }
+
+
+async def _sun_of_main(profiles) -> int | None:
+    """The sign of the person's own chart: what "Today" opens on when they never picked a daily sign."""
+    main = next((p for p in profiles if p["is_main"]), None)
+    return main and await run_in_threadpool(sun_sign, main["birth_date"].year, main["birth_date"].month, main["birth_date"].day)
 
 
 async def _transits_on(uid: int) -> bool:
@@ -552,7 +559,8 @@ async def daily_today(tz: str = "Asia/Damascus", sign: int | None = None, lang: 
     from datetime import datetime
     from zoneinfo import ZoneInfo
 
-    from . import content, forecasts
+    from . import card, content, forecasts
+    from .astro import dayscore
     from .astro.names import SIGN_KEYS
     tz = tz if tz in _TZS else "Asia/Damascus"
     lg = _lang(lang, user)
@@ -561,11 +569,13 @@ async def daily_today(tz: str = "Asia/Damascus", sign: int | None = None, lang: 
         sign = pref if pref is not None else 0
     day = datetime.now(ZoneInfo(tz)).date()
     data = await content.daily_fresh(day, lg)
+    scores = await run_in_threadpool(dayscore.scores, day, sign)        # from the sky, so they are there before the text is
     if not data:
-        return {"day": day.isoformat(), "available": False, "sign": sign}
+        return {"day": day.isoformat(), "available": False, "sign": sign, "scores": scores}
     body = forecasts.daily_sign_html(data, SIGN_KEYS[sign], lg, tz)
     return {"day": day.isoformat(), "available": True, "sign": sign, "tz": tz,
-            "html": body.replace("\n", "<br>"),
+            "html": body.replace("\n", "<br>"), "scores": scores, "line": card.line_for(data, sign, lg),
+            "parts": forecasts.daily_sign_parts(data, SIGN_KEYS[sign], lg, tz),
             "overview": forecasts.daily_overview_html(data, lg, tz).replace("\n", "<br>")}
 
 

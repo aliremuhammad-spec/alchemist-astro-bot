@@ -71,7 +71,7 @@ def test_russian_and_kazakh_button_names_match_the_app():
     for lang in ("ru", "kk"):
         d = json.loads((ROOT / "web" / "i18n" / f"{lang}.json").read_text(encoding="utf-8"))
         text = json.dumps(GUIDE[lang], ensure_ascii=False)
-        for k in ("tab_chart", "tab_syn", "tab_daily", "tab_channels", "tab_about", "new_chart", "calc", "unknown_time",
+        for k in ("tab_chart", "tab_syn", "tab_daily", "tab_channels", "tab_readings", "tab_more", "new_chart", "calc", "unknown_time",
                   "full_text", "send", "syn_go", "daily_on", "add_channel", "add_group", "ui_lang", "don_btn", "save"):
             assert d[k] in text, (lang, k, d[k])
 
@@ -130,7 +130,7 @@ def test_unknown_language_gets_arabic():
 
 def test_mini_app_has_guide_button_and_strings():
     app = (ROOT / "web" / "app.js").read_text(encoding="utf-8")
-    assert 'id="guide-btn"' in app and 'post("/api/guide"' in app
+    assert 'row("guide-btn"' in app and 'post("/api/guide"' in app
     for lang in guide.LANGS:
         d = json.loads((ROOT / "web" / "i18n" / f"{lang}.json").read_text(encoding="utf-8"))
         assert all(d.get(k) for k in ("guide_h", "guide_sub", "guide_sent"))
